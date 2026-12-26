@@ -39,5 +39,19 @@ await geser('Kopi',-180,0,30,false);await p.screenshot({path:S+'x2.png'});await 
 ok(await n()==n0-1&&await p.locator('.trx',{hasText:'Kopi'}).count()==0,'geser jauh ke kiri: kehapus');await tab('Ringkasan');ok(await tot()=='Rp50.000','Ringkasan ikut '+await tot());
 await p.locator('#roti >> text=Urungkan').click();await jeda(300);ok(await tot()=='Rp90.000','diurungkan '+await tot());await tab('Catat');ok(await n()==n0,'catatannya balik');
 await p.locator('.trx',{hasText:'Kopi'}).tap();await p.waitForSelector('text=Ubah catatan');ok(true,'ketuk biasa tetep buka');await p.click('[aria-label=Tutup]');await tun();
-await geser('Bakso',-120,0,4);ok(true,'geser cepat gak error');
+await geser('Bakso',-120,0,4);if(await p.locator('.trx',{hasText:'Bakso'}).count()==0){await p.locator('#roti >> text=Urungkan').click();await jeda(300)}ok(await n()==n0,'geser cepat bisa diurungkan');
+// ubah catatan yang udah kekirim
+const ubah=async(n,f)=>{await p.locator('.trx',{hasText:n}).first().click();await f();await p.click('text=Simpan perubahan');await tun();await jeda(1000)},jml=v=>()=>p.locator('#lembar .jml').fill(v),pos=v=>()=>p.locator('#lembar select').selectOption(v);
+const buang=(n,j)=>{const i=jan.s.g.findIndex(r=>r[0]==n&&r[3]===j);if(i<0)throw Error('gak ada '+n+j);jan.s.g.splice(i,1)},brs=()=>jan.s.g.slice(34).filter(r=>r[0]).map(r=>r[0]+' '+r[3]).join(', '),simpanan=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('catatan-pengeluaran-v1')));
+await catat('teh 10rb, roti 15rb');await jeda(900);await muat();await tab('Ringkasan');const t0=+(await tot()).replace(/\D/g,''),mau=async(n,m)=>{await tab('Ringkasan');const v=+(await tot()).replace(/\D/g,'')-t0;ok(v===n,m+' '+v+' | '+brs());await tab('Catat')};await tab('Catat');
+await ubah('Teh',jml('12000'));ok((await p.locator('#roti').textContent()).includes('dikirim ulang'),'dikasih tau: '+await p.locator('#roti').textContent());ok(brs().includes('Teh 10000')&&brs().includes('Teh 12000'),'yang baru kekirim, yang lama gak disentuh');await mau(2000,'ubah jumlah: Ringkasan langsung ikut');
+await muat();await mau(2000,'sheet dibaca ulang');buang('Teh',10000);await muat();await mau(2000,'baris lama dihapus di sheet');await tab('Ringkasan');ok(await info.count()==0,'kotaknya hilang');await tab('Catat');
+await ubah('Roti',pos('Transportasi'));await mau(2000,'ubah pos: totalnya tetep');await tab('Ringkasan');ok((await p.locator('.tab.aktif .pos',{hasText:'Transportasi'}).textContent()).includes('Rp15.000'),'pos barunya kehitung');await tab('Catat');
+const b0=brs();await ubah('Roti',pos('Dapur & makan'));ok(brs()==b0,'diubah balik: pakai baris lama, gak ngirim lagi');await mau(2000,'diubah balik');ok((await simpanan()).hapusan.length==1,'yang harus dihapus tinggal baris Transportasi');
+{const i=jan.s.g.findIndex(r=>r[0]=='Roti'&&r[2]=='Transportasi');jan.s.g.splice(i,1)}await muat();await mau(2000,'habis dirapiin di sheet');
+const b1=brs();await ubah('Roti',()=>p.locator('.isian input').first().fill('Roti tawar'));ok(brs()==b1&&(await simpanan()).hapusan.length==0,'cuma ganti nama: gak ngirim ulang');
+await ubah('Roti tawar',pos('Dana darurat'));await mau(-13000,'dipindah ke tabungan: gak kehitung belanja');ok(brs()==b1,'tabungan gak dikirim');buang('Roti',15000);await muat();await mau(-13000,'barisnya dihapus di sheet');
+await tab('Setelan');await p.locator('text=Kirim otomatis').click();await tab('Catat');await ubah('Teh',jml('22000'));await mau(-3000,'tanpa otomatis');ok(await p.locator('text=Kirim 1 ke sheet').count()==1&&!brs().includes('Teh 22000'),'nunggu dikirim sendiri');
+await p.click('text=Kirim 1 ke sheet');await p.click('text=Kirim 1 baris');await tun();await jeda(900);await muat();await mau(-3000,'habis dikirim manual');
+await tab('Catat');await hapus('Teh');await mau(-25000,'yang udah diubah terus dihapus');buang('Teh',12000);buang('Teh',22000);await muat();await mau(-25000,'dua-duanya dihapus di sheet');ok((await simpanan()).hapusan.length==0,'bersih lagi');
 await br.close();srv.s.close();console.log(g?g+' GAGAL':'semua lolos');process.exit(0)

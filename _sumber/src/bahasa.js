@@ -20,7 +20,8 @@ var Bahasa = {
     'Pilih screenshot': 'Choose screenshots', 'Isi manual': 'Enter manually', 'Ketik cepat': 'Quick type', 'Kirim {0} ke sheet': 'Send {0} to sheet', 'Udah kekirim semua': 'All sent', 'Lihat sheet': 'View sheet',
     '{0} catatan belum ada pos.': '{0} entries have no category.', 'Isi otomatis': 'Fill in for me', '{0} keisi, {1} belum ketebak.': '{0} filled in, {1} couldn\'t be guessed.',
     'Belum ada catatan. Pilih screenshot mutasi atau struk QRIS, nanti kamu cek dulu sebelum disimpan.': 'No entries yet. Choose a screenshot of a bank statement or QRIS receipt. You can check it before saving.',
-    'Hapus': 'Delete', 'Udah kuhapus': 'I\'ve deleted it', '{0} catatan yang kamu hapus masih ada di sheet. Di sini udah gak dihitung, tinggal hapus barisnya di sheet:': '{0} deleted {0:entry is|entries are} still in the sheet. {0:It isn\'t|They aren\'t} counted here, you just need to delete the {0:row|rows} in the sheet:',
+    'Hapus': 'Delete', 'Udah kuhapus': 'I\'ve deleted it', '{0} baris lama masih ada di sheet, padahal catatannya udah kamu hapus atau ubah. Di sini udah gak dihitung, tinggal hapus barisnya di sheet:': '{0} old {0:row is|rows are} still in the sheet for entries you deleted or changed. {0:It isn\'t|They aren\'t} counted here, you just need to delete the {0:row|rows} in the sheet:',
+    'Disimpan. Baris lamanya di sheet hapus sendiri ya.': 'Saved. Please delete the old row in the sheet yourself.', 'Disimpan dan dikirim ulang. Baris lamanya di sheet hapus sendiri ya.': 'Saved and sent again. Please delete the old row in the sheet yourself.', 'Disimpan. Kirim lagi ke sheet, terus hapus baris lamanya di sana.': 'Saved. Send it to the sheet again, then delete the old row there.',
     'Tampilin yang lebih lama': 'Show older', 'Tanpa keterangan': 'No description', 'Nabung ke {0}': 'Saved to {0}',
     // Anggaran
     'Kecepetan': 'Too fast', 'Tinggal dikit': 'Running low', 'Habis': 'Used up', 'Lewat': 'Over',

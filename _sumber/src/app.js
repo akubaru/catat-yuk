@@ -80,7 +80,7 @@
     var kotor = function (k) { return k === '__proto__' || k === 'constructor' || k === 'prototype'; };
     o.trx.forEach(function (t) {
       if (!t || typeof t !== 'object' || !/^\d{4}-\d\d-\d\d$/.test(t.tgl) || isNaN(dariIso(t.tgl)) || !(+t.jml > 0) || +t.jml > 1e12) return;
-      h.trx.push({ id: teks(t.id, 40) || acak(), nama: teks(t.nama, 200), tgl: t.tgl, pos: teks(t.pos, 60), jml: Math.round(+t.jml), cat: teks(t.cat, 500), ubah: +t.ubah || 0, salin: !!t.salin, kirim: !!t.kirim, kw: +t.kw || 0 }); if (typeof t.utk === 'string') h.trx[h.trx.length - 1].utk = t.utk.slice(0, 220);
+      h.trx.push({ id: teks(t.id, 40) || acak(), nama: teks(t.nama, 200), tgl: t.tgl, pos: teks(t.pos, 60), jml: Math.round(+t.jml), cat: teks(t.cat, 500), ubah: +t.ubah || 0, salin: !!t.salin, kirim: !!t.kirim, kw: +t.kw || 0 }); if (typeof t.utk === 'string') h.trx[h.trx.length - 1].utk = t.utk.slice(0, 220); if (typeof t.kid === 'string' && t.kid) h.trx[h.trx.length - 1].kid = t.kid.slice(0, 40);
     });
     for (var k in o.anggaran || {}) if (!kotor(k) && +o.anggaran[k] > 0) h.anggaran[k.slice(0, 60)] = Math.round(+o.anggaran[k]);
     for (k in o.target || {}) if (!kotor(k) && +o.target[k] > 0) h.target[k.slice(0, 60)] = Math.round(+o.target[k]);
@@ -88,7 +88,7 @@
     for (k in o.ingat || {}) if (!kotor(k) && typeof o.ingat[k] === 'string') h.ingat[k.slice(0, 200)] = o.ingat[k].slice(0, 60);
     for (k in o.abaikan || {}) if (!kotor(k)) h.abaikan[k.slice(0, 200)] = '1';
     (Array.isArray(o.tambahan) ? o.tambahan : []).forEach(function (p) { p = teks(p, 60).trim(); if (p && !kotor(p) && POS.indexOf(p) < 0 && TABUNGAN.indexOf(p) < 0 && h.tambahan.indexOf(p) < 0) h.tambahan.push(p); });
-    (Array.isArray(o.hapusan) ? o.hapusan : []).slice(-200).forEach(function (t) { if (t && typeof t === 'object' && /^\d{4}-\d\d-\d\d$/.test(t.tgl) && +t.jml > 0 && +t.jml <= 1e12) h.hapusan.push({ id: teks(t.id, 40), nama: teks(t.nama, 200), tgl: t.tgl, pos: teks(t.pos, 60), jml: Math.round(+t.jml), kw: +t.kw || 0 }); });
+    (Array.isArray(o.hapusan) ? o.hapusan : []).slice(-200).forEach(function (t) { if (t && typeof t === 'object' && /^\d{4}-\d\d-\d\d$/.test(t.tgl) && +t.jml > 0 && +t.jml <= 1e12) h.hapusan.push({ id: teks(t.id, 40), nama: teks(t.nama, 200), tgl: t.tgl, pos: teks(t.pos, 60), jml: Math.round(+t.jml), kw: +t.kw || 0, asal: teks(t.asal, 40) }); });
     if (o.mulai >= 1 && o.mulai <= 28) h.mulai = Math.round(o.mulai);
     h.cadangan = +o.cadangan || 0; h.dicoba = !!o.dicoba; if (o.warna >= 0 && o.warna <= 360) h.warna = Math.round(o.warna); if (o.bahasa === 'en') h.bahasa = 'en';
     return h;
@@ -195,7 +195,7 @@
   function lupakan(id) { var n = data.hapusan.length; data.hapusan = data.hapusan.filter(function (x) { return id.indexOf(x.id) < 0; }); if (data.hapusan.length !== n) simpan(); }
   function kartuHapusan(r) {
     var d = data.hapusan.filter(function (x) { return x.tgl >= r.a && x.tgl <= r.z; }); if (!d.length) return '';
-    return el('div', { kelas: 'info', id: 'hapusan' }, el('p', { teks: tr('{0} catatan yang kamu hapus masih ada di sheet. Di sini udah gak dihitung, tinggal hapus barisnya di sheet:', d.length) }),
+    return el('div', { kelas: 'info', id: 'hapusan' }, el('p', { teks: tr('{0} baris lama masih ada di sheet, padahal catatannya udah kamu hapus atau ubah. Di sini udah gak dihitung, tinggal hapus barisnya di sheet:', d.length) }),
       el('ul', {}, d.map(function (x) { return el('li', { teks: (x.nama || tr('Tanpa keterangan')) + ', ' + tglPendek(dariIso(x.tgl)) + ', ' + rp(x.jml) }); })),
       tb(tr('Lihat sheet'), 'teks', bukaSheet), tb(tr('Udah kuhapus'), 'teks', async function () {
         this.disabled = true; try { await bacaSheet(); lupakan(d.map(function (x) { return x.id; })); } catch (e) { roti(e.message); } gambar();
@@ -384,7 +384,7 @@
     data.anggaran = Object.assign({}, o.anggaran, data.anggaran); data.target = Object.assign({}, o.target, data.target); data.tujuan = Object.assign({}, o.tujuan, data.tujuan); data.ingat = Object.assign({}, o.ingat, data.ingat); data.abaikan = Object.assign({}, o.abaikan, data.abaikan); if (kosong && data.mulai === 1) data.mulai = o.mulai;
     o.tambahan.forEach(function (p) { if (data.tambahan.indexOf(p) < 0) data.tambahan.push(p); });
     // Yang balik dari cadangan bukan hapusan lagi.
-    var tau = {}; data.hapusan = data.hapusan.concat(o.hapusan).filter(function (x) { if (tau[x.id] || data.trx.some(function (t) { return t.id === x.id; })) return false; return tau[x.id] = true; });
+    var tau = {}; data.hapusan = data.hapusan.concat(o.hapusan).filter(function (x) { if (tau[x.id] || data.trx.some(function (t) { return idKirim(t) === x.id; })) return false; return tau[x.id] = true; });
     data.cadangan = Math.max(data.cadangan, o.cadangan);
     simpan(); gambar(); roti(masuk ? tr('{0} catatan balik dari cadangan.', masuk) : tr('Semua isi cadangan udah ada di sini.'));
   }
@@ -394,7 +394,9 @@
   var S = { url: '', kunci: '', otomatis: false, pesan: '' }, lagiKirim = false, SIMPAN_S = KUNCI + '-sambungan';
   async function simpanS() { try { await Simpanan.taruh(JSON.stringify({ url: S.url, kunci: S.kunci, otomatis: S.otomatis }), SIMPAN_S); } catch (e) { roti(tr('Sambungannya gagal disimpan di HP.')); } }
   var belumKirim = function () { return belanja(data.trx).filter(function (t) { return !t.kirim; }).sort(function (a, b) { return a.tgl < b.tgl ? -1 : a.tgl > b.tgl ? 1 : a.ubah - b.ubah; }); };
-  var barisKirim = function (t, paksa) { var o = { id: t.id, tgl: t.tgl, pos: t.pos, jumlah: t.jml, ket: t.nama, cat: t.cat }; if (paksa) o.paksa = true; return o; };
+  // Baris yang udah kekirim terus diubah dikirim lagi sebagai baris baru, jadi id kirimannya (kid) beda dari id catatannya.
+  var idKirim = function (t) { return t.kid || t.id; };
+  var barisKirim = function (t, paksa) { var o = { id: idKirim(t), tgl: t.tgl, pos: t.pos, jumlah: t.jml, ket: t.nama, cat: t.cat }; if (paksa) o.paksa = true; return o; };
   function blokSambungan() {
     if (S.url) return el('div', { kelas: 'blok' }, el('h2', { teks: tr('Google Sheets nyambung') }), el('p', { kelas: 'kecil', teks: tr('Pengeluaran masuk ke file periode yang cocok sama tanggalnya. Tabungan gak dikirim.') }),
       el('label', { kelas: 'pilih' }, el('input', { type: 'checkbox', checked: S.otomatis, on: { change: function () { S.otomatis = this.checked; simpanS(); if (S.otomatis) kirimOtomatis(); } } }), el('span', { teks: tr('Kirim otomatis tiap habis nyimpen') })),
@@ -439,7 +441,7 @@
   }
   // Kirim per 50 baris. Tiap baris bawa id, jadi kiriman yang keulang dikenalin skrip dan gak ditulis dua kali.
   async function kirimBaris(aksi, baris) {
-    var semua = [], sheet = {}; for (var i = 0; i < baris.length; i += 50) { var h = await Sheet.minta(S, { aksi: aksi, baris: baris.slice(i, i + 50) }); semua = semua.concat(h.hasil || []); Object.assign(sheet, h.sheet); terapkan(h.hasil || []); }
+    var semua = [], sheet = {}; for (var i = 0; i < baris.length; i += 50) { var h = await Sheet.minta(S, { aksi: aksi, baris: baris.slice(i, i + 50) }); (h.hasil || []).forEach(function (r) { var t = data.trx.filter(function (x) { return idKirim(x) === r.id; })[0]; if (t) r.id = t.id; }); semua = semua.concat(h.hasil || []); Object.assign(sheet, h.sheet); terapkan(h.hasil || []); }
     return { hasil: semua, sheet: sheet };
   }
   function terapkan(h) {
@@ -567,11 +569,23 @@
   }
   function ingatPos(t) { var k = kunciNama(t.nama); if (k && k.length > 2 && k !== 'transfer' && t.pos) data.ingat[k] = t.pos; }
 
+  // Baris lama di sheet diinget biar gak ikut kehitung, sampai kamu hapus di sana.
+  function tinggalkan(t) { if (t.kirim && t.pos && !nabung(t.pos)) data.hapusan.push({ id: idKirim(t), nama: t.nama, tgl: t.tgl, pos: t.pos, jml: t.jml, kw: t.kw || 0, asal: t.id }); }
+  // Ganti isi catatan. Balikannya true kalau baris di sheet jadi gak cocok lagi.
+  function ubahTrx(t, b) {
+    var n = Object.assign({}, t, b, { ubah: Date.now() }), beda = n.tgl !== t.tgl || n.pos !== t.pos || n.jml !== t.jml, lepas = t.kirim && beda;
+    if (nabung(n.pos) !== nabung(t.pos) || lepas) n.salin = false;
+    if (lepas) { tinggalkan(t); n.kirim = false; n.kw = 0; n.kid = acak(); }
+    // Diubah balik ke isi yang barisnya masih ada di sheet: pakai baris itu lagi.
+    var u = beda && !n.kirim && data.hapusan.filter(function (x) { return x.asal === t.id && x.tgl === n.tgl && x.pos === n.pos && x.jml === n.jml; })[0];
+    if (u) { lupakan([u.id]); n.kirim = n.salin = true; n.kw = u.kw; n.kid = u.id; }
+    Object.assign(t, n); return lepas;
+  }
   function hapusCatatan(id) {
     var t = data.trx.filter(function (x) { return x.id === id; })[0]; if (!t) return;
-    data.trx = data.trx.filter(function (x) { return x !== t; }); if (t.kirim && t.pos && !nabung(t.pos)) data.hapusan.push({ id: t.id, nama: t.nama, tgl: t.tgl, pos: t.pos, jml: t.jml, kw: t.kw || 0 });
+    data.trx = data.trx.filter(function (x) { return x !== t; }); tinggalkan(t);
     simpan(); if (lapis.length) tutup(true); else gambar();
-    roti(t.kirim ? tr('Dihapus dari HP. Yang di sheet hapus sendiri ya.') : tr('Catatan dihapus.'), tr('Urungkan'), function () { data.trx.push(t); data.hapusan = data.hapusan.filter(function (x) { return x.id !== t.id; }); simpan(); gambar(); });
+    roti(t.kirim ? tr('Dihapus dari HP. Yang di sheet hapus sendiri ya.') : tr('Catatan dihapus.'), tr('Urungkan'), function () { data.trx.push(t); data.hapusan = data.hapusan.filter(function (x) { return x.id !== idKirim(t); }); simpan(); gambar(); });
   }
   // Geser catatan ke kiri buat ngehapus. Yang ke kanan dibiarin, soalnya itu gerakan balik di Android.
   function pasangGeser(p) {
@@ -606,12 +620,14 @@
     f.pos.addEventListener('change', segar); segar();
     lembar(tr('Ubah catatan'), [el('div', { kelas: 'kartu' }, f.kotak, cip), tb(tr('Hapus catatan ini'), 'teks merah', function () { hapusCatatan(t.id); })],
       tb(tr('Simpan perubahan'), 'utama besar', function () {
-        if (!f.sah()) return; var b = f.ambil(), pindah = nabung(b.pos) !== nabung(t.pos), kirimDulu = t.kirim, pernah = t.salin && pindah, ganti = b.pos && b.pos !== t.pos;
-        data.trx.forEach(function (x) { if (x.id === t.id) Object.assign(x, b, { ubah: Date.now() }, pindah && !t.kirim ? { salin: false } : {}); }); ingatPos(b); simpan(); tutup(true);
+        if (!f.sah()) return; var b = f.ambil(), pindah = nabung(b.pos) !== nabung(t.pos), kirimDulu = t.kirim, pernah = t.salin && pindah, ganti = b.pos && b.pos !== t.pos, x0 = data.trx.filter(function (x) { return x.id === t.id; })[0], lepas = x0 && ubahTrx(x0, b); ingatPos(b); simpan(); tutup(true);
         var k = kunciNama(b.nama), lain = ganti && k ? data.trx.filter(function (x) { return x.id !== t.id && kunciNama(x.nama) === k && x.pos !== b.pos; }) : [];
-        if (kirimDulu) roti(tr('Disimpan di HP. Barisnya udah ada di sheet, jadi ubah juga di sana.'));
+        if (lepas && S.url) {
+          var ulang = !x0.kirim && x0.pos && !nabung(x0.pos);
+          roti(!ulang ? tr('Disimpan. Baris lamanya di sheet hapus sendiri ya.') : S.otomatis ? tr('Disimpan dan dikirim ulang. Baris lamanya di sheet hapus sendiri ya.') : tr('Disimpan. Kirim lagi ke sheet, terus hapus baris lamanya di sana.'), '', null, true); if (ulang) kirimOtomatis();
+        } else if (kirimDulu) roti(tr('Disimpan di HP. Barisnya udah ada di sheet, jadi ubah juga di sana.'));
         else if (pernah) roti(tr('Disimpan. Baris ini udah pernah disalin ke Sheets, jadi hapus juga di sana.'));
-        else if (lain.length) roti(tr('{0} catatan lain namanya sama.', lain.length), tr('Samain posnya'), function () { lain.forEach(function (x) { if (nabung(x.pos) !== nabung(b.pos)) x.salin = false; x.pos = b.pos; x.ubah = Date.now(); }); simpan(); gambar(); });
+        else if (lain.length) roti(tr('{0} catatan lain namanya sama.', lain.length), tr('Samain posnya'), function () { var n = lain.filter(function (x) { return ubahTrx(x, { pos: b.pos }); }).length; simpan(); gambar(); if (n) kirimOtomatis(); });
         else roti(tr('Perubahan disimpan.'));
       }),
       function () { return JSON.stringify(f.ambil()) === asal || confirm(tr('Perubahannya belum disimpan. Tutup aja?')); });

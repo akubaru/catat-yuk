@@ -1,5 +1,5 @@
 // Simpan halaman di HP biar kebuka tanpa internet. Berkas baru diambil cuma kalau versinya ganti.
-var VER = '2aec20299b97', NAMA = 'catatan-' + VER, ISI = ['manifest.webmanifest', 'ikon-192.png', 'ikon-512.png', 'ikon-maskable.png'];
+var VER = 'd888cdde05d4', NAMA = 'catatan-' + VER, ISI = ['manifest.webmanifest', 'ikon-192.png', 'ikon-512.png', 'ikon-maskable.png'];
 self.addEventListener('install', function (e) {
   // Halaman yang diambil harus serilis sama berkas ini. Kalau hosting masih ngasih yang lama, batal dulu dan dicoba lagi nanti.
   e.waitUntil(fetch('./?v=' + VER, { cache: 'no-store' }).then(function (r) {
@@ -11,8 +11,22 @@ self.addEventListener('install', function (e) {
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (k) { return Promise.all(k.filter(function (n) { return n.indexOf('catatan-') === 0 && n !== NAMA; }).map(function (n) { return caches.delete(n); })); }).then(function () { return self.clients.claim(); }));
 });
+// Screenshot dari menu Bagikan di HP. Dititipin sebentar di HP ini, terus diambil dan dihapus sama ambilBagikan() di app.js. Gak ada yang ke internet.
+// Nama titipannya jangan diawali "catatan-", nanti ikut kehapus waktu ganti versi.
+async function titip(r) {
+  var ke = './';
+  try {
+    var f = (await r.formData()).getAll('gambar').filter(function (x) { return typeof x !== 'string' && x.size; });
+    await caches.delete('bagikan'); var c = await caches.open('bagikan');
+    for (var i = 0; i < f.length; i++) await c.put('./bagikan/' + i, new Response(f[i], { headers: { 'content-type': f[i].type || 'image/png' } }));
+    if (f.length) ke = './?bagikan=' + f.length;
+  } catch (e) { ke = './?bagikan=gagal'; }
+  return Response.redirect(new URL(ke, self.registration.scope).href, 303);
+}
 self.addEventListener('fetch', function (e) {
-  var u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin) return;
+  var u = new URL(e.request.url);
+  if (e.request.method === 'POST' && u.href === new URL('./bagikan', self.registration.scope).href) return e.respondWith(titip(e.request));
+  if (e.request.method !== 'GET' || u.origin !== location.origin) return;
   var kunci = e.request.mode === 'navigate' ? './' : e.request;
   e.respondWith(caches.open(NAMA).then(function (c) { return c.match(kunci); }).then(function (h) { return h || fetch(e.request); }));
 });

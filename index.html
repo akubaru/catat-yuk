@@ -2,13 +2,13 @@
 <html lang="id" translate="no">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5I4vAt2uNxbI3SS/Qc0pDU76loktaJzcQBPCVF1j9Gk=' 'sha256-GR6jQcE8Hc8/R9Sk6MVNq73F3wacWzU4dWfSl6GK59M=' 'sha256-hSy972252oNs6usciaJvJ9v80LdG7Ow3cDqdXmzwJ9s=' 'wasm-unsafe-eval'; worker-src blob: 'self'; manifest-src 'self'; style-src 'sha256-YsZFTro38uPIk59ajMDD1SFxLHVzYooCpu0OVGxvBRQ='; img-src blob: data: 'self'; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5I4vAt2uNxbI3SS/Qc0pDU76loktaJzcQBPCVF1j9Gk=' 'sha256-GR6jQcE8Hc8/R9Sk6MVNq73F3wacWzU4dWfSl6GK59M=' 'sha256-8MrtSNEKXb1hjOCtwdqVT6v3snA6bruQbLOjeaW35BM=' 'wasm-unsafe-eval'; worker-src blob: 'self'; manifest-src 'self'; style-src 'sha256-YsZFTro38uPIk59ajMDD1SFxLHVzYooCpu0OVGxvBRQ='; img-src blob: data: 'self'; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="google" content="notranslate">
 <meta name="theme-color" content="#eef3f1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<meta name="rilis" content="2aec20299b97">
+<meta name="rilis" content="d888cdde05d4">
 <title>Catat Yuk</title>
 <style>:root{color-scheme:light dark;--h:165;--pegas-cepat:linear(0,0.038,0.133,0.262,0.405,0.549,0.682,0.799,0.895,0.971,1.026,1.063,1.085,1.094,1.094,1.087,1.076,1.063,1.049,1.036,1.024,1.014,1.006,1,0.995,0.993,0.991,0.991,0.991,0.992,0.993,0.995,1);--lama-cepat:330ms;--pegas-biasa:linear(0,0.025,0.087,0.173,0.27,0.37,0.469,0.56,0.644,0.718,0.781,0.835,0.879,0.915,0.944,0.966,0.983,0.995,1.004,1.009,1.013,1.015,1.015,1.015,1.014,1.013,1.011,1.01,1.008,1.007,1.005,1.004,1);--lama-biasa:390ms;--pegas-pelan:linear(0,0.023,0.082,0.165,0.261,0.364,0.466,0.564,0.655,0.735,0.806,0.866,0.915,0.955,0.986,1.009,1.025,1.036,1.043,1.046,1.046,1.044,1.04,1.036,1.032,1.027,1.022,1.018,1.014,1.011,1.008,1.005,1);--lama-pelan:510ms;--pegas-efek:linear(0,0.026,0.09,0.173,0.264,0.355,0.442,0.522,0.594,0.657,0.713,0.76,0.801,0.835,0.864,0.888,0.908,0.925,0.939,0.95,0.96,0.967,0.973,0.979,0.983,0.986,0.989,0.991,0.993,0.994,0.995,0.996,1);--lama-efek:200ms;
 --latar:oklch(.955 .012 var(--h));--kertas:oklch(.995 .003 var(--h));--isian:oklch(.94 .017 var(--h));--tinta:oklch(.23 .02 var(--h));--redup:oklch(.45 .028 var(--h));--garis:oklch(.82 .02 var(--h));
@@ -713,6 +713,7 @@ var Bahasa = {
     'Belum ada catatan. Pilih screenshot mutasi atau struk QRIS, nanti kamu cek dulu sebelum disimpan.': 'No entries yet. Choose a screenshot of a bank statement or QRIS receipt. You can check it before saving.',
     'Hapus': 'Delete', 'Udah kuhapus': 'I\'ve deleted it', '{0} baris lama masih ada di sheet, padahal catatannya udah kamu hapus atau ubah. Di sini udah gak dihitung, tinggal hapus barisnya di sheet:': '{0} old {0:row is|rows are} still in the sheet for entries you deleted or changed. {0:It isn\'t|They aren\'t} counted here, you just need to delete the {0:row|rows} in the sheet:',
     'Disimpan. Baris lamanya di sheet hapus sendiri ya.': 'Saved. Please delete the old row in the sheet yourself.', 'Disimpan dan dikirim ulang. Baris lamanya di sheet hapus sendiri ya.': 'Saved and sent again. Please delete the old row in the sheet yourself.', 'Disimpan. Kirim lagi ke sheet, terus hapus baris lamanya di sana.': 'Saved. Send it to the sheet again, then delete the old row there.',
+    'Gambar yang dibagikan gagal diambil. Coba bagikan lagi, atau pilih dari sini.': 'Couldn\'t get the shared images. Try sharing again, or choose them here.',
     'Cari catatan': 'Search entries', 'Saring': 'Filter', 'Semua pos': 'All categories', 'Dari tanggal': 'From', 'Sampai tanggal': 'To', '{0} catatan ketemu, {1}': '{0} {0:entry|entries} found, {1}', 'Gak ada catatan yang cocok.': 'No matching entries.', 'Bersihin': 'Clear',
     'Tampilin yang lebih lama': 'Show older', 'Tanpa keterangan': 'No description', 'Nabung ke {0}': 'Saved to {0}',
     // Anggaran
@@ -1428,7 +1429,7 @@ var Sheet = (function () {
   var POS = ['Sewa', 'Uang istri', 'Orang tua', 'Cicilan utang', 'BPJS', 'Internet', 'Listrik', 'Air', 'YouTube Premium', 'Dapur & makan', 'Kebutuhan bayi', 'Transportasi', 'Kebutuhan rumah', 'Laundry', 'Jasa bersih-bersih', 'Hiburan & pribadi'];
   var TABUNGAN = ['Dana darurat', 'Tabungan anak', 'Dana tahunan'];
   var BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'], HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-  var VERSI = '1.11 (27 Des 2026)';
+  var VERSI = '1.12 (27 Des 2026)';
   var KUNCI = 'catatan-pengeluaran-v1', TANPA = 'Belum ada pos', WARNA = { Hijau: 165, Biru: 255, Ungu: 300, Merah: 20, Kuning: 85, Laut: 210 };
   var $ = function (id) { return document.getElementById(id); };
   var berkas = $('berkas'), berkas2 = $('berkas2');
@@ -2228,6 +2229,17 @@ var Sheet = (function () {
     if (batal) return grup.forEach(lepasUrl);
     tinjau(grup);
   }
+  // Screenshot dari menu Bagikan, dititipin sw.js. Titipannya selalu dihapus begitu halaman kebuka, kepakai atau nggak.
+  async function ambilBagikan() {
+    if (!('caches' in window) || !/^https?:$/.test(location.protocol)) return;
+    var n = new URLSearchParams(location.search).get('bagikan'), f = [];
+    try {
+      if (n) { var c = await caches.open('bagikan'); for (var i = 0; i < +n; i++) { var r = await c.match('./bagikan/' + i); if (r) f.push(new Blob([await r.arrayBuffer()], { type: r.headers.get('content-type') })); } }
+    } catch (e) {}
+    // Alamatnya dibersihin dan lembarnya dibuka barengan, biar gak kebaca dua kali dan gak kepotong ganti versi.
+    if (n) { history.replaceState(history.state, '', location.pathname); if (f.length) bacaBerkas(f); else roti(tr('Gambar yang dibagikan gagal diambil. Coba bagikan lagi, atau pilih dari sini.')); }
+    try { await caches.delete('bagikan'); } catch (e) {}
+  }
   function lepasUrl(g) { if (g.url && g.url.slice(0, 5) === 'blob:') URL.revokeObjectURL(g.url); }
 
   // ---------- Cek hasil sebelum disimpan ----------
@@ -2392,6 +2404,7 @@ var Sheet = (function () {
     try { A = saringA(JSON.parse(await Simpanan.ambil(SIMPAN_A) || 'null')); } catch (e) {}
     bahasai(); warnai(); gambar(); kirimOtomatis(); ambilAnggaran();
     try { var v = await Simpanan.ambil(KUNCI + '-versi'), n = VERSI.split(' ')[0]; if (v && v !== n) roti(tr('Udah update ke versi {0}.', n)); if (v !== n) await Simpanan.taruh(n, KUNCI + '-versi'); } catch (e) {}
+    ambilBagikan();
     document.addEventListener('visibilitychange', function () { if (!document.hidden) ambilAnggaran(); });
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', warnai);
   })();

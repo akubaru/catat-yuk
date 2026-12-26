@@ -803,6 +803,17 @@
     if (batal) return grup.forEach(lepasUrl);
     tinjau(grup);
   }
+  // Screenshot dari menu Bagikan, dititipin sw.js. Titipannya selalu dihapus begitu halaman kebuka, kepakai atau nggak.
+  async function ambilBagikan() {
+    if (!('caches' in window) || !/^https?:$/.test(location.protocol)) return;
+    var n = new URLSearchParams(location.search).get('bagikan'), f = [];
+    try {
+      if (n) { var c = await caches.open('bagikan'); for (var i = 0; i < +n; i++) { var r = await c.match('./bagikan/' + i); if (r) f.push(new Blob([await r.arrayBuffer()], { type: r.headers.get('content-type') })); } }
+    } catch (e) {}
+    // Alamatnya dibersihin dan lembarnya dibuka barengan, biar gak kebaca dua kali dan gak kepotong ganti versi.
+    if (n) { history.replaceState(history.state, '', location.pathname); if (f.length) bacaBerkas(f); else roti(tr('Gambar yang dibagikan gagal diambil. Coba bagikan lagi, atau pilih dari sini.')); }
+    try { await caches.delete('bagikan'); } catch (e) {}
+  }
   function lepasUrl(g) { if (g.url && g.url.slice(0, 5) === 'blob:') URL.revokeObjectURL(g.url); }
 
   // ---------- Cek hasil sebelum disimpan ----------
@@ -967,6 +978,7 @@
     try { A = saringA(JSON.parse(await Simpanan.ambil(SIMPAN_A) || 'null')); } catch (e) {}
     bahasai(); warnai(); gambar(); kirimOtomatis(); ambilAnggaran();
     try { var v = await Simpanan.ambil(KUNCI + '-versi'), n = VERSI.split(' ')[0]; if (v && v !== n) roti(tr('Udah update ke versi {0}.', n)); if (v !== n) await Simpanan.taruh(n, KUNCI + '-versi'); } catch (e) {}
+    ambilBagikan();
     document.addEventListener('visibilitychange', function () { if (!document.hidden) ambilAnggaran(); });
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', warnai);
   })();

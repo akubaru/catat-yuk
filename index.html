@@ -2,12 +2,13 @@
 <html lang="id" translate="no">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5I4vAt2uNxbI3SS/Qc0pDU76loktaJzcQBPCVF1j9Gk=' 'sha256-GR6jQcE8Hc8/R9Sk6MVNq73F3wacWzU4dWfSl6GK59M=' 'sha256-YzN1MHLcQc2INpH1lmP4cYpnEF/ZfogXR/gDDlyWODU=' 'wasm-unsafe-eval'; worker-src blob: 'self'; manifest-src 'self'; style-src 'sha256-SwbeXacDqRMIuQiZVxnF80CF3aMOVCoFmZ6DqnM9E0o='; img-src blob: data: 'self'; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5I4vAt2uNxbI3SS/Qc0pDU76loktaJzcQBPCVF1j9Gk=' 'sha256-GR6jQcE8Hc8/R9Sk6MVNq73F3wacWzU4dWfSl6GK59M=' 'sha256-MSreiBn3vQy6MbeRKzZOHvai86dkATHW7k86qGNVftI=' 'wasm-unsafe-eval'; worker-src blob: 'self'; manifest-src 'self'; style-src 'sha256-SwbeXacDqRMIuQiZVxnF80CF3aMOVCoFmZ6DqnM9E0o='; img-src blob: data: 'self'; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="google" content="notranslate">
 <meta name="theme-color" content="#eef3f1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
+<meta name="rilis" content="0b9c8b7a93a0">
 <title>Catatan pengeluaran</title>
 <style>:root{color-scheme:light dark;--h:165;--pegas-cepat:linear(0,0.038,0.133,0.262,0.405,0.549,0.682,0.799,0.895,0.971,1.026,1.063,1.085,1.094,1.094,1.087,1.076,1.063,1.049,1.036,1.024,1.014,1.006,1,0.995,0.993,0.991,0.991,0.991,0.992,0.993,0.995,1);--lama-cepat:330ms;--pegas-biasa:linear(0,0.025,0.087,0.173,0.27,0.37,0.469,0.56,0.644,0.718,0.781,0.835,0.879,0.915,0.944,0.966,0.983,0.995,1.004,1.009,1.013,1.015,1.015,1.015,1.014,1.013,1.011,1.01,1.008,1.007,1.005,1.004,1);--lama-biasa:390ms;--pegas-pelan:linear(0,0.023,0.082,0.165,0.261,0.364,0.466,0.564,0.655,0.735,0.806,0.866,0.915,0.955,0.986,1.009,1.025,1.036,1.043,1.046,1.046,1.044,1.04,1.036,1.032,1.027,1.022,1.018,1.014,1.011,1.008,1.005,1);--lama-pelan:510ms;--pegas-efek:linear(0,0.026,0.09,0.173,0.264,0.355,0.442,0.522,0.594,0.657,0.713,0.76,0.801,0.835,0.864,0.888,0.908,0.925,0.939,0.95,0.96,0.967,0.973,0.979,0.983,0.986,0.989,0.991,0.993,0.994,0.995,0.996,1);--lama-efek:200ms;
 --latar:oklch(.955 .012 var(--h));--kertas:oklch(.995 .003 var(--h));--isian:oklch(.94 .017 var(--h));--tinta:oklch(.23 .02 var(--h));--redup:oklch(.45 .028 var(--h));--garis:oklch(.82 .02 var(--h));
@@ -1241,7 +1242,7 @@ var Sheet = (function () {
   var POS = ['Sewa', 'Uang istri', 'Orang tua', 'Cicilan utang', 'BPJS', 'Internet', 'Listrik', 'Air', 'YouTube Premium', 'Dapur & makan', 'Kebutuhan bayi', 'Transportasi', 'Kebutuhan rumah', 'Laundry', 'Jasa bersih-bersih', 'Hiburan & pribadi'];
   var TABUNGAN = ['Dana darurat', 'Tabungan anak', 'Dana tahunan'];
   var BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'], HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-  var VERSI = '1.00 (26 Des 2026)';
+  var VERSI = '1.01 (26 Des 2026)';
   var KUNCI = 'catatan-pengeluaran-v1', TANPA = 'Belum ada pos', WARNA = { Hijau: 165, Biru: 255, Ungu: 300, Merah: 20, Kuning: 85, Laut: 210 };
   var $ = function (id) { return document.getElementById(id); };
   var berkas = $('berkas'), berkas2 = $('berkas2');
@@ -1366,6 +1367,7 @@ var Sheet = (function () {
   function peringatan() {
     if (DIDALAM) return el('div', { kelas: 'info', teks: 'Halaman ini kebuka di dalam aplikasi lain, jadi milih gambar dan nyimpen catatan bisa gak jalan. Buka filenya lewat Chrome: dari folder Download, tekan lama, terus pilih buka dengan Chrome.' });
     if (!Simpanan.cara) return el('div', { kelas: 'info' }, 'Chrome gak ngasih halaman ini nyimpen data. Catatanmu ilang kalau halaman ditutup, jadi simpan cadangan tiap selesai nyatet dan buka lagi cadangannya pas mulai. ', tb('Buka cadangan', 'teks', function () { $('pulih').click(); }));
+    if (versiBaru) return el('div', { kelas: 'info baru' }, el('span', { teks: 'Versi baru udah siap.' }), tb('Muat ulang', 'teks', function () { location.reload(); }));
     var umur = data.trx.filter(function (t) { return t.ubah > data.cadangan; }).length;
     if (umur >= 15 && Date.now() - data.cadangan > 7 * 864e5) return el('div', { kelas: 'info' }, 'Ada ' + umur + ' catatan yang belum masuk cadangan. ', tb('Simpan cadangan', 'teks', simpanCadangan));
   }
@@ -1946,7 +1948,8 @@ var Sheet = (function () {
     if (navigator.onLine === false) return roti('Lagi gak ada internet.');
     roti('Lagi ngecek versi baru.');
     try { await r.update(); } catch (e) { return roti('Gagal ngecek. Coba lagi sebentar.'); }
-    if (!r.installing && !r.waiting && !versiBaru) roti('Belum ada yang lebih baru dari versi ' + VERSI.split(' ')[0] + '.'); else if (versiBaru) tawarin();
+    var w = r.installing; if (w) { roti('Ada versi baru, lagi diambil.'); w.addEventListener('statechange', function () { if (w.state === 'redundant' && !versiBaru) roti('Versi baru belum selesai disebar hosting. Coba lagi beberapa menit.'); }); return; }
+    if (!r.waiting && !versiBaru) roti('Belum ada yang lebih baru dari versi ' + VERSI.split(' ')[0] + '.'); else if (versiBaru) tawarin();
   }
   var versiBaru = false, tawarin = function () { roti('Versi baru udah siap.', 'Muat ulang', function () { location.reload(); }); };
   function pasangAplikasi() {
@@ -1956,7 +1959,12 @@ var Sheet = (function () {
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (r) {
       document.addEventListener('visibilitychange', function () { if (!document.hidden) r.update().catch(function () {}); });
     }, function () {});
-    navigator.serviceWorker.addEventListener('controllerchange', function () { if (lama) { versiBaru = true; tawarin(); } lama = true; });
+    navigator.serviceWorker.addEventListener('controllerchange', function () { if (lama) {
+      versiBaru = true;
+      // Baru dibuka dan gak lagi ngisi apa-apa: langsung ganti. Selain itu nunggu kamu.
+      if (!lapis.length && !lagiKirim && performance.now() < 30000) return location.reload();
+      if (!lapis.length) gambar(); tawarin();
+    } lama = true; });
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
   }
   pasangAplikasi();
@@ -1972,6 +1980,7 @@ var Sheet = (function () {
     try { var q = JSON.parse(await Simpanan.ambil(SIMPAN_S) || 'null'); if (q && Sheet.ALAMAT.test(q.url) && /^[0-9a-f]{64}$/.test(q.kunci)) S = { url: q.url, kunci: q.kunci, otomatis: !!q.otomatis, pesan: '' }; } catch (e) {}
     try { A = saringA(JSON.parse(await Simpanan.ambil(SIMPAN_A) || 'null')); } catch (e) {}
     warnai(); gambar(); kirimOtomatis(); ambilAnggaran();
+    try { var v = await Simpanan.ambil(KUNCI + '-versi'), n = VERSI.split(' ')[0]; if (v && v !== n) roti('Udah update ke versi ' + n + '.'); if (v !== n) await Simpanan.taruh(n, KUNCI + '-versi'); } catch (e) {}
     document.addEventListener('visibilitychange', function () { if (!document.hidden) ambilAnggaran(); });
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', warnai);
   })();

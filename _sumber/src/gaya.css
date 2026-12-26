@@ -215,3 +215,7 @@ a.tb{text-decoration:none}
 .hasil .tb{flex:none;color:inherit;text-decoration:underline}
 /* Tingginya dijaga selama nyari, biar layarnya gak loncat waktu hasilnya tinggal dikit. */
 #riwayat.nyari{min-height:100vh}
+.beda{padding:10px 0;border-top:1px solid var(--garis)}
+.blok .beda p{margin:2px 0 0}
+.turun-t{color:var(--utama)}
+#banding .jatah{margin-top:6px;font-size:clamp(24px,8vw,34px);white-space:normal}

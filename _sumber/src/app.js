@@ -337,6 +337,35 @@
     return i;
   }
   var nilai = function (i) { return +i.value.replace(/\D/g, '') || 0; };
+  // Bandingin satu periode sama periode sebelumnya, dari catatan di HP. Sheet cuma ngasih total periode ini, jadi gak dipakai di sini.
+  // Periode yang masih jalan dibandingin sampai hari yang sama aja, biar awal bulan gak selalu kelihatan hemat.
+  function banding(a, z) {
+    var kini = iso(new Date()), d = dariIso(a), jalan = a <= kini && kini < z, ke = bedaHari(a, kini) + 1;
+    var la = iso(new Date(d.getFullYear(), d.getMonth() - 1, Math.min(d.getDate(), new Date(d.getFullYear(), d.getMonth(), 0).getDate()))), lz = iso(new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1));
+    if (jalan) { var s = dariIso(la); s.setDate(s.getDate() + ke - 1); if (iso(s) <= lz) lz = iso(s); else ke = 0; z = kini; } // ke 0: bulan lalu lebih pendek, jadi dihitung penuh
+    var h = {}, r = { la: la, lz: lz, ke: jalan ? ke : 0, baru: 0, lama: 0, awal: '', pos: [] };
+    belanja(data.trx).forEach(function (t) {
+      if (!r.awal || t.tgl < r.awal) r.awal = t.tgl;
+      var k = t.tgl >= a && t.tgl <= z ? 'baru' : t.tgl >= la && t.tgl <= lz ? 'lama' : ''; if (!k) return;
+      var p = t.pos || TANPA; if (!punya(h, p)) r.pos.push(h[p] = { pos: p, baru: 0, lama: 0 }); h[p][k] += t.jml; r[k] += t.jml;
+    });
+    r.pos = r.pos.filter(function (q) { return q.baru !== q.lama; }).sort(function (x, y) { return Math.abs(y.baru - y.lama) - Math.abs(x.baru - x.lama); });
+    return r;
+  }
+  function blokBanding(a, z) {
+    var r = banding(a, z), n = r.baru - r.lama; if (!r.baru && !r.lama) return '';
+    var rentang = r.la === r.lz ? tglPendek(dariIso(r.la)) : tr('{0} sampai {1}', tglPendek(dariIso(r.la)), tglPendek(dariIso(r.lz))), judul = el('h2', { teks: tr('Dibanding periode lalu') });
+    if (!r.lama) return el('div', { kelas: 'blok', id: 'banding' }, judul, el('p', { kelas: 'kecil', teks: tr('Belum ada catatan pengeluaran di {0} buat dibandingin.', rentang) }));
+    var arah = function (q) { return q > 0 ? tr('Naik {0}', rp(q)) : tr('Turun {0}', rp(-q)); }, warna = function (q) { return q > 0 ? ' lebih-t' : q < 0 ? ' turun-t' : ''; };
+    var persen = function (q) { var p = Math.round(Math.abs(q.baru - q.lama) / q.lama * 100); return p && p < 1000 ? ' (' + p + '%)' : ''; };
+    var baris = function (q) { return el('div', { kelas: 'beda' }, el('div', { kelas: 'pos-b' }, el('b', { teks: namaPos(q.pos) }), el('span', { kelas: 'angka' + warna(q.baru - q.lama), teks: arah(q.baru - q.lama) })), el('p', { kelas: 'kecil', teks: !q.lama ? tr('Sebelumnya gak ada') : !q.baru ? tr('Sebelumnya {0}, sekarang gak ada', rp(q.lama)) : tr('Dari {0} jadi {1}', rp(q.lama), rp(q.baru)) + persen(q) })); };
+    var sisa = r.pos.slice(5);
+    return el('div', { kelas: 'blok', id: 'banding' }, judul, el('p', { kelas: 'kecil', teks: rentang + (r.ke ? '. ' + tr('Dua-duanya dihitung sampai hari ke-{0}.', r.ke) : '') }),
+      el('div', { kelas: 'angka jatah' + warna(n), teks: n ? arah(n) : tr('Sama persis') }), el('p', { kelas: 'kecil', teks: tr('Dari {0} jadi {1}', rp(r.lama), rp(r.baru)) + (n ? persen(r) : '') }),
+      r.awal > r.la ? el('p', { kelas: 'kecil', teks: tr('Catatan paling lamamu mulai {0}, jadi periode lalu mungkin belum lengkap.', tglPendek(dariIso(r.awal))) }) : '',
+      S.url ? el('p', { kelas: 'kecil', teks: tr('Cuma dari catatan di HP ini. Yang diketik langsung di sheet gak ikut.') }) : '',
+      r.pos.slice(0, 5).map(baris), sisa.length ? el('details', {}, el('summary', { teks: tr('{0} pos lain', sisa.length) }), sisa.map(baris)) : '');
+  }
   function layarRingkas() {
     var per = periode(geser), sem = data.trx.filter(per.ada), arr = belanja(sem), tab_ = simpanan(sem), tot = jumlah(arr), pk = {}, ang = 0;
     arr.forEach(function (t) { var p = t.pos || TANPA; pk[p] = (pk[p] || 0) + t.jml; });
@@ -381,6 +410,7 @@
         var bt = el('div'), w = a ? Math.min(100, n / a * 100) : n / mak * 100; bt.style.width = w + '%';
         return el('div', { kelas: 'pos' }, el('div', { kelas: 'pos-b' }, el('b', { teks: namaPos(p) }), el('span', { kelas: 'angka', teks: rp(n) })), a || !ang ? el('div', { kelas: 'batang' + (a && n > a ? ' lebih' : '') }, bt) : '', a ? el('p', { kelas: 'kecil' + (n > a ? ' lebih-t' : ''), teks: n > a ? tr('Lewat {0} dari {1}', rp(n - a), rp(a)) : tr('Sisa {0} dari {1}', rp(a - n), rp(a)) }) : '');
       })) : el('p', { kelas: 'kosong', teks: tr('Belum ada pengeluaran di periode ini.') }),
+      aturAnggaran ? '' : hA && hA.sheet ? blokBanding(hA.a, hA.z) : blokBanding(iso(per.a), iso(per.z)),
       blokTabungan,
       aturAnggaran ? el('div', { kelas: 'blok' }, el('h2', { teks: tr('Tambah pos') }), isianPos(gambar), tb(tr('Atur pos'), 'teks', aturPos)) : '',
       el('div', { kelas: 'blok' }, el('label', {}, el('h2', { teks: tr('Awal periode') }), el('p', { kelas: 'kecil', teks: tr('Isi tanggal gajian kalau hitunganmu dari gajian ke gajian.') }), pilih))

@@ -23,7 +23,7 @@
   }
   var IKON = {
     catat: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9.5 8h5M9.5 12h5', ringkas: 'M5 20v-6M12 20V4M19 20v-9', setelan: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.500v5M9 14.500v5',
-    gambar: 'M4 5h16v14H4zM4 16l4.500-4.500 4 4L15 13l5 4M15.500 9h.01', pena: 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3', kilat: 'M4 7h16v11H4zM8 11h.01M12 11h.01M16 11h.01M8.500 14.700h7', kiri: 'M14.500 6l-6 6 6 6', kanan: 'M9.500 6l6 6-6 6', tutup: 'M6 6l12 12M18 6L6 18', tambah: 'M12 5v14M5 12h14', kurang: 'M5 12h14', atas: 'M6 14.500l6-6 6 6', bawah: 'M6 9.500l6 6 6-6', cek: 'M5 12.500l4.500 4.500L19 7.500'
+    gambar: 'M4 5h16v14H4zM4 16l4.500-4.500 4 4L15 13l5 4M15.500 9h.01', pena: 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3', kilat: 'M4 7h16v11H4zM8 11h.01M12 11h.01M16 11h.01M8.500 14.700h7', kiri: 'M14.500 6l-6 6 6 6', kanan: 'M9.500 6l6 6-6 6', tutup: 'M6 6l12 12M18 6L6 18', tambah: 'M12 5v14M5 12h14', kurang: 'M5 12h14', atas: 'M6 14.500l6-6 6 6', bawah: 'M6 9.500l6 6 6-6', cek: 'M5 12.500l4.500 4.500L19 7.500', saring: 'M4 7h16M7 12h10M10 17h4'
   };
   function ikon(n) { var N = 'http://www.w3.org/2000/svg', s = document.createElementNS(N, 'svg'), p = document.createElementNS(N, 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'ikon'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', IKON[n]); s.append(p); return s; }
   // Pegas ala Material 3 Expressive. Angkanya dihitung waktu halaman dibikin dan ditaruh di CSS.
@@ -129,7 +129,12 @@
   // isinya udah digambar duluan waktu halaman lagi nganggur. Ini yang bikin pindah tab gak sendat.
   var panel = {}, basi = {}, nganggur = false, LAYAR = { catat: function () { return layarCatat(); }, ringkas: function () { return layarRingkas(); }, data: function () { return layarData(); } };
   URUT.forEach(function (t) { panel[t] = el('section', { kelas: 'tab' }); $('isi').append(panel[t]); });
-  function isiPanel(t) { basi[t] = false; panel[t].replaceChildren.apply(panel[t], LAYAR[t]().filter(Boolean)); }
+  function isiPanel(t) {
+    // Layar bisa digambar ulang waktu kamu lagi ngetik di kolom cari, misalnya habis baca sheet. Kursornya dibalikin.
+    var k = $('cari'), ketik = k && t === 'catat' && document.activeElement === k ? [k.selectionStart, k.selectionEnd] : null;
+    basi[t] = false; panel[t].replaceChildren.apply(panel[t], LAYAR[t]().filter(Boolean));
+    if (ketik && (k = $('cari'))) { k.focus({ preventScroll: true }); k.setSelectionRange(ketik[0], ketik[1]); }
+  }
   function tampil() {
     URUT.forEach(function (t) { panel[t].classList.toggle('aktif', t === tab); });
     document.querySelectorAll('nav button').forEach(function (b) { b.dataset.tab === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
@@ -179,13 +184,50 @@
       var kena = []; tanpaPos.forEach(function (t) { var g = tebakan(t); if (g.pos) { t.pos = g.pos; kena.push(t); } }); simpan(); gambar();
       roti(tr('{0} keisi, {1} belum ketebak.', kena.length, tanpaPos.length - kena.length), tr('Urungkan'), function () { kena.forEach(function (t) { t.pos = ''; }); simpan(); gambar(); });
     })));
-    if (!data.trx.length) return isi.concat(el('p', { kelas: 'kosong', teks: tr('Belum ada catatan. Pilih screenshot mutasi atau struk QRIS, nanti kamu cek dulu sebelum disimpan.') }));
-    var urut = data.trx.slice().sort(function (a, b) { return a.tgl < b.tgl ? 1 : a.tgl > b.tgl ? -1 : b.ubah - a.ubah; }), grup = {}, tampil = 0;
+    if (!data.trx.length) { bersihin(); return isi.concat(el('p', { kelas: 'kosong', teks: tr('Belum ada catatan. Pilih screenshot mutasi atau struk QRIS, nanti kamu cek dulu sebelum disimpan.') })); }
+    var riwayat = el('div', { id: 'riwayat' }, isiRiwayat()); return isi.concat(blokCari(riwayat), riwayat);
+  }
+  // ---------- Cari dan saring: cuma ngatur daftar yang kelihatan, gak disimpan dan gak ngubah angka di atas ----------
+  var saringan = { kata: '', pos: '', dari: '', sampai: '', buka: false };
+  function bersihin() { saringan = { kata: '', pos: '', dari: '', sampai: '', buka: false }; layarCatat.batas = 0; }
+  var polos = function (s) { return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };
+  var disaring = function () { return !!(saringan.pos || saringan.dari || saringan.sampai); }, dicari = function () { return disaring() || !!saringan.kata.trim(); };
+  // Tiap kata harus ada di keterangan, catatan, atau nama pos yang tampil. Tanggal yang kebalik dituker sendiri.
+  function cocok() {
+    var q = polos(saringan.kata).split(/\s+/).filter(Boolean), a = saringan.dari, z = saringan.sampai; if (a && z && a > z) { a = saringan.sampai; z = saringan.dari; }
+    return data.trx.filter(function (t) {
+      if ((saringan.pos && (t.pos || TANPA) !== saringan.pos) || (a && t.tgl < a) || (z && t.tgl > z)) return false;
+      if (!q.length) return true; var s = polos([t.nama, t.cat || '', namaPos(t.pos || TANPA)].join('\n')); return q.every(function (k) { return s.indexOf(k) >= 0; });
+    });
+  }
+  function isiRiwayat() {
+    var ada = dicari(), hasil = ada ? cocok() : data.trx.slice(), isi = [];
+    if (ada) isi.push(el('div', { kelas: 'hasil' }, el('span', { role: 'status', teks: hasil.length ? tr('{0} catatan ketemu, {1}', hasil.length, dua(hasil)) : tr('Gak ada catatan yang cocok.') }), tb(tr('Bersihin'), 'teks', function () { bersihin(); gambar('catat'); })));
+    var urut = hasil.sort(function (a, b) { return a.tgl < b.tgl ? 1 : a.tgl > b.tgl ? -1 : b.ubah - a.ubah; }), grup = {}, tampil = 0;
     urut.forEach(function (t) { (grup[t.tgl] = grup[t.tgl] || []).push(t); });
     var kunci = Object.keys(grup).sort().reverse(), batas = layarCatat.batas || 40;
     kunci.some(function (k) { isi.push(kelompok(k, grup[k])); tampil += grup[k].length; return tampil >= batas; });
     if (tampil < urut.length) isi.push(el('div', { kelas: 'baris-tb' }, tb(tr('Tampilin yang lebih lama'), 'nada', function () { layarCatat.batas = batas + 100; gambar('catat'); })));
     return isi;
+  }
+  function blokCari(riwayat) {
+    // Yang digambar ulang cuma daftarnya, biar kolom yang lagi diisi gak keganti.
+    var ganti = function (k, v) { saringan[k] = v; layarCatat.batas = 0; riwayat.replaceChildren.apply(riwayat, isiRiwayat()); tanda(); };
+    // Kolomnya digulir ke atas pas mulai ngetik, biar hasilnya gak ketutup keyboard.
+    var naik = function () { var y = k.getBoundingClientRect().top; if (saringan.kata.trim() && y > 80) scrollBy({ top: y - 12, behavior: tenang.matches ? 'auto' : 'smooth' }); };
+    var k = el('input', { type: 'search', id: 'cari', kelas: 'kotak', value: saringan.kata, placeholder: tr('Cari catatan'), 'aria-label': tr('Cari catatan'), autocomplete: 'off', spellcheck: 'false', enterKeyHint: 'search', maxLength: 100, on: { input: function () { ganti('kata', k.value); naik(); }, keydown: function (e) { if (e.key === 'Enter' && !e.isComposing) k.blur(); } } });
+    var alat = el('div', { kelas: 'isian', id: 'saringan' }), tombol = tb('', 'bulat', function () { saringan.buka = !saringan.buka; isiAlat(); tanda(); }, { 'aria-label': tr('Saring'), 'aria-controls': 'saringan' }, 'saring');
+    function tanda() { tombol.setAttribute('aria-expanded', String(saringan.buka)); tombol.classList.toggle('utama', disaring()); tombol.classList.toggle('nada', !disaring()); riwayat.classList.toggle('nyari', dicari()); }
+    function isiAlat() {
+      alat.hidden = !saringan.buka; alat.replaceChildren(); if (!saringan.buka) return;
+      // Pos yang ditawarin cuma yang ada catatannya, termasuk yang udah disembunyiin.
+      var ada = {}; data.trx.forEach(function (t) { ada[t.pos || TANPA] = 1; }); if (saringan.pos) ada[saringan.pos] = 1;
+      var pilihan = [TANPA].concat(semuaPos()).filter(function (p) { return punya(ada, p); }); Object.keys(ada).forEach(function (p) { if (pilihan.indexOf(p) < 0) pilihan.push(p); });
+      var pos = el('select', { on: { change: function () { ganti('pos', pos.value); } } }, el('option', { value: '', teks: tr('Semua pos') }), pilihan.map(function (p) { return el('option', { value: p, teks: namaPos(p) }); })); pos.value = saringan.pos;
+      var tgl = function (n) { return el('input', { type: 'date', value: saringan[n], on: { change: function () { ganti(n, this.value); } } }); };
+      alat.append(el('label', { kelas: 'penuh' }, tr('Pos'), pos), el('label', {}, tr('Dari tanggal'), tgl('dari')), el('label', {}, tr('Sampai tanggal'), tgl('sampai')));
+    }
+    isiAlat(); tanda(); return [el('div', { kelas: 'cari', role: 'search' }, k, tombol), alat];
   }
   function kelompok(k, arr) {
     return el('section', { kelas: 'hari' }, el('div', { kelas: 'hari-j' }, el('span', { teks: namaHari(k) }), el('span', { kelas: 'angka', teks: dua(arr) })),
@@ -867,7 +909,7 @@
       var p = kartu.filter(function (k) { return k.cek.checked; }), salah = p.filter(function (k) { return !k.f.sah(); });
       if (salah.length) { salah[0].el.scrollIntoView({ block: 'center' }); return roti(tr('Isi dulu jumlah dan tanggal yang ditandai merah.')); }
       var lama = peta(hitungAnggaran()), w = Date.now(), id = []; p.forEach(function (k, i) { var t = Object.assign({ id: acak(), ubah: w + i, salin: false }, k.f.ambil()); if (k.x.utk) t.utk = k.x.utk; id.push(t.id); data.trx.push(t); if (k.f.disentuh || k.dari === 'ikut' || k.dari === 'ingat' || k.x.manual) ingatPos(t); delete data.abaikan[kunciNama(t.nama)]; });
-      var ok = await simpan(), perdana = !data.dicoba; bereskan(); tab = 'catat'; tutup(true); scrollTo(0, 0); rayakan(id);
+      var ok = await simpan(), perdana = !data.dicoba; bereskan(); bersihin(); tab = 'catat'; tutup(true); scrollTo(0, 0); rayakan(id);
       if (!ok) return;
       if (S.otomatis) kirimOtomatis();
       var kabar = kabarPos(lama); if (perdana && kabar) roti(kabar.trim(), '', null, true);

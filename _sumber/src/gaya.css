@@ -206,3 +206,12 @@ a.tb{text-decoration:none}
 .pos .isian input[type=text]{width:100%;text-align:left}
 .jarak{display:block;margin-top:14px}
 #bank .kotak+*,#bank label+p{margin-top:8px}
+.cari{display:flex;gap:8px;align-items:center;margin-top:22px}
+.cari .kotak{flex:1;min-width:0;width:auto;margin:0;border-radius:26px;padding:8px 20px;background:var(--kertas)}
+#saringan{margin-top:12px}
+#saringan input,#saringan select{background:var(--kertas)}
+.cari input::-webkit-search-cancel-button{display:none}
+.hasil{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;padding:4px 6px 4px 18px;border-radius:20px;background:var(--nada);color:var(--nada-t);font-size:15px}
+.hasil .tb{flex:none;color:inherit;text-decoration:underline}
+/* Tingginya dijaga selama nyari, biar layarnya gak loncat waktu hasilnya tinggal dikit. */
+#riwayat.nyari{min-height:100vh}

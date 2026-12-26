@@ -317,7 +317,7 @@ var Urai = (function () {
   function cepat(teks, kini) {
     kini = kini || new Date(); var h = [];
     teks.split(/\n|;|,(?!\d)/).forEach(function (s) {
-      s = s.trim(); if (!s) return;
+      s = s.trim().replace(/\byesterday\b/gi, 'kemarin').replace(/\btoday\b/gi, 'hari ini'); if (!s) return;
       var tg = cariTanggal(s, kini) || cariTanggal('hari ini', kini); s = hapusTanggal(s);
       var m = /(?<![\dA-Za-z])(?:rp\.?\s*)?(\d+(?:[.,]\d+)*)\s*(ribu|rb|k|juta|jt)?(?![\dA-Za-z])/gi, q, u = null;
       while ((q = m.exec(s))) if (!u || q[2] || !u[2]) u = q;

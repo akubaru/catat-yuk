@@ -2,13 +2,13 @@
 <html lang="id" translate="no">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5I4vAt2uNxbI3SS/Qc0pDU76loktaJzcQBPCVF1j9Gk=' 'sha256-GR6jQcE8Hc8/R9Sk6MVNq73F3wacWzU4dWfSl6GK59M=' 'sha256-MSreiBn3vQy6MbeRKzZOHvai86dkATHW7k86qGNVftI=' 'wasm-unsafe-eval'; worker-src blob: 'self'; manifest-src 'self'; style-src 'sha256-SwbeXacDqRMIuQiZVxnF80CF3aMOVCoFmZ6DqnM9E0o='; img-src blob: data: 'self'; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5I4vAt2uNxbI3SS/Qc0pDU76loktaJzcQBPCVF1j9Gk=' 'sha256-GR6jQcE8Hc8/R9Sk6MVNq73F3wacWzU4dWfSl6GK59M=' 'sha256-dVHSTay3NmnE2G8m7MOFOTZu68gLOEF2vDtsf+XNueU=' 'wasm-unsafe-eval'; worker-src blob: 'self'; manifest-src 'self'; style-src 'sha256-SwbeXacDqRMIuQiZVxnF80CF3aMOVCoFmZ6DqnM9E0o='; img-src blob: data: 'self'; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="google" content="notranslate">
 <meta name="theme-color" content="#eef3f1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<meta name="rilis" content="0b9c8b7a93a0">
+<meta name="rilis" content="ad2c4d2df7b4">
 <title>Catatan pengeluaran</title>
 <style>:root{color-scheme:light dark;--h:165;--pegas-cepat:linear(0,0.038,0.133,0.262,0.405,0.549,0.682,0.799,0.895,0.971,1.026,1.063,1.085,1.094,1.094,1.087,1.076,1.063,1.049,1.036,1.024,1.014,1.006,1,0.995,0.993,0.991,0.991,0.991,0.992,0.993,0.995,1);--lama-cepat:330ms;--pegas-biasa:linear(0,0.025,0.087,0.173,0.27,0.37,0.469,0.56,0.644,0.718,0.781,0.835,0.879,0.915,0.944,0.966,0.983,0.995,1.004,1.009,1.013,1.015,1.015,1.015,1.014,1.013,1.011,1.01,1.008,1.007,1.005,1.004,1);--lama-biasa:390ms;--pegas-pelan:linear(0,0.023,0.082,0.165,0.261,0.364,0.466,0.564,0.655,0.735,0.806,0.866,0.915,0.955,0.986,1.009,1.025,1.036,1.043,1.046,1.046,1.044,1.04,1.036,1.032,1.027,1.022,1.018,1.014,1.011,1.008,1.005,1);--lama-pelan:510ms;--pegas-efek:linear(0,0.026,0.09,0.173,0.264,0.355,0.442,0.522,0.594,0.657,0.713,0.76,0.801,0.835,0.864,0.888,0.908,0.925,0.939,0.95,0.96,0.967,0.973,0.979,0.983,0.986,0.989,0.991,0.993,0.994,0.995,0.996,1);--lama-efek:200ms;
 --latar:oklch(.955 .012 var(--h));--kertas:oklch(.995 .003 var(--h));--isian:oklch(.94 .017 var(--h));--tinta:oklch(.23 .02 var(--h));--redup:oklch(.45 .028 var(--h));--garis:oklch(.82 .02 var(--h));
@@ -1242,7 +1242,7 @@ var Sheet = (function () {
   var POS = ['Sewa', 'Uang istri', 'Orang tua', 'Cicilan utang', 'BPJS', 'Internet', 'Listrik', 'Air', 'YouTube Premium', 'Dapur & makan', 'Kebutuhan bayi', 'Transportasi', 'Kebutuhan rumah', 'Laundry', 'Jasa bersih-bersih', 'Hiburan & pribadi'];
   var TABUNGAN = ['Dana darurat', 'Tabungan anak', 'Dana tahunan'];
   var BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'], HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-  var VERSI = '1.01 (26 Des 2026)';
+  var VERSI = '1.02 (26 Des 2026)';
   var KUNCI = 'catatan-pengeluaran-v1', TANPA = 'Belum ada pos', WARNA = { Hijau: 165, Biru: 255, Ungu: 300, Merah: 20, Kuning: 85, Laut: 210 };
   var $ = function (id) { return document.getElementById(id); };
   var berkas = $('berkas'), berkas2 = $('berkas2');
@@ -1843,12 +1843,19 @@ var Sheet = (function () {
 
   // ---------- Cek hasil sebelum disimpan ----------
   function mirip(a, b) { a = kunciNama(a); b = kunciNama(b); return a === b || (a.length > 3 && b.length > 3 && (a.indexOf(b) >= 0 || b.indexOf(a) >= 0)); }
+  var ADMIN = 2500; // biaya BI-FAST, bisa diubah di barisnya
   function tinjau(grup) {
     var kartu = [], borongP = pilihPos(''), borong = el('div', { kelas: 'borong', hidden: true }, el('b'), borongP), wadah = el('div'), simpanTb = tb('', 'utama besar', simpanSemua), manual = grup.length === 1 && grup[0].item.length === 1 && grup[0].item[0].manual;
     borongP.firstChild.textContent = 'Isi sekaligus'; borongP.setAttribute('aria-label', 'Isi semua yang belum ada pos');
     borongP.addEventListener('change', function () { var v = borongP.value, ks = kartu.filter(function (k) { return k.cek.checked && !k.f.pos.value; }); borongP.value = ''; ks.forEach(function (k) { k.f.pos.value = v; k.f.disentuh = true; k.dari = ''; k.segarPos(); }); hitung(); roti(ks.length + ' baris diisi ' + v + '.', 'Urungkan', function () { ks.forEach(function (k) { k.f.pos.value = ''; k.f.disentuh = false; k.segarPos(); }); hitung(); }); });
     function hitung() { var p = kartu.filter(function (k) { return k.cek.checked; }); simpanTb.textContent = p.length ? 'Simpan ' + p.length + ' catatan, ' + dua(p.map(function (k) { return { jml: nilai(k.f.jml), pos: k.f.pos.value }; })) : 'Pilih catatan dulu'; simpanTb.disabled = !p.length;
       var ks = p.filter(function (k) { return !k.f.pos.value; }); borong.hidden = manual || ks.length < 2; if (!borong.hidden) borong.firstChild.textContent = ks.length + ' belum ketebak posnya';
+    }
+    // Biaya admin transfer dicatat jadi baris sendiri, biar nominal transfernya tetep dan posnya bener.
+    function tambahAdmin(k, jml, sendiri) {
+      var h = k.f.tgl.value, ada = data.trx.concat(kartu.filter(function (o) { return o.x.admin && o.cek.checked; }).map(function (o) { return { nama: o.f.nama.value, tgl: o.f.tgl.value, jml: nilai(o.f.jml) }; })).filter(function (d) { return d.tgl === h && /\bbiaya\b|\badmin\b/i.test(d.nama); }).length;
+      bikin({ nama: 'Biaya admin transfer', tanggal: h, jumlah: jml, masuk: false, yakin: 99, admin: true, adaAdmin: ada, lepas: sendiri && ada }, k.g, { append: function (e) { k.el.after(e); } });
+      hitung();
     }
     function bikin(x, g, taruh) {
       var hari = iso(new Date()), t = { nama: x.nama, tgl: x.tanggal || hari, jml: x.jumlah, pos: '', cat: '' }, tanda = [], ikut = !x.masuk, abai = !!Tebak.dariIngatan(x.nama, data.abaikan, true), g0 = x.manual ? { pos: '', dari: '' } : tebakan(x);
@@ -1857,7 +1864,8 @@ var Sheet = (function () {
       if (x.gagal) { ikut = false; tanda.push('Statusnya bukan berhasil, jadi gak dicentang.'); }
       if (x.isi && !x.masuk) tanda.push('Isi saldo. Kalau belanjanya nanti kamu catat satu-satu, lepas centangnya biar gak dobel.');
       if (abai && ikut) { ikut = false; tanda.push('Dulu kamu tandain bukan pengeluaran. Kalau ini nabung, centang terus pilih tabungannya.'); }
-      if (!x.manual) {
+      if (x.adaAdmin) { tanda.push('Tanggal itu udah ada ' + x.adaAdmin + ' biaya admin yang dicatat.' + (x.lepas ? ' Centang kalau ini transfer yang beda.' : '')); if (x.lepas) ikut = false; }
+      if (!x.manual && !x.admin) {
         var kem = data.trx.filter(function (d) { return d.tgl === t.tgl && d.jml === t.jml; }), sama = kem.filter(function (d) { return mirip(d.nama, t.nama); })[0];
         var lain = kartu.filter(function (k) { return k.g !== g && k.x.jumlah === x.jumlah && (k.x.tanggal || hari) === t.tgl; }), samaL = lain.filter(function (k) { return mirip(k.x.nama, x.nama); })[0];
         if (sama || samaL) { if (ikut) tanda.push(sama ? 'Udah pernah dicatat, jadi gak dicentang.' : 'Sama kayak di gambar ' + samaL.g.no + ', jadi gak dicentang.'); ikut = false; }
@@ -1878,7 +1886,13 @@ var Sheet = (function () {
         pot = el('button', { type: 'button', kelas: 'potong', 'aria-label': 'Buka gambar', on: { click: function () { lihat(g.url, [a / g.h, z / g.h], pot); } } }, im); pot.style.aspectRatio = g.w + ' / ' + (z - a); im.style.top = -(a / (z - a) * 100) + '%';
       }
       k.el = el('div', { kelas: 'kartu' + (ikut ? '' : ' lewat') + (ringkas ? ' ringkas' : '') }, pot, manual ? '' : el('label', { kelas: 'pilih' }, k.cek, judul, uang), x.manual ? '' : el('div', { kelas: 'bawah' }, tgl, ubah), tanda.map(function (s) { return el('p', { kelas: 'tanda', teks: s }); }), f.kotak);
-      if (x.biaya) { var b = el('p', { kelas: 'tanda' }, 'Ada biaya ' + rp(x.biaya) + ', belum dihitung.', tb('Tambahin', '', function () { f.jml.value = rb(nilai(f.jml) + x.biaya); b.remove(); segar(); hitung(); })); k.el.insertBefore(b, f.kotak); }
+      if (x.transfer && !x.masuk && !x.gagal) {
+        // Struk nulis biayanya: langsung jadi baris. Daftar mutasi biasanya udah punya baris biaya sendiri.
+        if (x.biaya) setTimeout(function () { if (kartu.indexOf(k) >= 0) tambahAdmin(k, x.biaya, true); });
+        else if (!g.item.some(function (o) { return /\bbiaya\b|\badm(in)?\b/i.test(o.nama) && o.tanggal === x.tanggal; })) {
+          var ba = el('p', { kelas: 'tanda' }, 'Transfer ke bank lain?', tb('Tambah biaya admin ' + rp(ADMIN), '', function () { ba.remove(); tambahAdmin(k, ADMIN); roti('Biaya admin ditambahin jadi baris sendiri.'); })); k.el.insertBefore(ba, f.kotak);
+        }
+      } else if (x.biaya) { var b = el('p', { kelas: 'tanda' }, 'Ada biaya ' + rp(x.biaya) + ', belum dihitung.', tb('Tambahin', '', function () { f.jml.value = rb(nilai(f.jml) + x.biaya); b.remove(); segar(); hitung(); })); k.el.insertBefore(b, f.kotak); }
       // Asal pos ditulis jelas, dan yang kosong dapet tombol sekali pencet.
       k.asal = el('span', { kelas: 'asal' }); k.cip = el('div', { kelas: 'cip' }); f.pos.parentNode.insertBefore(k.asal, f.pos); f.kotak.insertBefore(k.cip, f.kotak.querySelector('.l-pos').nextSibling);
       k.segarPos = function () {

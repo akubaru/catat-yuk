@@ -2,13 +2,13 @@
 <html lang="id" translate="no">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5I4vAt2uNxbI3SS/Qc0pDU76loktaJzcQBPCVF1j9Gk=' 'sha256-GR6jQcE8Hc8/R9Sk6MVNq73F3wacWzU4dWfSl6GK59M=' 'sha256-dVHSTay3NmnE2G8m7MOFOTZu68gLOEF2vDtsf+XNueU=' 'wasm-unsafe-eval'; worker-src blob: 'self'; manifest-src 'self'; style-src 'sha256-SwbeXacDqRMIuQiZVxnF80CF3aMOVCoFmZ6DqnM9E0o='; img-src blob: data: 'self'; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5I4vAt2uNxbI3SS/Qc0pDU76loktaJzcQBPCVF1j9Gk=' 'sha256-GR6jQcE8Hc8/R9Sk6MVNq73F3wacWzU4dWfSl6GK59M=' 'sha256-t9qTANmI/8unaf2SkNN2DpVPICzAgrwX4Sr7S8JB+I4=' 'wasm-unsafe-eval'; worker-src blob: 'self'; manifest-src 'self'; style-src 'sha256-SwbeXacDqRMIuQiZVxnF80CF3aMOVCoFmZ6DqnM9E0o='; img-src blob: data: 'self'; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="google" content="notranslate">
 <meta name="theme-color" content="#eef3f1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<meta name="rilis" content="ad2c4d2df7b4">
+<meta name="rilis" content="c2cd09dd3f77">
 <title>Catatan pengeluaran</title>
 <style>:root{color-scheme:light dark;--h:165;--pegas-cepat:linear(0,0.038,0.133,0.262,0.405,0.549,0.682,0.799,0.895,0.971,1.026,1.063,1.085,1.094,1.094,1.087,1.076,1.063,1.049,1.036,1.024,1.014,1.006,1,0.995,0.993,0.991,0.991,0.991,0.992,0.993,0.995,1);--lama-cepat:330ms;--pegas-biasa:linear(0,0.025,0.087,0.173,0.27,0.37,0.469,0.56,0.644,0.718,0.781,0.835,0.879,0.915,0.944,0.966,0.983,0.995,1.004,1.009,1.013,1.015,1.015,1.015,1.014,1.013,1.011,1.01,1.008,1.007,1.005,1.004,1);--lama-biasa:390ms;--pegas-pelan:linear(0,0.023,0.082,0.165,0.261,0.364,0.466,0.564,0.655,0.735,0.806,0.866,0.915,0.955,0.986,1.009,1.025,1.036,1.043,1.046,1.046,1.044,1.04,1.036,1.032,1.027,1.022,1.018,1.014,1.011,1.008,1.005,1);--lama-pelan:510ms;--pegas-efek:linear(0,0.026,0.09,0.173,0.264,0.355,0.442,0.522,0.594,0.657,0.713,0.76,0.801,0.835,0.864,0.888,0.908,0.925,0.939,0.95,0.96,0.967,0.973,0.979,0.983,0.986,0.989,0.991,0.993,0.994,0.995,0.996,1);--lama-efek:200ms;
 --latar:oklch(.955 .012 var(--h));--kertas:oklch(.995 .003 var(--h));--isian:oklch(.94 .017 var(--h));--tinta:oklch(.23 .02 var(--h));--redup:oklch(.45 .028 var(--h));--garis:oklch(.82 .02 var(--h));
@@ -783,10 +783,27 @@ var Pembaca = (function () {
       if (q.apa === 'hari' ? !/^\d{1,2}$/.test(tk) : !/^(berhasil|sukses|gagal|ditolak|batal|dibatalkan|pending|diproses|(dalam|sedang) proses|menunggu.*)$/i.test(tk)) continue;
       kata.push({ t: tk, c: 85, l: 'u' + n, x0: x0 + lb * 0.3, x1: x0 + lb * 0.7, y0: y0 + tg * 0.2, y1: y0 + tg * 0.8 });
     }
+    // Angka 7 di kolom tanggal hampir selalu kebaca 1 (27 jadi 21). Bentuknya dicek: 7 punya garis rata selebar angka di atas.
+    kata.forEach(function (q) {
+      if (!/^\d?1$/.test(q.t) || q.x0 + q.x1 > lw * 0.5) return;
+      var t = q.y1 - q.y0, x0 = Math.max(0, q.x0 - t * 0.3), y0 = Math.max(0, q.y0 - t * 0.12), lb = Math.min(lw, q.x1 + t * 0.3) - x0, tg = Math.min(lh, q.y1 + t * 0.12) - y0, bs = 110 / tg;
+      kv.width = Math.round(lb * bs) + 40; kv.height = Math.round(tg * bs) + 40; cx = kv.getContext('2d', { willReadFrequently: true }); cx.imageSmoothingQuality = 'high';
+      cx.drawImage(bmp.sumber || bmp, x0 / skala, y0 / skala, lb / skala, tg / skala, 20, 20, kv.width - 40, kv.height - 40);
+      if (tujuh(tajamkan(cx.getImageData(0, 0, kv.width, kv.height).data, kv.width, kv.height), kv.width, kv.height)) q.t = q.t.slice(0, -1) + '7';
+    });
     kv.width = kv.height = 0;
     tidur = setTimeout(matikan, 90000);
     if (bmp.close) bmp.close();
     return { kata: kata, w: lw, h: lh };
+  }
+  function tujuh(L, w, h) { // angka paling kanan: garis atasnya lebar dan penuh, kakinya sempit
+    var gelap = function (x, y) { return L[y * w + x] < 110; }, kol = [], x, y, a, z;
+    for (x = 0; x < w; x++) { kol[x] = 0; for (y = 0; y < h; y++) if (gelap(x, y)) kol[x]++; }
+    for (z = w - 1; z >= 0 && kol[z] < 2; z--); for (a = z; a > 0 && kol[a - 1] >= 2; a--);
+    var at = h, bw = -1; for (y = 0; y < h; y++) for (x = a; x <= z; x++) if (gelap(x, y)) { at = Math.min(at, y); bw = y; }
+    var T = bw - at + 1; if (z < 0 || T < 40) return false;
+    var lebar = function (d, k) { var m = 0; for (var y = Math.round(at + T * d); y < at + T * k; y++) { var n = 0; for (var x = a; x <= z; x++) if (gelap(x, y)) n++; m = Math.max(m, n); } return m / T; };
+    return lebar(0.02, 0.14) > 0.42 && lebar(0.02, 0.14) < 0.9 && lebar(0.7, 1) < 0.3;
   }
   function tajamkan(px, w, h) { // tulisan gelap di atas putih, latar pil warna muda ikut jadi putih
     var L = new Uint8Array(w * h), hs = new Uint32Array(256), n = 0, i, x, y;
@@ -1007,7 +1024,7 @@ var Urai = (function () {
       else if (/(^|\s)DB(\s|$)/.test(teks)) arah = 'keluar';
       else if (hijau(kt)) arah = 'masuk';
       else if (arah === 'masuk' && /TRANSAKSI DEBIT/i.test(teks)) arah = 'keluar';
-      hasil.push({ nama: bersihNama(hapusTanggal(teks)), tanggal: tg, jumlah: u.n, masuk: arah === 'masuk', yakin: kt ? kt.c : 90, y0: g.b[0].y0, y1: g.b[g.b.length - 1].y1, tunda: /\bPEND\b/.test(teks), transfer: /\bTRSF\b|\bBI-?\s?FAST\b|\bTRANSFER\b|\bSWITCHING\b/i.test(teks), isi: /\btop\s?-?up\b|\bisi saldo\b/i.test(teks), _tanda: arah || (/TRANSAKSI DEBIT|KARTU DEBIT/i.test(teks) ? 'keluar' : '') });
+      hasil.push(catatBank({ nama: bersihNama(hapusTanggal(teks)), tanggal: tg, jumlah: u.n, masuk: arah === 'masuk', yakin: kt ? kt.c : 90, y0: g.b[0].y0, y1: g.b[g.b.length - 1].y1, tunda: /\bPEND\b/.test(teks), transfer: /\bTRSF\b|\bBI-?\s?FAST\b|\bTRANSFER\b|\bSWITCHING\b/i.test(teks), isi: /\btop\s?-?up\b|\bisi saldo\b/i.test(teks), _tanda: arah || (/TRANSAKSI DEBIT|KARTU DEBIT/i.test(teks) ? 'keluar' : '') }, bankTujuan(teks, true)));
     });
     // Kalau hampir semua baris bertanda minus dan satu nggak, tandanya kemungkinan plus yang gak kebaca.
     var minus = hasil.filter(function (x) { return x._tanda === 'keluar'; }).length;
@@ -1040,10 +1057,13 @@ var Urai = (function () {
     if (!pilih) return [];
     var berita = '';
     for (i = 0; i < n && !berita; i++) { var mb = /^\W*(berita|pesan|catatan|keterangan)\b\s*(transfer)?\s*[:\-]?\s*/i.exec(brs[i].s); if (mb) { berita = brs[i].s.slice(mb[0].length).trim() || (brs[i + 1] && !brs[i + 1].uang.length ? brs[i + 1].s : ''); if (!/[A-Za-z]{2}/.test(berita)) berita = ''; } }
-    for (i = 0; i < n; i++) if (/\bbiaya\b/i.test(brs[i].s)) { var ub = brs[i].uang[0] || (brs[i + 1] && brs[i + 1].huruf < 4 && brs[i + 1].uang[0]); if (ub) { biaya = ub.n; break; } }
+    var adaBiaya = false, bt = null;
+    for (i = 0; i < n && !bt; i++) { var mt = /^\W*(bank\s*(?:tujuan|penerima)|(?:rekening\s*)?tujuan)\b\s*[:\-]?\s*/i.exec(brs[i].s); if (mt) { var isiB = brs[i].s.slice(mt[0].length).trim() || (brs[i + 1] || {}).s || ''; bt = bank(/^bank/i.test(mt[1]) && !/^\W*bank\b/i.test(isiB) ? 'BANK ' + isiB : isiB, true); } }
+    for (i = 0; i < n && !bt; i++) bt = bankTujuan(brs[i].s, true);
+    for (i = 0; i < n; i++) if (/\bbiaya\b/i.test(brs[i].s)) { adaBiaya = true; var ub = brs[i].uang[0] || (brs[i + 1] && brs[i + 1].huruf < 4 && brs[i + 1].uang[0]); if (ub) { biaya = ub.n; break; } }
     var teksTotal = pilih.r.s + ' ' + ((brs[brs.indexOf(pilih.r) - 1] || {}).s || '');
     var kt = kotak(pilih.r, pilih.u), semua = brs.map(function (r) { return r.s; }).join(' ');
-    return [{ nama: bersihNama(nama.replace(/\s{2,}.*/, '')), tanggal: tgl, jumlah: pilih.u.n, berita: berita.slice(0, 80), biaya: biaya && !/\btotal\b/i.test(teksTotal) && biaya < pilih.u.n ? biaya : 0, masuk: /\b(dana masuk|uang masuk|transfer masuk|kamu menerima|diterima dari)\b/i.test(semua), transfer: /\btransfer (ke|berhasil|sukses)|\b(nama penerima|rekening tujuan|bi-?\s?fast)\b/i.test(semua), isi: /\btop\s?-?up\b|\bisi saldo\b/i.test(semua), yakin: kt ? kt.c : 90, y0: Math.max(0, pilih.r.y0 - 20), y1: pilih.r.y1 + 20 }];
+    return [catatBank({ nama: bersihNama(nama.replace(/\s{2,}.*/, '')), adaBiaya: adaBiaya, tanggal: tgl, jumlah: pilih.u.n, berita: berita.slice(0, 80), biaya: biaya && !/\btotal\b/i.test(teksTotal) && biaya < pilih.u.n ? biaya : 0, masuk: /\b(dana masuk|uang masuk|transfer masuk|kamu menerima|diterima dari)\b/i.test(semua), transfer: /\btransfer (ke|berhasil|sukses)|\b(nama penerima|rekening tujuan|bi-?\s?fast)\b/i.test(semua), isi: /\btop\s?-?up\b|\bisi saldo\b/i.test(semua), yakin: kt ? kt.c : 90, y0: Math.max(0, pilih.r.y0 - 20), y1: pilih.r.y1 + 20 }, bt)];
   }
   function jenis(brs) {
     var s = brs.map(function (r) { return r.s; }).join('\n'), arah = 0, uang = 0;
@@ -1054,6 +1074,31 @@ var Urai = (function () {
     if (bukti >= 1 || uang <= 1) return 'struk';
     return uang >= 3 ? 'daftar' : 'struk';
   }
+  // Bank tujuan dari tulisan "Transfer ke BANK BRI". true = bank lain, false = sesama BCA, null = gak yakin.
+  // ketat: di mutasi dan struk, tulisan habis "ke" bisa nama orang (Mandiri Jaya), jadi cuma percaya kata BANK atau singkatannya.
+  var SINGKAT = 'BRI BNI BSI BTN BJB BNC DBS UOB HSBC OCBC CIMB BTPN SMBC'.split(' ');
+  var BANK = SINGKAT.concat('MANDIRI PERMATA DANAMON PANIN MAYBANK MEGA SEABANK JAGO JENIUS ALLO NEO SUPERBANK KROM BUKOPIN SINARMAS MUAMALAT ALADIN RAYA HIBANK'.split(' '));
+  function bank(s, ketat) {
+    s = s.replace(/^[^A-Za-z0-9]+/, ''); var ada = false, m;
+    while ((m = /^(rekening|rek|bank)\b[\s.:]*/i.exec(s))) { if (/bank/i.test(m[1])) ada = true; s = s.slice(m[0].length); }
+    if (/^\S+\s+(virtual|va)\b|^(virtual|va)\b/i.test(s)) return null;
+    if (/^lain(nya)?\b/i.test(s)) return ada ? { luar: true, nama: '' } : null;
+    var asli = s.split(/[\s,.\-–(\/]+/)[0] || '', w = asli.toUpperCase().replace(/[1|!]/g, 'I').replace(/0/g, 'O').replace(/8/g, 'B').replace(/5/g, 'S').replace(/[^A-Z]/g, ''), sisa = s.slice(asli.length);
+    if (/^\d+$/.test(asli) || w.length < 3) return null;
+    if (w === 'BCA') return /^\W*(digital|syariah)\b/i.test(sisa) ? null : { luar: false, nama: 'BCA' };
+    if (ada && w === 'CENTRAL' && /^\W*asia\b/i.test(sisa)) return { luar: false, nama: 'BCA' };
+    if (BANK.indexOf(w) >= 0 && (!ketat || ada || SINGKAT.indexOf(w) >= 0)) return { luar: true, nama: w.length < 6 && SINGKAT.indexOf(w) >= 0 ? w : w.charAt(0) + w.slice(1).toLowerCase() };
+    // Beda satu huruf dari BCA: bisa jadi salah baca, jangan ditebak.
+    if (w.length === 3 && [0, 1, 2].filter(function (i) { return w[i] !== 'BCA'[i]; }).length < 2) return null;
+    // Beda satu huruf dari singkatan bank lain (RNI): pasti bukan BCA, tapi namanya gak disebut.
+    if (!ketat && w.length === 3 && SINGKAT.some(function (b) { return b.length === 3 && [0, 1, 2].filter(function (i) { return w[i] !== b[i]; }).length === 1; })) return { luar: true, nama: '' };
+    return ada ? { luar: true, nama: ketat ? w.charAt(0) + w.slice(1).toLowerCase() : s.replace(/[^A-Za-z ].*/, '').trim().split(/\s+/).slice(0, 3).join(' ').toLowerCase().replace(/(^|\s)[a-z]/g, function (c) { return c.toUpperCase(); }) } : null;
+  }
+  // Di layar Aktivitas tulisan abu-abunya kecil, "Transfer ke" kadang kebaca "T f rke".
+  var RE_KE = /^\W*t(?!op|arik|ag)[a-z\s]{1,10}ke\s+((?:bank|rekening|rek|bca|bri|bni|bsi|btn|mandiri)\b.{0,60})/i;
+  function bankTujuan(s, ketat) { var m = (!ketat && RE_KE.exec(s)) || /\b(?:transfer|trf|kirim)\s*ke\b\s*(.{3,60})/i.exec(s); return m ? bank(m[1], ketat) : null; }
+  function catatBank(x, b) { if (x.transfer && b) { x.luar = b.luar; x.bank = b.nama; } return x; }
+
   // Layar "Aktivitas" myBCA: tanggal ditumpuk di kolom kiri (25 / Des / 2026), isinya di kanan (nama, nominal, jenis, status).
   function aktivitas(kata, kini) {
     var lebar = 0, tg = [], buang = [], sisa = [];
@@ -1086,8 +1131,8 @@ var Urai = (function () {
       var i = idx[n], u = r.uang.filter(function (x) { return x.rp; })[0] || r.uang[0], kt = kotak(r, u), a = awal[n], b = n + 1 < awal.length ? awal[n + 1] : brs.length;
       var bawah = brs.slice(i + 1, b).filter(function (q) { return q.y0 - r.y1 < (r.y1 - r.y0) * 8; }), st = bawah.filter(function (q) { return STATUS.test(q.s); })[0], jenisnya = bawah.filter(function (q) { return q !== st; }).map(function (q) { return q.s; }).join(' ');
       var y0 = brs[a].y0, y1 = bawah.length ? bawah[bawah.length - 1].y1 : r.y1, d = tg.filter(function (x) { return x.y0 < y1 + 40 && x.y1 > y0 && Math.abs((x.y0 + x.y1) / 2 - (r.y0 + r.y1) / 2) < (r.y1 - r.y0) * 5; }).sort(function (p, q) { return Math.abs(p.y0 - r.y0) - Math.abs(q.y0 - r.y0); })[0];
-      var tf = /\b(transfer|trf)\b/i.test(jenisnya), masuk = u.arah === 'masuk' || hijau(kt) || /\b(dari|diterima|masuk|refund|cashback)\b/i.test(jenisnya);
-      return { nama: a === i ? '' : bersihNama(brs[a].s), tanggal: d ? d.t : '', jumlah: u.n, masuk: masuk, yakin: kt ? kt.c : 90, y0: y0, y1: Math.max(y1, d ? d.y1 : 0), tunda: !!st && /pending|proses|menunggu/i.test(st.s), gagal: !!st && /gagal|tolak|batal|luwarsa|luarsa/i.test(st.s), transfer: tf, isi: /\btop\s?-?up\b|\bisi saldo\b/i.test(jenisnya) };
+      var tf = /\b(transfer|trf)\b/i.test(jenisnya) || RE_KE.test(jenisnya), masuk = u.arah === 'masuk' || hijau(kt) || /\b(dari|diterima|masuk|refund|cashback)\b/i.test(jenisnya);
+      return catatBank({ nama: a === i ? '' : bersihNama(brs[a].s), tanggal: d ? d.t : '', jumlah: u.n, masuk: masuk, yakin: kt ? kt.c : 90, y0: y0, y1: Math.max(y1, d ? d.y1 : 0), tunda: !!st && /pending|proses|menunggu/i.test(st.s), gagal: !!st && /gagal|tolak|batal|luwarsa|luarsa/i.test(st.s), transfer: tf, isi: /\btop\s?-?up\b|\bisi saldo\b/i.test(jenisnya) }, bankTujuan(jenisnya));
     });
   }
 
@@ -1130,7 +1175,7 @@ var Urai = (function () {
     });
     return h;
   }
-  return { urai: urai, bacaUlang: bacaUlang, cepat: cepat, cariUang: cariUang, cariTanggal: cariTanggal, bersihNama: bersihNama, angka: angka };
+  return { urai: urai, bacaUlang: bacaUlang, cepat: cepat, cariUang: cariUang, cariTanggal: cariTanggal, bersihNama: bersihNama, bankTujuan: bankTujuan, angka: angka };
 })();
 if (typeof module !== 'undefined') module.exports = Urai;
 
@@ -1242,7 +1287,7 @@ var Sheet = (function () {
   var POS = ['Sewa', 'Uang istri', 'Orang tua', 'Cicilan utang', 'BPJS', 'Internet', 'Listrik', 'Air', 'YouTube Premium', 'Dapur & makan', 'Kebutuhan bayi', 'Transportasi', 'Kebutuhan rumah', 'Laundry', 'Jasa bersih-bersih', 'Hiburan & pribadi'];
   var TABUNGAN = ['Dana darurat', 'Tabungan anak', 'Dana tahunan'];
   var BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'], HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-  var VERSI = '1.02 (26 Des 2026)';
+  var VERSI = '1.03 (26 Des 2026)';
   var KUNCI = 'catatan-pengeluaran-v1', TANPA = 'Belum ada pos', WARNA = { Hijau: 165, Biru: 255, Ungu: 300, Merah: 20, Kuning: 85, Laut: 210 };
   var $ = function (id) { return document.getElementById(id); };
   var berkas = $('berkas'), berkas2 = $('berkas2');
@@ -1319,7 +1364,7 @@ var Sheet = (function () {
     var kotor = function (k) { return k === '__proto__' || k === 'constructor' || k === 'prototype'; };
     o.trx.forEach(function (t) {
       if (!t || typeof t !== 'object' || !/^\d{4}-\d\d-\d\d$/.test(t.tgl) || isNaN(dariIso(t.tgl)) || !(+t.jml > 0) || +t.jml > 1e12) return;
-      h.trx.push({ id: teks(t.id, 40) || acak(), nama: teks(t.nama, 200), tgl: t.tgl, pos: teks(t.pos, 60), jml: Math.round(+t.jml), cat: teks(t.cat, 500), ubah: +t.ubah || 0, salin: !!t.salin, kirim: !!t.kirim, kw: +t.kw || 0 });
+      h.trx.push({ id: teks(t.id, 40) || acak(), nama: teks(t.nama, 200), tgl: t.tgl, pos: teks(t.pos, 60), jml: Math.round(+t.jml), cat: teks(t.cat, 500), ubah: +t.ubah || 0, salin: !!t.salin, kirim: !!t.kirim, kw: +t.kw || 0 }); if (typeof t.utk === 'string') h.trx[h.trx.length - 1].utk = t.utk.slice(0, 220);
     });
     for (var k in o.anggaran || {}) if (!kotor(k) && +o.anggaran[k] > 0) h.anggaran[k.slice(0, 60)] = Math.round(+o.anggaran[k]);
     for (k in o.target || {}) if (!kotor(k) && +o.target[k] > 0) h.target[k.slice(0, 60)] = Math.round(+o.target[k]);
@@ -1852,34 +1897,41 @@ var Sheet = (function () {
       var ks = p.filter(function (k) { return !k.f.pos.value; }); borong.hidden = manual || ks.length < 2; if (!borong.hidden) borong.firstChild.textContent = ks.length + ' belum ketebak posnya';
     }
     // Biaya admin transfer dicatat jadi baris sendiri, biar nominal transfernya tetep dan posnya bener.
+    // utk: biaya ini punya transfer yang mana, biar dua transfer di tanggal yang sama gak dikira dobel.
     function tambahAdmin(k, jml, sendiri) {
-      var h = k.f.tgl.value, ada = data.trx.concat(kartu.filter(function (o) { return o.x.admin && o.cek.checked; }).map(function (o) { return { nama: o.f.nama.value, tgl: o.f.tgl.value, jml: nilai(o.f.jml) }; })).filter(function (d) { return d.tgl === h && /\bbiaya\b|\badmin\b/i.test(d.nama); }).length;
-      bikin({ nama: 'Biaya admin transfer', tanggal: h, jumlah: jml, masuk: false, yakin: 99, admin: true, adaAdmin: ada, lepas: sendiri && ada }, k.g, { append: function (e) { k.el.after(e); } });
-      hitung();
+      var h = k.f.tgl.value, utk = k.x.jumlah + '|' + (k.x.nama || ''), biaya = function (n) { return /\bbiaya\b|\badmin\b/i.test(n); }, ket = '', lepas = false;
+      var lama = data.trx.filter(function (d) { return d.tgl === h && biaya(d.nama); }), layar = kartu.filter(function (o) { return o.cek.checked && o.f.tgl.value === h && biaya(o.f.nama.value); });
+      var punya = lama.some(function (d) { var i = (d.utk || '').indexOf('|'); return i > 0 && +d.utk.slice(0, i) === k.x.jumlah && mirip(d.utk.slice(i + 1), k.x.nama || ''); });
+      if (sendiri) {
+        var bebas = lama.concat(layar.map(function (o) { return o.x; })).filter(function (d) { return !d.utk; }).length; lepas = punya || k.kembar || bebas > 0;
+        ket = punya ? 'Biaya transfer ini udah pernah dicatat, jadi gak dicentang.' : k.kembar ? 'Transfernya udah pernah dicatat, jadi biayanya gak dicentang. Centang kalau biayanya belum.' : bebas ? 'Tanggal itu udah ada ' + bebas + ' biaya admin yang dicatat. Centang kalau ini transfer yang beda.' : k.x.biaya ? '' : 'Otomatis, soalnya transfernya ke ' + (k.x.bank ? 'bank ' + k.x.bank : 'bank lain') + '. Kalau gratis lepas centangnya, kalau beda pencet Ubah.';
+      } else if (lama.length + layar.length) ket = 'Tanggal itu udah ada ' + (lama.length + layar.length) + ' biaya admin yang dicatat.';
+      bikin({ nama: 'Biaya admin transfer' + (k.x.luar && k.x.bank ? ' ke ' + k.x.bank : ''), tanggal: h, jumlah: jml, masuk: false, yakin: 99, admin: true, ketAdmin: ket, lepas: lepas, utk: utk }, k.g, { append: function (e) { k.el.after(e); } });
+      k.anak = kartu[kartu.length - 1]; hitung();
     }
     function bikin(x, g, taruh) {
-      var hari = iso(new Date()), t = { nama: x.nama, tgl: x.tanggal || hari, jml: x.jumlah, pos: '', cat: '' }, tanda = [], ikut = !x.masuk, abai = !!Tebak.dariIngatan(x.nama, data.abaikan, true), g0 = x.manual ? { pos: '', dari: '' } : tebakan(x);
+      var hari = iso(new Date()), t = { nama: x.nama, tgl: x.tanggal || hari, jml: x.jumlah, pos: '', cat: '' }, tanda = [], ikut = !x.masuk, abai = !!Tebak.dariIngatan(x.nama, data.abaikan, true), kembar = false, g0 = x.manual ? { pos: '', dari: '' } : tebakan(x);
       t.pos = g0.pos; if (x.berita) t.cat = x.berita;
       if (x.masuk) tanda.push(x.ragu ? 'Kayaknya uang masuk, jadi gak dicentang. Centang kalau ternyata pengeluaran.' : 'Uang masuk, jadi gak dicentang.');
       if (x.gagal) { ikut = false; tanda.push('Statusnya bukan berhasil, jadi gak dicentang.'); }
       if (x.isi && !x.masuk) tanda.push('Isi saldo. Kalau belanjanya nanti kamu catat satu-satu, lepas centangnya biar gak dobel.');
       if (abai && ikut) { ikut = false; tanda.push('Dulu kamu tandain bukan pengeluaran. Kalau ini nabung, centang terus pilih tabungannya.'); }
-      if (x.adaAdmin) { tanda.push('Tanggal itu udah ada ' + x.adaAdmin + ' biaya admin yang dicatat.' + (x.lepas ? ' Centang kalau ini transfer yang beda.' : '')); if (x.lepas) ikut = false; }
+      if (x.ketAdmin) tanda.push(x.ketAdmin); if (x.lepas) ikut = false;
       if (!x.manual && !x.admin) {
         var kem = data.trx.filter(function (d) { return d.tgl === t.tgl && d.jml === t.jml; }), sama = kem.filter(function (d) { return mirip(d.nama, t.nama); })[0];
         var lain = kartu.filter(function (k) { return k.g !== g && k.x.jumlah === x.jumlah && (k.x.tanggal || hari) === t.tgl; }), samaL = lain.filter(function (k) { return mirip(k.x.nama, x.nama); })[0];
-        if (sama || samaL) { if (ikut) tanda.push(sama ? 'Udah pernah dicatat, jadi gak dicentang.' : 'Sama kayak di gambar ' + samaL.g.no + ', jadi gak dicentang.'); ikut = false; }
+        if (sama || samaL) { if (ikut) tanda.push(sama ? 'Udah pernah dicatat, jadi gak dicentang.' : 'Sama kayak di gambar ' + samaL.g.no + ', jadi gak dicentang.'); ikut = false; kembar = true; }
         else if ((kem[0] || lain[0]) && ikut) tanda.push('Tanggal dan jumlahnya sama kayak "' + (kem[0] ? kem[0].nama : lain[0].x.nama) + '". Jangan sampai kecatat dua kali.');
         if (!x.tanggal) tanda.push('Tanggalnya gak kebaca, diisi hari ini.');
         if (x.yakin < 80) tanda.push('Angkanya kurang jelas, cocokin sama gambar.');
         if (x.tunda) tanda.push('Masih diproses di BCA, jumlahnya bisa berubah.');
       }
-      var f = isian(t), k = { x: x, g: g, f: f, dari: g0.dari, lemah: g0.lemah }, judul = el('span', { teks: x.manual ? 'Catatan baru' : x.nama || 'Tanpa keterangan' }), uang = el('span', { kelas: 'angka' }), tgl = el('span', { kelas: 'kecil' });
+      var f = isian(t), k = { x: x, g: g, f: f, dari: g0.dari, lemah: g0.lemah, kembar: kembar }, judul = el('span', { teks: x.manual ? 'Catatan baru' : x.nama || 'Tanpa keterangan' }), uang = el('span', { kelas: 'angka' }), tgl = el('span', { kelas: 'kecil' });
       var segar = function () { uang.textContent = rp(nilai(f.jml)); tgl.textContent = f.tgl.value ? tglPendek(dariIso(f.tgl.value)) : ''; };
       var ringkas = !x.manual && x.nama && x.tanggal && !(x.yakin < 80);
       var ubah = tb('Ubah', 'teks', function () { k.el.classList.remove('ringkas'); f.nama.focus(); });
       k.cek = el('input', { type: 'checkbox', checked: ikut, on: { change: function () { k.el.classList.toggle('lewat', !k.cek.checked); hitung(); gerak(k.el, [{ transform: 'scale(.97)' }, { transform: 'none' }], 'cepat'); } } });
-      f.jml.addEventListener('input', function () { segar(); hitung(); }); f.tgl.addEventListener('change', segar); segar(); f.nama.addEventListener('input', function () { judul.textContent = f.nama.value || 'Tanpa keterangan'; });
+      f.jml.addEventListener('input', function () { segar(); hitung(); }); f.tgl.addEventListener('change', function () { segar(); if (k.anak) { k.anak.f.tgl.value = f.tgl.value; k.anak.segar(); } }); k.segar = segar; segar(); f.nama.addEventListener('input', function () { judul.textContent = f.nama.value || 'Tanpa keterangan'; });
       var pot = '';
       if (g.url && g.w && x.y1 > x.y0) {
         var a = Math.max(0, x.y0 - 14), z = Math.min(g.h, x.y1 + 14), im = el('img', { src: g.url, alt: 'Potongan screenshot' });
@@ -1889,8 +1941,10 @@ var Sheet = (function () {
       if (x.transfer && !x.masuk && !x.gagal) {
         // Struk nulis biayanya: langsung jadi baris. Daftar mutasi biasanya udah punya baris biaya sendiri.
         if (x.biaya) setTimeout(function () { if (kartu.indexOf(k) >= 0) tambahAdmin(k, x.biaya, true); });
-        else if (!g.item.some(function (o) { return /\bbiaya\b|\badm(in)?\b/i.test(o.nama) && o.tanggal === x.tanggal; })) {
-          var ba = el('p', { kelas: 'tanda' }, 'Transfer ke bank lain?', tb('Tambah biaya admin ' + rp(ADMIN), '', function () { ba.remove(); tambahAdmin(k, ADMIN); roti('Biaya admin ditambahin jadi baris sendiri.'); })); k.el.insertBefore(ba, f.kotak);
+        else if (x.luar !== false && !g.item.some(function (o) { return /\bbiaya\b|\badm(in)?\b/i.test(o.nama) && o.tanggal === x.tanggal; })) {
+          // Banknya kebaca dan bukan BCA: biayanya langsung ada. Struk yang nulis biaya nol atau udah termasuk total gak ditambahin sendiri.
+          if (x.luar && !x.adaBiaya) setTimeout(function () { if (kartu.indexOf(k) >= 0) tambahAdmin(k, ADMIN, true); });
+          else { var ba = el('p', { kelas: 'tanda' }, 'Transfer ke bank lain?', tb('Tambah biaya admin ' + rp(ADMIN), '', function () { ba.remove(); tambahAdmin(k, ADMIN); roti('Biaya admin ditambahin jadi baris sendiri.'); })); k.el.insertBefore(ba, f.kotak); }
         }
       } else if (x.biaya) { var b = el('p', { kelas: 'tanda' }, 'Ada biaya ' + rp(x.biaya) + ', belum dihitung.', tb('Tambahin', '', function () { f.jml.value = rb(nilai(f.jml) + x.biaya); b.remove(); segar(); hitung(); })); k.el.insertBefore(b, f.kotak); }
       // Asal pos ditulis jelas, dan yang kosong dapet tombol sekali pencet.
@@ -1936,7 +1990,7 @@ var Sheet = (function () {
     async function simpanSemua() {
       var p = kartu.filter(function (k) { return k.cek.checked; }), salah = p.filter(function (k) { return !k.f.sah(); });
       if (salah.length) { salah[0].el.scrollIntoView({ block: 'center' }); return roti('Isi dulu jumlah dan tanggal yang ditandai merah.'); }
-      var lama = peta(hitungAnggaran()), w = Date.now(), id = []; p.forEach(function (k, i) { var t = Object.assign({ id: acak(), ubah: w + i, salin: false }, k.f.ambil()); id.push(t.id); data.trx.push(t); if (k.f.disentuh || k.dari === 'ikut' || k.dari === 'ingat' || k.x.manual) ingatPos(t); delete data.abaikan[kunciNama(t.nama)]; });
+      var lama = peta(hitungAnggaran()), w = Date.now(), id = []; p.forEach(function (k, i) { var t = Object.assign({ id: acak(), ubah: w + i, salin: false }, k.f.ambil()); if (k.x.utk) t.utk = k.x.utk; id.push(t.id); data.trx.push(t); if (k.f.disentuh || k.dari === 'ikut' || k.dari === 'ingat' || k.x.manual) ingatPos(t); delete data.abaikan[kunciNama(t.nama)]; });
       var ok = await simpan(), perdana = !data.dicoba; bereskan(); tab = 'catat'; tutup(true); scrollTo(0, 0); rayakan(id);
       if (!ok) return;
       if (S.otomatis) kirimOtomatis();

@@ -21,4 +21,5 @@ await p.reload();await p.waitForSelector('text=Udah update ke versi 7.77',{timeo
 // lagi ngisi: jangan dimuat ulang
 const isi2=f=>fs.readFileSync(TMP+'pwa2/'+f,'utf8').replaceAll(BR,'123456123456').replace("VERSI = '7.77","VERSI = '8.88");await p.click('text=Isi manual');await p.fill('input[type=text] >> nth=0','Jangan ilang');
 for(const f of ['index.html','sw.js'])fs.writeFileSync(TMP+'pwa2/'+f,isi2(f));await p.evaluate(()=>navigator.serviceWorker.getRegistration().then(r=>r.update()));await p.waitForSelector('#roti:has-text("Versi baru udah siap")');ok(await p.inputValue('input[type=text] >> nth=0')=='Jangan ilang','lagi ngisi gak keganggu');
+{const m=JSON.parse((await import('fs')).readFileSync('jadi/pwa/manifest.webmanifest','utf8'));ok(!m.theme_color&&!m.background_color,'manifest tanpa warna, bar navigasi Android ikut tema HP')}
 console.log(g?g+' GAGAL':'semua lolos');await b.close();s.close();

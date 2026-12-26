@@ -9,7 +9,7 @@
   var berkas = $('berkas'), berkas2 = $('berkas2');
   var data = baru(), tab = 'catat', geser = 0, aturAnggaran = false, belumDisimpan = false;
 
-  function baru() { return { v: 1, trx: [], anggaran: {}, tambahan: [], mulai: 1, ingat: {}, cadangan: 0, dicoba: false, warna: 165, abaikan: {}, target: {}, tujuan: {}, bahasa: 'id', hapusan: [], nama: {}, sembunyi: [], urut: [], tetap: {}, bank: 'BCA', admin: 2500, umum: false }; }
+  function baru() { return { v: 1, trx: [], anggaran: {}, tambahan: [], mulai: 1, ingat: {}, cadangan: 0, dicoba: false, warna: 165, abaikan: {}, target: {}, tujuan: {}, bahasa: 'id', hapusan: [], nama: {}, sembunyi: [], urut: [], tetap: {}, bank: 'BCA', admin: 2500, umum: false, rutin: [] }; }
   // Pengaturan pos dan bank. Di baru() isinya sama kayak sebelum bisa diatur, jadi data dan cadangan lama gak berubah.
   var ATUR = ['nama', 'sembunyi', 'urut', 'tetap', 'bank', 'admin', 'umum'];
   // HP yang belum pernah dipakai: nama posnya umum dan banknya belum ditebak.
@@ -108,6 +108,10 @@
     var daftar = function (a) { var r = []; (Array.isArray(a) ? a : []).slice(0, 300).forEach(function (p) { p = teks(p, 60); if (p && !kotor(p) && r.indexOf(p) < 0) r.push(p); }); return r; };
     for (k in o.nama || {}) { var nm = teks(o.nama[k], 40).trim(); if (!kotor(k) && nm && !kotor(nm)) h.nama[k.slice(0, 60)] = nm; }
     for (k in o.tetap || {}) if (!kotor(k)) h.tetap[k.slice(0, 60)] = !!o.tetap[k];
+    (Array.isArray(o.rutin) ? o.rutin : []).slice(0, 100).forEach(function (r) {
+      if (!r || typeof r !== 'object' || !(+r.jml > 0) || +r.jml > 1e12 || !(r.tgl >= 1 && r.tgl <= 31) || !teks(r.nama, 200).trim()) return;
+      h.rutin.push({ id: teks(r.id, 40) || acak(), nama: teks(r.nama, 200).trim(), pos: teks(r.pos, 60), jml: Math.round(+r.jml), tgl: Math.round(+r.tgl), sampai: /^\d{4}-(0[1-9]|1[0-2])$/.test(r.sampai) ? r.sampai : '' });
+    });
     h.sembunyi = daftar(o.sembunyi); h.urut = daftar(o.urut); h.umum = o.umum === true;
     if (o.bank === '' || Urai.BANK.indexOf(o.bank) >= 0) h.bank = o.bank; if (typeof o.admin === 'number' && o.admin >= 0 && o.admin <= 1e6) h.admin = Math.round(o.admin);
     if (o.mulai >= 1 && o.mulai <= 28) h.mulai = Math.round(o.mulai);
@@ -179,6 +183,7 @@
       isi.push(el('div', { kelas: 'sambung sheet' }, tb(bk ? tr('Kirim {0} ke sheet', bk) : tr('Udah kekirim semua'), bk ? 'wadah' : 'nada', bukaKirim, { disabled: !bk }), tb(tr('Lihat sheet'), 'nada', bukaSheet)));
       if (S.pesan) isi.push(el('div', { kelas: 'info baru' }, el('span', { teks: tr.apply(null, S.pesan) }), tb(tr('Cek'), 'teks', bukaKirim)));
     }
+    isi.push(kartuRutin());
     var tanpaPos = data.trx.filter(function (t) { return !t.pos; });
     if (tanpaPos.length > 1 && tanpaPos.some(function (t) { return tebakan(t).pos; })) isi.push(el('div', { kelas: 'info baru' }, el('span', { teks: tr('{0} catatan belum ada pos.', tanpaPos.length) }), tb(tr('Isi otomatis'), 'teks', function () {
       var kena = []; tanpaPos.forEach(function (t) { var g = tebakan(t); if (g.pos) { t.pos = g.pos; kena.push(t); } }); simpan(); gambar();
@@ -232,6 +237,72 @@
   function kelompok(k, arr) {
     return el('section', { kelas: 'hari' }, el('div', { kelas: 'hari-j' }, el('span', { teks: namaHari(k) }), el('span', { kelas: 'angka', teks: dua(arr) })),
       el('div', { kelas: 'daftar' }, arr.map(function (t) { return el('button', { type: 'button', kelas: 'trx', 'data-id': t.id, on: { click: function () { sunting(t); } } }, el('span', {}, el('b', { teks: t.nama || tr('Tanpa keterangan') }), el('i', { kelas: !t.pos ? 'belum' : nabung(t.pos) ? 'nabung' : '', teks: !t.pos ? namaPos(TANPA) : nabung(t.pos) ? tr('Nabung ke {0}', namaPos(t.pos)) : namaPos(t.pos) })), el('span', { kelas: 'angka', teks: rp(t.jml) })); })));
+  }
+
+  // ---------- Pengeluaran rutin: diusulin tiap bulan, baru kecatat kalau kamu pencet ----------
+  // sampai: bulan terakhir (YYYY-MM) yang udah dicatat atau dilewati. Tanggal 29 sampai 31 mundur ke hari terakhir kalau bulannya lebih pendek.
+  function jatuhTempo(r, bln) { var a = bln.split('-'); return bln + '-' + p2(Math.min(r.tgl, new Date(+a[0], +a[1], 0).getDate())); }
+  function bulanKe(n) { var d = new Date(); return iso(new Date(d.getFullYear(), d.getMonth() + n, 1)).slice(0, 7); }
+  // Catatan di sekitar tanggalnya: 10 hari sebelum sampai 17 hari sesudah, jadi gak pernah kena tagihan bulan sebelah.
+  function sekitar(tempo) { return data.trx.filter(function (t) { var n = bedaHari(tempo, t.tgl); return n >= -10 && n <= 17; }); }
+  var namaSama = function (a, b) { return !!kunciNama(a) && !!kunciNama(b) && mirip(a, b); };
+  // Tanggal tagihan paling lama yang masih nunggu, paling jauh dua bulan ke belakang. Kosong kalau gak ada.
+  function nunggu(r) {
+    var kini = iso(new Date());
+    for (var i = -2; i <= 0; i++) { var b = bulanKe(i), d = jatuhTempo(r, b); if (b > r.sampai && d <= kini && !sekitar(d).some(function (t) { return t.jml === r.jml && namaSama(t.nama, r.nama); })) return d; }
+    return '';
+  }
+  // Habis satu tagihan beres, yang di bawahnya naik ke posisi yang sama. Pencetan kedua yang kecepetan jangan sampai kena yang itu.
+  var pencetRutin = -1e4, sekali = function (f) { return function (e) { if (e.timeStamp - pencetRutin < 600) return; pencetRutin = e.timeStamp; f(); }; };
+  function kartuRutin() {
+    var a = data.rutin.map(function (r) { return { r: r, d: nunggu(r) }; }).filter(function (x) { return x.d; }).sort(function (x, y) { return x.d < y.d ? -1 : x.d > y.d ? 1 : 0; }); if (!a.length) return '';
+    return el('div', { kelas: 'blok', id: 'rutin' }, el('h2', { teks: tr('Waktunya dicatat') }), a.slice(0, 3).map(function (x) {
+      var r = x.r, m = sekitar(x.d).filter(function (t) { return namaSama(t.nama, r.nama) || (t.jml === r.jml && t.pos && t.pos === r.pos); })[0];
+      return el('div', { kelas: 'beda', 'data-rutin': r.id }, el('div', { kelas: 'pos-b' }, el('b', { teks: r.nama }), el('span', { kelas: 'angka', teks: rp(r.jml) })), el('p', { kelas: 'kecil', teks: namaHari(x.d) + ', ' + namaPos(r.pos || TANPA) }),
+        m ? el('p', { kelas: 'tanda', teks: tr('Mirip catatan "{0}", {1}, {2}. Kalau itu tagihan yang sama, pencet Lewati.', m.nama || tr('Tanpa keterangan'), rp(m.jml), tglPendek(dariIso(m.tgl))) }) : '',
+        el('div', { kelas: 'baris-tb' }, tb(tr('Catat'), 'utama', sekali(function () { catatRutin(r.id, x.d, { nama: r.nama, tgl: x.d, pos: r.pos, jml: r.jml, cat: '' }); })), tb(tr('Ubah'), 'nada', function () { ubahRutin(r, x.d); }), tb(tr('Lewati'), 'nada', sekali(function () { lewatiRutin(r.id, x.d); }))));
+    }), a.length > 3 ? el('p', { kelas: 'kecil', teks: tr('{0} lagi sesudah ini.', a.length - 3) }) : '');
+  }
+  var cariRutin = function (id) { return data.rutin.filter(function (r) { return r.id === id; })[0]; };
+  // Tandain bulan itu beres. Balikannya buat ngurungin.
+  function beresin(id, d) { var r = cariRutin(id), dulu = r ? r.sampai : ''; if (r) r.sampai = d.slice(0, 7); return function () { var q = cariRutin(id); if (q) q.sampai = dulu; }; }
+  function lewatiRutin(id, d) { var balik = beresin(id, d), r = cariRutin(id); simpan(); gambar(); roti(tr('{0} dilewati.', r ? r.nama : ''), tr('Urungkan'), function () { balik(); simpan(); gambar(); }); }
+  function catatRutin(id, d, isi) {
+    var lama = peta(hitungAnggaran()), t = Object.assign({ id: acak(), ubah: Date.now(), salin: false }, isi), balik = beresin(id, d); data.trx.push(t); bersihin(); simpan();
+    if (lapis.length) tutup(true); else gambar();
+    rayakan([t.id]); if (S.otomatis) kirimOtomatis();
+    var kabar = kabarPos(lama); if (S.otomatis) return roti(tr('{0} catatan disimpan.', 1) + kabar, '', null, !!kabar);
+    roti(tr('{0} catatan disimpan.', 1) + kabar, tr('Urungkan'), function () { data.trx = data.trx.filter(function (x) { return x.id !== t.id; }); balik(); simpan(); gambar(); });
+  }
+  function ubahRutin(r, d) {
+    var f = isian({ nama: r.nama, tgl: d, pos: r.pos, jml: r.jml, cat: '', kunciPos: true }), asal = JSON.stringify(f.ambil());
+    lembar(tr('Catat tagihan'), [el('p', { kelas: 'kecil petunjuk', teks: tr('Cuma buat bulan ini. Tagihan rutinnya gak berubah.') }), el('div', { kelas: 'kartu' }, f.kotak)], tb(tr('Simpan'), 'utama besar', function () { if (f.sah()) catatRutin(r.id, d, f.ambil()); }),
+      function () { return JSON.stringify(f.ambil()) === asal || confirm(tr('Perubahannya belum disimpan. Tutup aja?')); });
+  }
+  function aturRutin() {
+    var kini = iso(new Date()), a = data.rutin.slice().sort(function (x, y) { return x.tgl - y.tgl; });
+    var kapan = function (r) { if (nunggu(r)) return tr('Nunggu dicatat'); for (var i = 0; i < 3; i++) { var d = jatuhTempo(r, bulanKe(i)); if (d > kini && d.slice(0, 7) > r.sampai) return tr('Berikutnya {0}', tglPendek(dariIso(d))); } return ''; };
+    lembar(tr('Pengeluaran rutin'), [el('p', { kelas: 'kecil petunjuk', teks: tr('Muncul di tab Catat waktu tanggalnya sampai. Gak ada yang kecatat sebelum kamu pencet.') }),
+      a.length ? el('div', { kelas: 'daftar' }, a.map(function (r) { return el('button', { type: 'button', kelas: 'trx', on: { click: function () { isiRutin(r); } } }, el('span', {}, el('b', { teks: r.nama }), el('i', { teks: [namaPos(r.pos || TANPA), kapan(r)].filter(Boolean).join(', ') })), el('span', { kelas: 'angka', teks: rp(r.jml) })); })) : el('p', { kelas: 'kosong', teks: tr('Belum ada. Misalnya sewa, internet, atau langganan.') })],
+      tb(tr('Tambah tagihan'), 'utama besar', function () { isiRutin(null); }, null, 'tambah'));
+  }
+  // r kosong: tagihan baru. dari: catatan yang mau diulang tiap bulan.
+  function isiRutin(r, dari) {
+    var v = r || (dari ? { nama: dari.nama, jml: dari.jml, pos: dari.pos, tgl: +dari.tgl.slice(8) } : { nama: '', jml: 0, pos: '', tgl: new Date().getDate() });
+    var nama = el('input', { type: 'text', value: v.nama, autocomplete: 'off', spellcheck: 'false', autocapitalize: 'sentences', maxLength: 200 }), jml = kolomAngka({ kelas: 'jml', value: v.jml ? rb(v.jml) : '' }), tgl = el('select'), pos = pilihPos(v.pos), sentuh = !!v.pos;
+    for (var i = 1; i <= 31; i++) tgl.append(el('option', { value: i, teks: tr('Tanggal {0}', i) })); tgl.value = v.tgl;
+    pos.addEventListener('change', function () { sentuh = true; }); nama.addEventListener('input', function () { if (!sentuh) pos.value = tebakPos(nama.value); });
+    var ambil = function () { return { nama: nama.value.trim(), jml: nilai(jml), tgl: +tgl.value, pos: pos.value }; }, asal = JSON.stringify(ambil()), balik = function () { if (dari) tutup(true); else aturRutin(); };
+    lembar(r ? tr('Ubah tagihan') : tr('Tagihan baru'), [el('div', { kelas: 'kartu' }, el('div', { kelas: 'isian' }, el('label', { kelas: 'penuh' }, tr('Keterangan'), nama), el('label', {}, tr('Jumlah (Rp)'), jml), el('label', {}, tr('Tiap bulan'), tgl), el('label', { kelas: 'penuh' }, tr('Pos'), pos)), el('p', { kelas: 'kecil jelas', teks: tr('Kalau bulannya lebih pendek, dipakai hari terakhirnya.') })),
+      r ? tb(tr('Hapus tagihan ini'), 'teks merah', function () { data.rutin = data.rutin.filter(function (x) { return x.id !== r.id; }); simpan(); aturRutin(); roti(tr('Tagihan dihapus. Catatan yang udah ada tetep.'), tr('Urungkan'), function () { data.rutin.push(r); simpan(); if (lapis.length) aturRutin(); else gambar(); }); }) : ''],
+      tb(tr('Simpan'), 'utama besar', function () {
+        var b = ambil(); nama.classList.toggle('galat', !b.nama); jml.classList.toggle('galat', !b.jml); if (!b.nama || !b.jml) return;
+        var q = r && cariRutin(r.id);
+        // Yang tanggalnya udah lewat bulan ini dianggap udah dibayar, jadi mulai ditagih bulan depan.
+        if (q) Object.assign(q, b); else { q = Object.assign({ id: acak() }, b); q.sampai = jatuhTempo(q, bulanKe(0)) < iso(new Date()) ? bulanKe(0) : bulanKe(-1); if (dari && dari.tgl.slice(0, 7) > q.sampai) q.sampai = dari.tgl.slice(0, 7); data.rutin.push(q); }
+        simpan(); balik(); roti(r ? tr('Perubahan disimpan.') : tr('{0} bakal diingetin tiap tanggal {1}.', b.nama, b.tgl));
+      }), function () { return JSON.stringify(ambil()) === asal || confirm(tr('Perubahannya belum disimpan. Tutup aja?')); });
+    if (!v.nama) nama.focus();
   }
 
   // ---------- Anggaran: diambil dari sheet kalau nyambung, kalau nggak dari isian di Ringkasan ----------
@@ -483,14 +554,15 @@
       el('div', { kelas: 'blok' }, el('h2', { teks: tr('Cadangan lengkap') }), el('p', { kelas: 'kecil', teks: tr('Catatan ini cuma ada di Chrome HP ini. Kalau data Chrome dihapus atau HP ganti, balikinnya dari berkas cadangan. ') + (data.cadangan ? tr('Terakhir disimpan {0}.', tglPendek(new Date(data.cadangan))) : tr('Belum pernah disimpan.')) }),
         el('div', { kelas: 'baris-tb' }, tb(tr('Simpan cadangan'), 'utama', simpanCadangan), tb(tr('Buka cadangan'), 'nada', function () { $('pulih').click(); })),
         el('details', {}, el('summary', { teks: tr('Tombolnya gak jalan?') }), el('p', { kelas: 'kecil', teks: tr('Salin isi cadangan lalu simpan di catatan HP. Buat balikin, tempel di kotak ini.') }), tb(tr('Salin isi cadangan'), 'nada', async function () { teks.value = isiCadangan(); roti(await salinTeks(teks.value) ? tr('Isi cadangan disalin.') : tr('Isi cadangan ada di kotak, salin manual ya.')); }), teks, el('div', { kelas: 'baris-tb' }, tb(tr('Balikin dari teks ini'), 'nada', function () { pulihkan(teks.value); })))),
-      el('div', { kelas: 'blok' }, el('h2', { teks: tr('Pos') }), el('p', { kelas: 'kecil', teks: tr('Ganti nama, urutin, sembunyiin, atau tambah pos sendiri.') }), tb(tr('Atur pos'), 'nada', aturPos)), blokBank(),
+      el('div', { kelas: 'blok' }, el('h2', { teks: tr('Pos') }), el('p', { kelas: 'kecil', teks: tr('Ganti nama, urutin, sembunyiin, atau tambah pos sendiri.') }), tb(tr('Atur pos'), 'nada', aturPos)),
+      el('div', { kelas: 'blok' }, el('h2', { teks: tr('Pengeluaran rutin') }), el('p', { kelas: 'kecil', teks: data.rutin.length ? tr('{0} tagihan diingetin tiap bulan.', data.rutin.length) : tr('Sewa, internet, atau langganan diusulin tiap bulan, tinggal kamu konfirmasi.') }), tb(tr('Atur tagihan'), 'nada', aturRutin)), blokBank(),
       // Judulnya dua bahasa, biar tetep ketemu kalau bahasa yang kepasang gak dimengerti.
       el('div', { kelas: 'blok', id: 'bahasa' }, el('h2', { teks: 'Bahasa / Language' }), el('p', { kelas: 'kecil', teks: tr('Pilih bahasa tampilan. Catatan, sheet, dan cadanganmu gak berubah.') }),
         el('div', { kelas: 'baris-tb', role: 'radiogroup', 'aria-label': 'Bahasa / Language' }, [['id', 'Indonesia'], ['en', 'English']].map(function (b) { var ini = data.bahasa === b[0]; return tb(b[1], ini ? 'utama' : 'nada', function () { gantiBahasa(b[0]); }, { role: 'radio', 'aria-checked': String(ini), lang: b[0] }, ini ? 'cek' : ''); }))),
       el('div', { kelas: 'blok' }, el('h2', { teks: tr('Warna') }), el('p', { kelas: 'kecil', teks: tr('Halaman ini gak bisa ngintip wallpaper HP. Pilih warna sendiri, atau ambil dari gambar wallpaper-mu.') }),
         el('div', { kelas: 'warna', role: 'radiogroup', 'aria-label': tr('Warna') }, Object.keys(WARNA).map(function (n) { var b = el('button', { type: 'button', role: 'radio', 'aria-checked': String(data.warna === WARNA[n]), 'aria-label': tr(n), on: { click: function () { gantiWarna(WARNA[n]); } } }, data.warna === WARNA[n] ? ikon('cek') : ''); b.style.setProperty('--h', WARNA[n]); return b; })),
         el('label', { kelas: 'tb nada pilih-g' }, ikon('gambar'), el('span', { teks: tr('Ambil dari gambar') }), el('input', { type: 'file', accept: 'image/*', kelas: 'berkas', id: 'wallpaper', on: { change: async function () { var f = this.files[0]; this.value = ''; if (!f) return; try { var m = await Pembaca.muat(f), h = await ronaGambar(m.url); if (m.url.slice(0, 5) === 'blob:') URL.revokeObjectURL(m.url); if (h === null) return roti(tr('Gambarnya hampir hitam putih, pilih yang lebih berwarna.')); gantiWarna(h); } catch (e) { roti(pesanGalat(e)); } } } }))),
-      el('div', { kelas: 'blok' }, el('h2', { teks: tr('Hapus semua') }), el('p', { kelas: 'kecil', teks: tr('Semua catatan dan anggaran di HP ini dihapus, pengaturan posnya tetep. Simpan cadangan dulu kalau masih perlu.') }), tb(tr('Hapus semua catatan'), 'nada merah', function () { if (!confirm(tr('Hapus {0} catatan dan semua anggaran sama target dari HP ini?', data.trx.length))) return; var d0 = data; data = Object.assign(baru(), { warna: d0.warna, bahasa: d0.bahasa, tambahan: d0.tambahan }); ATUR.forEach(function (k) { data[k] = d0[k]; }); simpan(); gambar(); roti(tr('Semua catatan dihapus.')); })),
+      el('div', { kelas: 'blok' }, el('h2', { teks: tr('Hapus semua') }), el('p', { kelas: 'kecil', teks: tr('Semua catatan, anggaran, dan tagihan rutin di HP ini dihapus, pengaturan posnya tetep. Simpan cadangan dulu kalau masih perlu.') }), tb(tr('Hapus semua catatan'), 'nada merah', function () { if (!confirm(tr('Hapus {0} catatan, semua anggaran, target, dan tagihan rutin dari HP ini?', data.trx.length))) return; var d0 = data; data = Object.assign(baru(), { warna: d0.warna, bahasa: d0.bahasa, tambahan: d0.tambahan }); ATUR.forEach(function (k) { data[k] = d0[k]; }); simpan(); gambar(); roti(tr('Semua catatan dihapus.')); })),
       el('div', { kelas: 'blok', id: 'versi' }, el('h2', { teks: tr('Versi {0}', VERSI.replace(/[A-Z][a-z]+/, function (b) { return tr(b); })) }), /^https?:$/.test(location.protocol) ? tb(tr('Cek versi baru'), 'nada', cekVersi) : ''),
       el('p', { kelas: 'kecil kosong', teks: tr('Halaman ini jalan tanpa internet. Screenshot dibaca di HP dan gak disimpan. Yang keluar cuma dua: nama toko kalau kamu pencet Cari di Google, dan baris pengeluaran ke sheet kamu sendiri kalau udah kamu sambungin.') })];
   }
@@ -527,6 +599,7 @@
     var kosong = !Object.keys(data.anggaran).length;
     data.anggaran = Object.assign({}, o.anggaran, data.anggaran); data.target = Object.assign({}, o.target, data.target); data.tujuan = Object.assign({}, o.tujuan, data.tujuan); data.ingat = Object.assign({}, o.ingat, data.ingat); data.abaikan = Object.assign({}, o.abaikan, data.abaikan); if (kosong && data.mulai === 1) data.mulai = o.mulai;
     o.tambahan.forEach(function (p) { if (data.tambahan.indexOf(p) >= 0) return; var n = o.nama[p]; if (!pertama && n && !pemakai(n, p)) data.nama[p] = n; if (!pertama && punya(o.tetap, p)) data.tetap[p] = o.tetap[p]; data.tambahan.push(p); });
+    o.rutin.forEach(function (r) { var l = cariRutin(r.id); if (l) { if (r.sampai > l.sampai) l.sampai = r.sampai; } else if (!data.rutin.some(function (x) { return x.jml === r.jml && x.tgl === r.tgl && kunciNama(x.nama) === kunciNama(r.nama); })) data.rutin.push(r); });
     // HP yang masih kosong ikut pengaturan di cadangan, selain itu yang di HP yang dipakai.
     if (pertama) ATUR.forEach(function (k) { data[k] = o[k]; });
     // Yang balik dari cadangan bukan hapusan lagi.
@@ -764,7 +837,9 @@
     var f = isian(Object.assign({ kunciPos: true }, t)), asal = JSON.stringify(f.ambil()), cip = el('div', { kelas: 'cip' });
     var segar = function () { cip.replaceChildren(); if (nabung(f.pos.value)) return; cip.append(el('p', { kelas: 'kecil', teks: tr('Ini nabung? Pindahin ke:') })); posTabungan().forEach(function (p) { cip.append(tb(namaPos(p), 'cip-b isi-t', function () { f.pos.value = p; f.disentuh = true; segar(); })); }); };
     f.pos.addEventListener('change', segar); segar();
-    lembar(tr('Ubah catatan'), [el('div', { kelas: 'kartu' }, f.kotak, cip), tb(tr('Hapus catatan ini'), 'teks merah', function () { hapusCatatan(t.id); })],
+    lembar(tr('Ubah catatan'), [el('div', { kelas: 'kartu' }, f.kotak, cip),
+      data.rutin.some(function (r) { return r.jml === t.jml && namaSama(r.nama, t.nama); }) ? '' : tb(tr('Ulangi tiap bulan'), 'teks', function () { if (JSON.stringify(f.ambil()) !== asal) return roti(tr('Simpan dulu perubahannya.')); isiRutin(null, t); }),
+      tb(tr('Hapus catatan ini'), 'teks merah', function () { hapusCatatan(t.id); })],
       tb(tr('Simpan perubahan'), 'utama besar', function () {
         if (!f.sah()) return; var b = f.ambil(), pindah = nabung(b.pos) !== nabung(t.pos), kirimDulu = t.kirim, pernah = t.salin && pindah, ganti = b.pos && b.pos !== t.pos, x0 = data.trx.filter(function (x) { return x.id === t.id; })[0], lepas = x0 && ubahTrx(x0, b); ingatPos(b); simpan(); tutup(true);
         var k = kunciNama(b.nama), lain = ganti && k ? data.trx.filter(function (x) { return x.id !== t.id && kunciNama(x.nama) === k && x.pos !== b.pos; }) : [];

@@ -20,6 +20,7 @@ var Bahasa = {
     'Pilih screenshot': 'Choose screenshots', 'Isi manual': 'Enter manually', 'Ketik cepat': 'Quick type', 'Kirim {0} ke sheet': 'Send {0} to sheet', 'Udah kekirim semua': 'All sent', 'Lihat sheet': 'View sheet',
     '{0} catatan belum ada pos.': '{0} entries have no category.', 'Isi otomatis': 'Fill in for me', '{0} keisi, {1} belum ketebak.': '{0} filled in, {1} couldn\'t be guessed.',
     'Belum ada catatan. Pilih screenshot mutasi atau struk QRIS, nanti kamu cek dulu sebelum disimpan.': 'No entries yet. Choose a screenshot of a bank statement or QRIS receipt. You can check it before saving.',
+    'Hapus': 'Delete', 'Udah kuhapus': 'I\'ve deleted it', '{0} catatan yang kamu hapus masih ada di sheet. Di sini udah gak dihitung, tinggal hapus barisnya di sheet:': '{0} deleted {0:entry is|entries are} still in the sheet. {0:It isn\'t|They aren\'t} counted here, you just need to delete the {0:row|rows} in the sheet:',
     'Tampilin yang lebih lama': 'Show older', 'Tanpa keterangan': 'No description', 'Nabung ke {0}': 'Saved to {0}',
     // Anggaran
     'Kecepetan': 'Too fast', 'Tinggal dikit': 'Running low', 'Habis': 'Used up', 'Lewat': 'Over',

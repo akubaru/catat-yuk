@@ -5,7 +5,7 @@ let g=0;const ok=(c,m)=>{if(!c)g++;console.log(c?'ok  ':'GAGAL',m)};
 const PORT=8471,U=`https://script.google.com/macros/s/AKfycb${'x'.repeat(40)}/exec`;
 const jan=G.berkas('jan','Keuangan Januari 2027 (25 Des - 24 Jan)','25 Des - 24 Jan 2027',[['Belanja contoh','2026-12-25','Dapur & makan',30000]]),d=G.dunia([jan]),srv=await G.server(d,PORT);
 const env={...process.env};for(const k of Object.keys(env))if(/proxy/i.test(k))delete env[k];
-const br=await chromium.launch({env,executablePath:CHROME,args:['--no-sandbox','--ignore-certificate-errors','--no-proxy-server',`--host-resolver-rules=MAP script.google.com 127.0.0.1:${PORT},MAP script.googleusercontent.com 127.0.0.1:${PORT},MAP * ~NOTFOUND`]});
+const br=await chromium.launch({env,executablePath:CHROME,args:['--no-sandbox','--ignore-certificate-errors','--no-proxy-server',`--host-resolver-rules=MAP script.google.com 127.0.0.1:${PORT},MAP script.googleusercontent.com 127.0.0.1:${PORT},MAP * ~NOTFOUND,EXCLUDE 127.0.0.1`]});
 const c=await br.newContext({...devices['Pixel 7'],locale:'id-ID',timezoneId:'Asia/Jakarta',ignoreHTTPSErrors:true});await c.clock.install({time:new Date('2026-12-26T09:00:00+07:00')});
 const p=await c.newPage();p.setDefaultTimeout(12000);p.on('pageerror',e=>ok(false,'error '+e.message));p.on('dialog',x=>x.accept());
 const tun=()=>p.waitForSelector('#lembar',{state:'hidden'}),jeda=n=>p.waitForTimeout(n),tab=async t=>{await p.click('nav >> text='+t);await jeda(300)},tot=()=>p.locator('.tab.aktif .gede').textContent();

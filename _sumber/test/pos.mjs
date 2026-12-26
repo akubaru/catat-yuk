@@ -2,7 +2,7 @@ import { HAL, S, CHROME } from './alat.mjs';
 import { chromium, devices } from 'playwright';
 const F=HAL;let g=0;const ok=(c,m)=>{if(!c)g++;console.log(c?'ok  ':'GAGAL',m)};
 const br=await chromium.launch({executablePath:CHROME,args:['--no-sandbox']});const c=await br.newContext({...devices['Pixel 7'],locale:'id-ID',timezoneId:'Asia/Jakarta'});await c.clock.setFixedTime(new Date('2026-12-25T21:10:00+07:00'));
-const p=await c.newPage();p.on('pageerror',e=>ok(false,'error '+e.message));p.on('console',m=>{if(m.type()=='error')ok(false,m.text())});p.on('dialog',d=>d.accept());const net=[];p.on('request',r=>{if(!/^(file|blob|data):/.test(r.url()))net.push(r.url())});
+const p=await c.newPage();p.on('pageerror',e=>ok(false,'error '+e.message));p.on('console',m=>{if(m.type()=='error')ok(false,m.text())});p.on('dialog',d=>d.accept());const net=[];p.on('request',r=>{if(!/^(blob|data):/.test(r.url())&&!r.url().startsWith(HAL))net.push(r.url())});
 await p.goto(F);await p.click('text=Ketik cepat');
 await p.fill('#lembar textarea',['Mutasi Rekening','25/12','TRANSAKSI DEBIT TGL: 25/12 QRC014 00000.00KEDAI LARUT MALAM','20,000.00 DB','24/12','TRANSAKSI DEBIT TGL: 24/12 QRC014 00000.00ZORVANTA PRIMA','31,000.00 DB','23/12','TRANSAKSI DEBIT TGL: 23/12 QRC014 00000.00Z0RVANTA PRIMA','32,000.00 DB','22/12','BI-FAST DB TRANSFER KE 014 BUDI PERMISAL','150,000.00 DB','21/12','BI-FAST DB TRANSFER KE 014 RINA CONTOH','90,000.00 DB','20/12','TRANSAKSI DEBIT TGL: 20/12 QRC014 00000.00QUELMIRA','15,000.00 DB','19/12','TOP UP GOPAY 0812','50,000.00 DB'].join('\n'));await p.click('text=Lanjut cek');
 const k=i=>p.locator('.kartu').nth(i),pos=i=>k(i).locator('select').inputValue();

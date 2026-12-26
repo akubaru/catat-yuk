@@ -2,7 +2,7 @@
 <html lang="id" translate="no">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5I4vAt2uNxbI3SS/Qc0pDU76loktaJzcQBPCVF1j9Gk=' 'sha256-GR6jQcE8Hc8/R9Sk6MVNq73F3wacWzU4dWfSl6GK59M=' 'sha256-mw/UkupyWzfBJnjSf96qV4EyHVhFRi6f39dmNhD0AUw=' 'wasm-unsafe-eval'; worker-src blob: 'self'; manifest-src 'self'; style-src 'sha256-SwbeXacDqRMIuQiZVxnF80CF3aMOVCoFmZ6DqnM9E0o='; img-src blob: data: 'self'; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5I4vAt2uNxbI3SS/Qc0pDU76loktaJzcQBPCVF1j9Gk=' 'sha256-GR6jQcE8Hc8/R9Sk6MVNq73F3wacWzU4dWfSl6GK59M=' 'sha256-YzN1MHLcQc2INpH1lmP4cYpnEF/ZfogXR/gDDlyWODU=' 'wasm-unsafe-eval'; worker-src blob: 'self'; manifest-src 'self'; style-src 'sha256-SwbeXacDqRMIuQiZVxnF80CF3aMOVCoFmZ6DqnM9E0o='; img-src blob: data: 'self'; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="google" content="notranslate">
 <meta name="theme-color" content="#eef3f1">
@@ -1241,6 +1241,7 @@ var Sheet = (function () {
   var POS = ['Sewa', 'Uang istri', 'Orang tua', 'Cicilan utang', 'BPJS', 'Internet', 'Listrik', 'Air', 'YouTube Premium', 'Dapur & makan', 'Kebutuhan bayi', 'Transportasi', 'Kebutuhan rumah', 'Laundry', 'Jasa bersih-bersih', 'Hiburan & pribadi'];
   var TABUNGAN = ['Dana darurat', 'Tabungan anak', 'Dana tahunan'];
   var BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'], HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+  var VERSI = '1.00 (26 Des 2026)';
   var KUNCI = 'catatan-pengeluaran-v1', TANPA = 'Belum ada pos', WARNA = { Hijau: 165, Biru: 255, Ungu: 300, Merah: 20, Kuning: 85, Laut: 210 };
   var $ = function (id) { return document.getElementById(id); };
   var berkas = $('berkas'), berkas2 = $('berkas2');
@@ -1548,6 +1549,7 @@ var Sheet = (function () {
         el('div', { kelas: 'warna', role: 'radiogroup', 'aria-label': 'Warna' }, Object.keys(WARNA).map(function (n) { var b = el('button', { type: 'button', role: 'radio', 'aria-checked': String(data.warna === WARNA[n]), 'aria-label': n, on: { click: function () { gantiWarna(WARNA[n]); } } }, data.warna === WARNA[n] ? ikon('cek') : ''); b.style.setProperty('--h', WARNA[n]); return b; })),
         el('label', { kelas: 'tb nada pilih-g' }, ikon('gambar'), el('span', { teks: 'Ambil dari gambar' }), el('input', { type: 'file', accept: 'image/*', kelas: 'berkas', id: 'wallpaper', on: { change: async function () { var f = this.files[0]; this.value = ''; if (!f) return; try { var m = await Pembaca.muat(f), h = await ronaGambar(m.url); if (m.url.slice(0, 5) === 'blob:') URL.revokeObjectURL(m.url); if (h === null) return roti('Gambarnya hampir hitam putih, pilih yang lebih berwarna.'); gantiWarna(h); } catch (e) { roti(pesanGalat(e)); } } } }))),
       el('div', { kelas: 'blok' }, el('h2', { teks: 'Hapus semua' }), el('p', { kelas: 'kecil', teks: 'Semua catatan dan anggaran di HP ini dihapus. Simpan cadangan dulu kalau masih perlu.' }), tb('Hapus semua catatan', 'nada merah', function () { if (!confirm('Hapus ' + data.trx.length + ' catatan dan semua anggaran sama target dari HP ini?')) return; data = Object.assign(baru(), { warna: data.warna }); simpan(); gambar(); roti('Semua catatan dihapus.'); })),
+      el('div', { kelas: 'blok', id: 'versi' }, el('h2', { teks: 'Versi ' + VERSI }), /^https?:$/.test(location.protocol) ? tb('Cek versi baru', 'nada', cekVersi) : ''),
       el('p', { kelas: 'kecil kosong', teks: 'Halaman ini jalan tanpa internet. Screenshot dibaca di HP dan gak disimpan. Yang keluar cuma dua: nama toko kalau kamu pencet Cari di Google, dan baris pengeluaran ke sheet kamu sendiri kalau udah kamu sambungin.' })];
   }
   function gantiWarna(h) { data.warna = h; simpan(); warnai(); gambar(); }
@@ -1939,6 +1941,14 @@ var Sheet = (function () {
   }
 
   // ---------- Aplikasi (PWA): cuma kalau halamannya dibuka dari alamat https, bukan dari file ----------
+  async function cekVersi() {
+    var r = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (!r) return roti('Cek versi cuma bisa dari aplikasinya.');
+    if (navigator.onLine === false) return roti('Lagi gak ada internet.');
+    roti('Lagi ngecek versi baru.');
+    try { await r.update(); } catch (e) { return roti('Gagal ngecek. Coba lagi sebentar.'); }
+    if (!r.installing && !r.waiting && !versiBaru) roti('Belum ada yang lebih baru dari versi ' + VERSI.split(' ')[0] + '.'); else if (versiBaru) tawarin();
+  }
+  var versiBaru = false, tawarin = function () { roti('Versi baru udah siap.', 'Muat ulang', function () { location.reload(); }); };
   function pasangAplikasi() {
     if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
     [['manifest', 'manifest.webmanifest'], ['icon', 'ikon-192.png']].forEach(function (x) { var l = document.createElement('link'); l.rel = x[0]; l.href = x[1]; document.head.append(l); });
@@ -1946,7 +1956,7 @@ var Sheet = (function () {
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (r) {
       document.addEventListener('visibilitychange', function () { if (!document.hidden) r.update().catch(function () {}); });
     }, function () {});
-    navigator.serviceWorker.addEventListener('controllerchange', function () { if (lama) roti('Versi baru udah siap.', 'Muat ulang', function () { location.reload(); }); lama = true; });
+    navigator.serviceWorker.addEventListener('controllerchange', function () { if (lama) { versiBaru = true; tawarin(); } lama = true; });
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
   }
   pasangAplikasi();

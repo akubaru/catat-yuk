@@ -1,5 +1,5 @@
 // Simpan halaman di HP biar kebuka tanpa internet. Berkas baru diambil cuma kalau versinya ganti.
-var NAMA = 'catatan-a435280a0421', ISI = ['./', 'manifest.webmanifest', 'ikon-192.png', 'ikon-512.png', 'ikon-maskable.png'];
+var NAMA = 'catatan-448e18f70e1b', ISI = ['./', 'manifest.webmanifest', 'ikon-192.png', 'ikon-512.png', 'ikon-maskable.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(NAMA).then(function (c) { return c.addAll(ISI.map(function (u) { return new Request(u, { cache: 'reload' }); })); }).then(function () { return self.skipWaiting(); }));
 });

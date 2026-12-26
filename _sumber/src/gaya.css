@@ -202,3 +202,7 @@ a.tb{text-decoration:none}
 .akhir{margin-top:14px}
 .batang{background:var(--isian)}
 .batang.cepat div{background:oklch(.72 .15 75)}
+.nama-pos{flex:1;min-width:0;min-height:52px;display:grid;align-content:center;gap:2px;text-align:left;border:0;background:none;color:inherit;font:inherit;padding:0;cursor:pointer;overflow-wrap:anywhere}
+.pos .isian input[type=text]{width:100%;text-align:left}
+.jarak{display:block;margin-top:14px}
+#bank .kotak+*,#bank label+p{margin-top:8px}

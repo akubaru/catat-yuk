@@ -251,6 +251,19 @@ var Urai = (function () {
   // Di layar Aktivitas tulisan abu-abunya kecil, "Transfer ke" kadang kebaca "T f rke".
   var RE_KE = /^\W*t(?!op|arik|ag)[a-z\s]{1,10}ke\s+((?:bank|rekening|rek|bca|bri|bni|bsi|btn|mandiri)\b.{0,60})/i;
   function bankTujuan(s, ketat) { var m = (!ketat && RE_KE.exec(s)) || /\b(?:transfer|trf|kirim)\s*ke\b\s*(.{3,60})/i.exec(s); return m ? bank(m[1], ketat) : null; }
+  // Dilihat dari bankmu: true = bank lain, false = sesama, undefined = gak yakin. Hasil baca di atas patokannya BCA.
+  function luar(x, bankku) {
+    if (x.luar === undefined || !bankku) return undefined; if (bankku === 'BCA') return x.luar; if (x.luar === false) return true;
+    var a = (x.bank || '').toUpperCase(), b = bankku.toUpperCase(), i, j, p = [];
+    if (/^RAKYAT\b/.test(a)) a = 'BRI'; else if (/^NEGARA INDO/.test(a)) a = 'BNI'; else if (/^SYARIAH INDO/.test(a)) a = 'BSI'; else if (/^TABUNGAN NEG/.test(a)) a = 'BTN';
+    if (!a || /^(NEGARA|SYARIAH|TABUNGAN|CENTRAL)$/.test(a)) return undefined; if (a === b) return false;
+    var satu = ['BTPN', 'JENIUS', 'SMBC']; if (satu.indexOf(a) >= 0 && satu.indexOf(b) >= 0) return undefined;
+    if (BANK.indexOf(a) >= 0) return true;
+    // Nama yang gak dikenal dan mirip bankmu bisa jadi salah baca.
+    for (j = 0; j <= b.length; j++) p[j] = j;
+    for (i = 1; i <= a.length; i++) { var c = [i]; for (j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; }
+    return p[b.length] <= (b.length > 5 ? 2 : 1) ? undefined : true;
+  }
   function catatBank(x, b) { if (x.transfer && b) { x.luar = b.luar; x.bank = b.nama; } return x; }
 
   // Layar "Aktivitas" myBCA: tanggal ditumpuk di kolom kiri (25 / Des / 2026), isinya di kanan (nama, nominal, jenis, status).
@@ -329,6 +342,6 @@ var Urai = (function () {
     });
     return h;
   }
-  return { urai: urai, bacaUlang: bacaUlang, cepat: cepat, cariUang: cariUang, cariTanggal: cariTanggal, bersihNama: bersihNama, bankTujuan: bankTujuan, angka: angka };
+  return { urai: urai, bacaUlang: bacaUlang, cepat: cepat, cariUang: cariUang, cariTanggal: cariTanggal, bersihNama: bersihNama, bankTujuan: bankTujuan, luar: luar, BANK: ['BCA'].concat(BANK.map(function (w) { return SINGKAT.indexOf(w) >= 0 ? w : w.charAt(0) + w.slice(1).toLowerCase(); })), angka: angka };
 })();
 if (typeof module !== 'undefined') module.exports = Urai;

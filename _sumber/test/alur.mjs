@@ -9,7 +9,7 @@ const p=await cx.newPage();const req=[],err=[];
 p.on('request',r=>req.push(r.url().slice(0,80)));p.on('pageerror',e=>err.push(e.message));p.on('console',m=>{if(m.type()=='error'||m.type()=='warning')err.push(m.text())});p.on('dialog',d=>d.accept());
 await p.goto(F);await p.waitForSelector('text=Pilih screenshot');await p.screenshot({path:S+'1-awal.png'});
 // manual
-await p.click('text=Isi manual');await p.fill('input[type=text] >> nth=0','Galon air');await p.locator('.jml').fill('20000');ok(await p.locator('.jml').inputValue()=='20.000','format ribuan');
+await p.click('text=Isi manual');await p.fill('#lembar input[type=text] >> nth=0','Galon air');await p.locator('.jml').fill('20000');ok(await p.locator('.jml').inputValue()=='20.000','format ribuan');
 await p.locator('.isian select').selectOption('Kebutuhan rumah');await p.screenshot({path:S+'2-manual.png'});await p.click('.kaki button');await p.waitForSelector('text=Catatan pertama tersimpan');
 ok(await p.locator('.trx').count()==1,'catatan manual tersimpan');
 // tutup & buka lagi

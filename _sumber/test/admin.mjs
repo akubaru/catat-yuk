@@ -5,6 +5,8 @@ const br=await chromium.launch({executablePath:CHROME,args:['--no-sandbox']});co
 const p=await c.newPage();p.on('pageerror',e=>ok(false,'error '+e.message));p.on('console',m=>{if(m.type()=='error')ok(false,m.text())});p.on('dialog',d=>d.accept());
 const tun=()=>p.waitForSelector('#lembar',{state:'hidden'}),k=i=>p.locator('.kartu').nth(i),kaki=()=>p.locator('.kaki button').textContent();
 const isi=async t=>{await p.click('text=Ketik cepat');await p.fill('#lembar textarea',t);await p.click('text=Lanjut cek');await p.waitForTimeout(400)};
+// HP yang banknya udah dipilih BCA. Yang belum milih dites di atur.mjs.
+await p.addInitScript(()=>{const k='catatan-pengeluaran-v1';if(!localStorage.getItem(k))localStorage.setItem(k,JSON.stringify({v:1,trx:[],bank:'BCA'}))});
 await p.goto(F);
 const M=['Mutasi','26/12','BI-FAST DB TRANSFER KE 451 RINA CONTOH','320,000.00 DB','25/12','BI-FAST DB TRANSFER KE 009 RINA CONTOH','400,000.00 DB'];
 await isi(M.join('\n'));ok(await p.locator('text=Tambah biaya admin').count()==2,'dua transfer, dua tombol');

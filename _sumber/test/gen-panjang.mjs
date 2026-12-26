@@ -1,0 +1,41 @@
+// Bikin screenshot palsu ukuran HP. Semua nama & angka karangan (acak dari seed).
+import { CHROME } from './alat.mjs';
+import { chromium } from 'playwright'; import fs from 'fs';
+const out=process.argv[3]||'uji/panjang/'; const UJI=!!process.argv[4]; let FONT='Roboto'; fs.rmSync(out,{recursive:true,force:true}); fs.mkdirSync(out,{recursive:true});
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const NAMES=['WARUNG BU TINI','KOPI SENJA 88','TOKO MAKMUR JAYA','APOTEK SEHAT SELALU','BAKSO PAK KUMIS','LAUNDRY KILAT','SPBU 34.99901','AYAM GEPREK MBOK SRI','TOKO BAYI CERIA','MARTABAK BANG UDIN','PARKIR MALL CEMARA','SAYUR SEGAR IBU NUR','ROTI HANGAT','NASI UDUK 21','MINIMARKET PELANGI','BENGKEL MAJU MOTOR','ES TEH KAMPUNG','TOKO BUKU ILMU','PECEL LELE JAYA','SATE MADURA H ALI'];
+const PEOPLE=['RINA CONTOH','BUDI PERMISAL','SITI FIKTIF','JOKO UMPAMA'];
+const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const en=n=>n.toLocaleString('en-US')+'.00', id=n=>n.toLocaleString('id-ID');
+const p2=n=>String(n).padStart(2,'0');
+function data(r,n){const a=[];let d=25;for(let i=0;i<n;i++){if(r()<.35)d-=1;const k=r();const cr=k>.88;const person=k>.7;
+  const amt=Math.round((r()<.15?100+r()*2400:8+r()*180))*(r()<.7?1000:500);
+  a.push({d,name:(person?PEOPLE:NAMES)[Math.floor(r()*(person?PEOPLE:NAMES).length)],amt,cr,person})}return a}
+const iso=d=>`2026-12-${p2(d)}`;
+const base=(css,body,dark)=>`<!doctype html><meta charset=utf8><style>*{box-sizing:border-box;margin:0}body{font-family:'${FONT}';width:100vw;background:${dark?'#121418':'#fff'};color:${dark?'#e8eaed':'#222'};font-size:14px}.sb{display:flex;justify-content:space-between;padding:6px 14px;font-size:12px}${css}</style><div class=sb><span>21:0${dark?7:4}</span><span>4G 78%</span></div>${body}`;
+function desc(x){const dm=p2(x.d)+'/12',dd=p2(x.d)+'12';
+  if(x.cr) return [`TRSF E-BANKING CR`,`${dd}/FTSCY/WS95031`,`${x.amt}.00`,x.name];
+  if(x.person) return x.d%2?[`TRSF E-BANKING DB`,`${dd}/FTFVA/WS95271`,`${x.amt}.00`,x.name]:[`BI-FAST DB`,`TRANSFER KE 014`,x.name];
+  return [`TRANSAKSI DEBIT`,`TGL: ${dm} QRC014`,`00000.00${x.name}`]}
+const T={
+ mbca(r){const a=data(r,40);return{truth:a,html:base(`h1{background:#0a58a8;color:#fff;font-size:17px;padding:12px 14px;font-weight:500}.t{padding:10px 14px;font-size:13px;color:#555}.r{display:flex;padding:8px 14px;border-top:1px solid #ddd;font-size:13px;line-height:17px}.r .d{width:52px}.r .k{flex:1}.r .a{text-align:right}`,
+  `<h1>m-Info</h1><div class=t>Mutasi Rekening<br>Periode 19/12 - 25/12</div>`+a.map(x=>`<div class=r><div class=d>${p2(x.d)}/12</div><div class=k>${desc(x).join('<br>')}</div><div class=a>${en(x.amt)}<br>${x.cr?'CR':'DB'}</div></div>`).join(''))}},
+ mbca2(r){const a=data(r,6);return{truth:a,html:base(`h1{background:#134a86;color:#fff;font-size:17px;padding:12px 14px;font-weight:500}.r{padding:8px 14px;border-top:1px solid #ccc;font-size:13px;line-height:17px}.r .d{color:#134a86;font-weight:500}.r .a{text-align:right;font-weight:500}`,
+  `<h1>Mutasi Rekening</h1>`+a.map(x=>`<div class=r><div class=d>${p2(x.d)}/12</div><div>${desc(x).join(' ')}</div><div class=a>${en(x.amt)} ${x.cr?'CR':'DB'}</div></div>`).join(''))}},
+ mybca(r,dark){const a=data(r,40);let last,h='';for(const x of a){if(x.d!==last){h+=`<div class=g>${p2(x.d)} Des 2026</div>`;last=x.d}h+=`<div class=r><div class=k>${desc(x).join(' ')}</div><div class="a ${x.cr?'c':'d'}">${x.cr?'+':'-'} IDR ${en(x.amt)}</div></div>`}
+  return{truth:a,html:base(`h1{font-size:18px;padding:12px 16px;font-weight:500;text-align:center}.g{background:${dark?'#1e2228':'#f1f5fa'};padding:8px 16px;font-size:13px;color:${dark?'#9fb3c8':'#567'}}.r{display:flex;gap:12px;padding:12px 16px;border-bottom:1px solid ${dark?'#2a2f36':'#eee'};font-size:13px;line-height:18px}.k{flex:1}.a{white-space:nowrap;font-weight:500}.d{color:${dark?'#ff8a80':'#c62828'}}.c{color:${dark?'#7ddc9a':'#1b8a3f'}}`,`<h1>Mutasi Rekening</h1>`+h,dark)}},
+ ewallet(r,dark){const a=data(r,8);return{truth:a,html:base(`h1{font-size:20px;padding:14px 16px;font-weight:700}.r{display:flex;gap:12px;padding:12px 16px;align-items:center}.i{width:36px;height:36px;border-radius:18px;background:#0aa06e}.k{flex:1}.n{font-weight:500}.s{font-size:12px;color:${dark?'#9aa':'#777'};margin-top:3px}.a{font-weight:500;white-space:nowrap}`,`<h1>Riwayat</h1>`+a.map(x=>`<div class=r><div class=i></div><div class=k><div class=n>${x.name.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())}</div><div class=s>${x.d} Des 2026, ${p2(8+Math.floor(r()*12))}:${p2(Math.floor(r()*60))}</div></div><div class=a>${x.cr?'+':'-'}Rp${id(x.amt)}</div></div>`).join(''),dark)}},
+ qrisA(r){const x={...data(r,1)[0],cr:false};return{truth:[x],receipt:1,html:base(`body{background:#e9eff6}.c{margin:40px 16px;background:#fff;border-radius:14px;padding:22px 18px}.h{text-align:center;color:#0a58a8;font-weight:700;font-size:18px}.b{text-align:center;font-size:26px;font-weight:700;margin:14px 0}.r{display:flex;justify-content:space-between;padding:7px 0;font-size:13px}.r span:first-child{color:#777}`,`<div class=c><div class=h>Pembayaran Berhasil</div><div class=b>IDR ${en(x.amt)}</div>`+[['Tanggal',`${p2(x.d)} Des 2026 12:41:07`],['Merchant',x.name],['Lokasi','JAKARTA - ID'],['Acquirer','Bank Contoh'],['No. Referensi','636012847711'],['Total Bayar',`IDR ${en(x.amt)}`],['Sumber Dana','xxxxxx1234']].map(([k,v])=>`<div class=r><span>${k}</span><span>${v}</span></div>`).join('')+`</div>`)}},
+ qrisB(r,dark){const x={...data(r,1)[0],cr:false};const fee=r()<.5?1000:0;return{truth:[{...x,amt:x.amt+fee}],receipt:1,html:base(`.t{background:#00885a;color:#fff;padding:26px 16px;text-align:center}.t b{font-size:28px;display:block;margin:8px 0}.r{display:flex;justify-content:space-between;padding:10px 18px}.l{color:${dark?'#9aa':'#777'}}.z{font-weight:700;border-top:1px solid #8884}`,`<div class=t>Pembayaran berhasil<b>Rp${id(x.amt+fee)}</b>${x.d} Desember 2026, 19.22</div><div style="padding:16px 18px 4px" class=l>Dibayar ke</div><div style="padding:0 18px 10px;font-size:17px;font-weight:500">${x.name.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())}</div><div class=r><span class=l>Harga</span><span>Rp${id(x.amt)}</span></div><div class=r><span class=l>Biaya layanan</span><span>Rp${id(fee)}</span></div><div class="r z"><span>Total</span><span>Rp${id(x.amt+fee)}</span></div><div class=r><span class=l>ID transaksi</span><span>0120261225AB77</span></div>`,dark)}},
+ transfer(r){const x={...data(r,1)[0],cr:false,name:PEOPLE[Math.floor(r()*4)]};return{truth:[x],receipt:1,html:base(`h1{font-size:19px;color:#0a58a8;padding:20px 18px 4px}.p{padding:9px 18px}.p div{color:#777;font-size:12px}`,`<h1>Transfer Berhasil</h1><div class=p>${p2(x.d)}/12/2026 08:15:22</div>`+[['Rekening Tujuan','9990001112'],['Nama Penerima',x.name],['Jenis Transfer','BI FAST'],['Nominal',`Rp ${id(x.amt)},00`],['Biaya','Rp 2.500,00'],['Berita','uang contoh']].map(([k,v])=>`<div class=p><div>${k}</div>${v}</div>`).join(''))}},
+};
+const b=await chromium.launch({executablePath:CHROME,args:['--no-sandbox']});
+const truth={};let seed=+process.argv[2]||1;
+const jobs=[['mbca',false,'png',3],['mybca',false,'png',3],['mybca',true,'png',3]];
+
+
+
+for(const [t,dark,ext,dsf] of jobs){const r=rng(seed*7919);if(UJI)FONT=['Inter','Open Sans','Liberation Sans','Carlito','Roboto'][seed%5];const o=T[t](r,dark);const c=await b.newContext({viewport:{width:UJI?[360,393,412][seed%3]:360,height:780},deviceScaleFactor:dsf});const p=await c.newPage();await p.setContent(o.html);await p.evaluate(()=>document.fonts.ready);
+ const n=`${String(seed).padStart(2,'0')}-${t}${dark?'-gelap':''}${ext=='jpg'?'-wa':''}.${ext}`;await p.screenshot({path:out+n,type:ext=='jpg'?'jpeg':'png',...(ext=='jpg'?{quality:60}:{}),fullPage:true});
+ truth[n]={receipt:!!o.receipt,items:o.truth.map(x=>({date:iso(x.d),name:x.name,amt:x.amt,cr:!!x.cr}))};seed++;await c.close()}
+fs.writeFileSync(out+'truth.json',JSON.stringify(truth,null,1));await b.close();console.log(Object.keys(truth).length,'gambar',Object.values(truth).reduce((s,t)=>s+t.items.length,0),'transaksi');

@@ -1,0 +1,124 @@
+// Jembatan ke mesin: bongkar data yang nempel di halaman, nyalakan worker, potong gambar, gabung hasil.
+var Pembaca = (function () {
+  var siap = null, w = null, no = 0, tunggu = {}, tidur = 0, cara = '';
+  async function bongkar(id) {
+    var b = atob(document.getElementById(id).textContent.trim()), u = new Uint8Array(b.length);
+    for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+    var s = new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return new Uint8Array(await new Response(s).arrayBuffer());
+  }
+  function suruh(p, pindah) {
+    if (!w) return p.apa === 'mulai' ? Mesin.mulai(p.wasm, p.bahasa) : Promise.resolve(Mesin.baca(p.abu, p.w, p.h, p.psm));
+    return new Promise(function (ok, gagal) { p.id = ++no; tunggu[p.id] = { ok: ok, gagal: gagal }; w.postMessage(p, pindah || []); });
+  }
+  function matikan() { if (!w) return; w.terminate(); w = null; siap = null; for (var k in tunggu) { tunggu[k].gagal(new Error('batal')); delete tunggu[k]; } }
+  async function buka() {
+    try {
+      var url = URL.createObjectURL(new Blob([document.getElementById('inti').textContent, '\n', document.getElementById('mesin').textContent], { type: 'text/javascript' }));
+      w = new Worker(url);
+      w.onmessage = function (e) { var t = tunggu[e.data.id]; if (!t) return; delete tunggu[e.data.id]; e.data.galat ? t.gagal(new Error(e.data.galat)) : t.ok(e.data.hasil); };
+      w.onerror = function () { for (var k in tunggu) { tunggu[k].gagal(new Error('worker')); delete tunggu[k]; } };
+      await suruh(await bekal()); cara = 'worker';
+    } catch (g) {
+      if (g.message === 'batal') throw g;
+      if (w) w.terminate(); w = null;
+      await suruh(await bekal()); cara = 'langsung';
+    }
+  }
+  async function bekal() {
+    var a = await Promise.all([bongkar('d-wasm'), bongkar('d-ind')]);
+    return { apa: 'mulai', wasm: a[0], bahasa: [{ kode: 'ind', isi: a[1] }] };
+  }
+  async function baca(g, kabar) {
+    if (g instanceof Blob) g = await muat(g);
+    clearTimeout(tidur);
+    if (!siap) { siap = buka(); siap.catch(function () { siap = null; }); }
+    try { await siap; } catch (e) { throw e.message === 'batal' ? e : salah('mesin', e); }
+    var bmp = await gambar(g), W = bmp.width, H = bmp.height;
+    var skala = W < 900 ? Math.min(2, 1080 / W) : W > 1600 ? 1440 / W : 1;
+    var lw = Math.round(W * skala), lh = Math.round(H * skala), POT = 2600, y = 0, kata = [];
+    var kv = document.createElement('canvas'), cx;
+    while (y < lh) {
+      var ph = Math.min(POT, lh - y);
+      kv.width = lw; kv.height = ph; cx = kv.getContext('2d', { willReadFrequently: true });
+      cx.fillStyle = '#fff'; cx.fillRect(0, 0, lw, ph); cx.imageSmoothingQuality = 'high';
+      cx.drawImage(bmp.sumber || bmp, 0, y / skala, W, ph / skala, 0, 0, lw, ph);
+      var px = cx.getImageData(0, 0, lw, ph).data, abu = ratakan(px, lw, ph), tinta = abu.slice();
+      if (y + ph < lh) { ph = cariCelah(abu, lw, ph); abu = abu.slice(0, lw * ph); }
+      if (kabar) kabar(y / lh);
+      if (!w) await new Promise(function (r) { setTimeout(r, 30); });
+      var k = await suruh({ apa: 'baca', abu: abu, w: lw, h: ph, psm: Pembaca.psm }, [abu.buffer]);
+      k.forEach(function (q) { if (/\d/.test(q.t)) q.rgb = warna(px, tinta, lw, q); q.l = y + ':' + q.l; q.y0 += y; q.y1 += y; kata.push(q); });
+      y += ph;
+    }
+    var ul = Urai.bacaUlang(kata);
+    for (var n = 0; n < ul.length; n++) { // bagian kecil yang kelewat, dibaca lagi dari dekat
+      if (kabar) kabar(1);
+      var q = ul[n], x0 = Math.max(0, q.x0), y0 = Math.max(0, q.y0), lb = Math.min(lw, q.x1) - x0, tg = Math.min(lh, q.y1) - y0; if (lb < 12 || tg < 12) continue;
+      var bs = 110 / tg; kv.width = Math.round(lb * bs) + 40; kv.height = Math.round(tg * bs) + 40; cx = kv.getContext('2d', { willReadFrequently: true });
+      cx.imageSmoothingQuality = 'high'; cx.drawImage(bmp.sumber || bmp, x0 / skala, y0 / skala, lb / skala, tg / skala, 20, 20, kv.width - 40, kv.height - 40);
+      var kecil = await suruh({ apa: 'baca', abu: tajamkan(cx.getImageData(0, 0, kv.width, kv.height).data, kv.width, kv.height), w: kv.width, h: kv.height, psm: q.apa === 'hari' ? 10 : 7 });
+      var tk = kecil.map(function (a) { return a.t; }).join(' ').replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, ''); if (window.UJI) UJI.push([q.apa, tk]);
+      if (q.apa === 'hari' ? !/^\d{1,2}$/.test(tk) : !/^(berhasil|sukses|gagal|ditolak|batal|dibatalkan|pending|diproses|(dalam|sedang) proses|menunggu.*)$/i.test(tk)) continue;
+      kata.push({ t: tk, c: 85, l: 'u' + n, x0: x0 + lb * 0.3, x1: x0 + lb * 0.7, y0: y0 + tg * 0.2, y1: y0 + tg * 0.8 });
+    }
+    // Angka 7 di kolom tanggal hampir selalu kebaca 1 (27 jadi 21). Bentuknya dicek: 7 punya garis rata selebar angka di atas.
+    kata.forEach(function (q) {
+      if (!/^\d?1$/.test(q.t) || q.x0 + q.x1 > lw * 0.5) return;
+      var t = q.y1 - q.y0, x0 = Math.max(0, q.x0 - t * 0.3), y0 = Math.max(0, q.y0 - t * 0.12), lb = Math.min(lw, q.x1 + t * 0.3) - x0, tg = Math.min(lh, q.y1 + t * 0.12) - y0, bs = 110 / tg;
+      kv.width = Math.round(lb * bs) + 40; kv.height = Math.round(tg * bs) + 40; cx = kv.getContext('2d', { willReadFrequently: true }); cx.imageSmoothingQuality = 'high';
+      cx.drawImage(bmp.sumber || bmp, x0 / skala, y0 / skala, lb / skala, tg / skala, 20, 20, kv.width - 40, kv.height - 40);
+      if (tujuh(tajamkan(cx.getImageData(0, 0, kv.width, kv.height).data, kv.width, kv.height), kv.width, kv.height)) q.t = q.t.slice(0, -1) + '7';
+    });
+    kv.width = kv.height = 0;
+    tidur = setTimeout(matikan, 90000);
+    if (bmp.close) bmp.close();
+    return { kata: kata, w: lw, h: lh };
+  }
+  function tujuh(L, w, h) { // angka paling kanan: garis atasnya lebar dan penuh, kakinya sempit
+    var gelap = function (x, y) { return L[y * w + x] < 110; }, kol = [], x, y, a, z;
+    for (x = 0; x < w; x++) { kol[x] = 0; for (y = 0; y < h; y++) if (gelap(x, y)) kol[x]++; }
+    for (z = w - 1; z >= 0 && kol[z] < 2; z--); for (a = z; a > 0 && kol[a - 1] >= 2; a--);
+    var at = h, bw = -1; for (y = 0; y < h; y++) for (x = a; x <= z; x++) if (gelap(x, y)) { at = Math.min(at, y); bw = y; }
+    var T = bw - at + 1; if (z < 0 || T < 40) return false;
+    var lebar = function (d, k) { var m = 0; for (var y = Math.round(at + T * d); y < at + T * k; y++) { var n = 0; for (var x = a; x <= z; x++) if (gelap(x, y)) n++; m = Math.max(m, n); } return m / T; };
+    return lebar(0.02, 0.14) > 0.42 && lebar(0.02, 0.14) < 0.9 && lebar(0.7, 1) < 0.3;
+  }
+  function tajamkan(px, w, h) { // tulisan gelap di atas putih, latar pil warna muda ikut jadi putih
+    var L = new Uint8Array(w * h), hs = new Uint32Array(256), n = 0, i, x, y;
+    for (y = 20; y < h - 20; y++) for (x = 20; x < w - 20; x++) { i = y * w + x; L[i] = (px[i * 4] * 3 + px[i * 4 + 1] * 6 + px[i * 4 + 2]) / 10; hs[L[i]]++; n++; }
+    var ke = function (f) { var s = 0, k = 0; while (k < 255 && (s += hs[k]) < n * f) k++; return k; }, balik = ke(.5) < 110, a = balik ? 255 - ke(.98) : ke(.02), b = balik ? 255 - ke(.35) : ke(.35);
+    for (y = 0; y < h; y++) for (x = 0; x < w; x++) { i = y * w + x; var v = balik ? 255 - L[i] : L[i]; L[i] = x < 20 || y < 20 || x >= w - 20 || y >= h - 20 ? 255 : Math.max(0, Math.min(255, (v - a) / Math.max(1, (b - a) * .8) * 255)); }
+    return L;
+  }
+  function warna(px, abu, w, q) { // rata-rata warna tinta, buat bedain nominal hijau (uang masuk)
+    var r = 0, g = 0, b = 0, n = 0;
+    for (var y = q.y0; y < q.y1; y += 2) for (var x = q.x0; x < q.x1; x += 2) { var i = y * w + x; if (abu[i] < 60) { r += px[i * 4]; g += px[i * 4 + 1]; b += px[i * 4 + 2]; n++; } }
+    return n ? [r / n | 0, g / n | 0, b / n | 0] : null;
+  }
+  function salah(tahap, g) { var e = new Error(tahap); e.tahap = tahap; e.kode = (g && (g.name || g.message)) || ''; return e; }
+  // Salin isi berkas ke memori dulu: izin baca dari galeri Android bisa keburu dicabut.
+  async function muat(file) {
+    var isi;
+    try { isi = await file.arrayBuffer(); }
+    catch (g) {
+      try { isi = await new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { ok(r.result); }; r.onerror = function () { no(r.error); }; r.readAsArrayBuffer(file); }); }
+      catch (h) { throw salah('berkas', h); }
+    }
+    if (!isi.byteLength) throw salah('berkas', new Error('kosong'));
+    var u = new Uint8Array(isi), j = u[0] === 137 && u[1] === 80 ? 'image/png' : u[0] === 255 && u[1] === 216 ? 'image/jpeg' : u[8] === 87 && u[9] === 69 ? 'image/webp' : file.type || 'application/octet-stream';
+    var blob = new Blob([isi], { type: j }), url = URL.createObjectURL(blob);
+    try { await ukur(url); return { blob: blob, url: url }; }
+    catch (g) { // alamat blob ditolak? coba tempel langsung sebagai data
+      URL.revokeObjectURL(url);
+      try { url = await new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { ok(r.result); }; r.onerror = no; r.readAsDataURL(blob); }); await ukur(url); return { blob: blob, url: url }; }
+      catch (h) { throw salah(/heic|heif/i.test(file.type + file.name) || (u[4] === 102 && u[8] === 104) ? 'heic' : 'gambar', g); }
+    }
+  }
+  function ukur(url) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { i.naturalWidth ? ok(i) : no(new Error('kosong')); }; i.onerror = function () { no(new Error('decode')); }; i.src = url; }); }
+  async function gambar(g) {
+    try { if (window.createImageBitmap) return await createImageBitmap(g.blob); } catch (e) {}
+    try { var i = await ukur(g.url); return { width: i.naturalWidth, height: i.naturalHeight, sumber: i }; } catch (e) { throw salah('gambar', e); }
+  }
+  return { muat: muat, baca: baca, batal: matikan, psm: 11, cara: function () { return cara; } };
+})();

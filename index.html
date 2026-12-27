@@ -2,13 +2,13 @@
 <html lang="id" translate="no">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5I4vAt2uNxbI3SS/Qc0pDU76loktaJzcQBPCVF1j9Gk=' 'sha256-GR6jQcE8Hc8/R9Sk6MVNq73F3wacWzU4dWfSl6GK59M=' 'sha256-tDtophVPsDNd6fycijf3Q6WwwqFXSs9MCAxmbImCY6E=' 'wasm-unsafe-eval'; worker-src blob: 'self'; manifest-src 'self'; style-src 'sha256-b63LHARXLQ7ssLf3XGiaVDPCXe1CKP8YgJNGotZ/YJw='; img-src blob: data: 'self'; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5I4vAt2uNxbI3SS/Qc0pDU76loktaJzcQBPCVF1j9Gk=' 'sha256-GR6jQcE8Hc8/R9Sk6MVNq73F3wacWzU4dWfSl6GK59M=' 'sha256-zpBY4dDARWa5Ce0Eu1N5CFX/k80eG+GREQ5L2PsifKI=' 'wasm-unsafe-eval'; worker-src blob: 'self'; manifest-src 'self'; style-src 'sha256-b63LHARXLQ7ssLf3XGiaVDPCXe1CKP8YgJNGotZ/YJw='; img-src blob: data: 'self'; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="google" content="notranslate">
 <meta name="theme-color" content="#eef3f1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<meta name="rilis" content="d16b4166c8af">
+<meta name="rilis" content="4c12d1f29f04">
 <title>Catat Yuk</title>
 <style>:root{color-scheme:light dark;--h:165;--pegas-cepat:linear(0,0.038,0.133,0.262,0.405,0.549,0.682,0.799,0.895,0.971,1.026,1.063,1.085,1.094,1.094,1.087,1.076,1.063,1.049,1.036,1.024,1.014,1.006,1,0.995,0.993,0.991,0.991,0.991,0.992,0.993,0.995,1);--lama-cepat:330ms;--pegas-biasa:linear(0,0.025,0.087,0.173,0.27,0.37,0.469,0.56,0.644,0.718,0.781,0.835,0.879,0.915,0.944,0.966,0.983,0.995,1.004,1.009,1.013,1.015,1.015,1.015,1.014,1.013,1.011,1.01,1.008,1.007,1.005,1.004,1);--lama-biasa:390ms;--pegas-pelan:linear(0,0.023,0.082,0.165,0.261,0.364,0.466,0.564,0.655,0.735,0.806,0.866,0.915,0.955,0.986,1.009,1.025,1.036,1.043,1.046,1.046,1.044,1.04,1.036,1.032,1.027,1.022,1.018,1.014,1.011,1.008,1.005,1);--lama-pelan:510ms;--pegas-efek:linear(0,0.026,0.09,0.173,0.264,0.355,0.442,0.522,0.594,0.657,0.713,0.76,0.801,0.835,0.864,0.888,0.908,0.925,0.939,0.95,0.96,0.967,0.973,0.979,0.983,0.986,0.989,0.991,0.993,0.994,0.995,0.996,1);--lama-efek:200ms;
 --latar:oklch(.955 .012 var(--h));--kertas:oklch(.995 .003 var(--h));--isian:oklch(.94 .017 var(--h));--tinta:oklch(.23 .02 var(--h));--redup:oklch(.45 .028 var(--h));--garis:oklch(.82 .02 var(--h));
@@ -263,7 +263,8 @@ h2+.beda{border-top:0}
  * sheet, ada kembarannya, atau ada isi lain di baris yang sama.
  *
  * Belum punya sheet-nya, atau periodenya udah ganti? Pilih fungsi buatSheet di atas, pencet Jalankan.
- * Ganti HP atau kuncinya bocor? Pilih fungsi resetKunci di atas, pencet Jalankan, lalu sambungin lagi dari halaman.
+ * Nyambungin HP, ganti HP, atau pindah alamat? Pilih fungsi kodeSambung, pencet Jalankan, lalu ketik kodenya di halaman.
+ * HP hilang atau kuncinya bocor? Pilih fungsi resetKunci, pencet Jalankan. Semua HP langsung putus.
  */
 
 // Diisi cuma kalau sheet gak ketemu otomatis. Contoh: ['https://docs.google.com/spreadsheets/d/.../edit']
@@ -272,12 +273,48 @@ var LINK_SHEET = [];
 // Isi sheet yang dibikin buatSheet: tanggal mulai periode, terus nama pos dan anggarannya. Diisi halaman waktu skripnya disalin.
 var CONTOH = { mulai: 1, pos: [['Sewa', 0], ['Keluarga', 0], ['Internet', 0], ['Listrik', 0], ['Air', 0], ['Langganan', 0], ['Dapur & makan', 0], ['Transportasi', 0], ['Kebutuhan rumah', 0], ['Laundry', 0], ['Hiburan & pribadi', 0]] };
 
-var VERSI = 2; // dibaca halaman, biar tau skripnya udah bisa ngerapiin baris atau belum
+var VERSI = 3; // dibaca halaman, biar tau skripnya udah bisa ngerapiin baris atau belum
 var KEPALA = ['Keterangan', 'Tanggal', 'Pos', 'Jumlah', 'Catatan'];
 var BULAN = { jan: 1, feb: 2, mar: 3, apr: 4, mei: 5, may: 5, jun: 6, jul: 7, agu: 8, agt: 8, ags: 8, aug: 8, sep: 9, okt: 10, oct: 10, nov: 11, des: 12, dec: 12 };
 
+// Kunci HP cuma disimpan sidiknya, di properti "sidik". Properti "kunci" itu punya skrip versi 1 dan 2: di sana kunci yang
+// kosong bisa diisi siapa aja yang tau alamatnya. Jadi jangan pernah dikosongin, soalnya deployment lama masih bacanya.
+var DITUTUP = 'ditutup';
+
+// Mutusin semua HP. Habis ini gak ada yang bisa nyambung sebelum kodeSambung dijalankan.
 function resetKunci() {
-  PropertiesService.getScriptProperties().deleteProperty('kunci');
+  var P = PropertiesService.getScriptProperties(), L = LockService.getScriptLock();
+  L.tryLock(30000); // nunggu kiriman yang lagi jalan. Kalau kelamaan tetep diputus, soalnya ini buat keadaan darurat.
+  P.setProperty('kunci', DITUTUP); P.deleteProperty('sidik'); P.deleteProperty('sambung'); L.releaseLock();
+  Logger.log('Semua HP udah diputus. Buat nyambungin lagi, jalankan kodeSambung.');
+}
+
+// Bikin kode sekali pakai buat nyambungin HP. HP yang lagi nyambung tetep jalan sampai kodenya dipakai.
+function kodeSambung() {
+  var P = PropertiesService.getScriptProperties(), L = LockService.getScriptLock(), H = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', k = '';
+  if (!L.tryLock(25000)) { Logger.log('Skripnya lagi sibuk. Coba lagi sebentar.'); return; }
+  try {
+    while (k.length < 12) { var u = Utilities.getUuid(); for (var i = 0; i < 8; i += 2) k += H.charAt(parseInt(u.slice(i, i + 2), 16) % 32); }
+    if (!P.getProperty('kunci')) P.setProperty('kunci', DITUTUP);
+    P.setProperty('sambung', JSON.stringify({ sidik: sidik_(k), habis: Date.now() + 10 * 60000, salah: 0 }));
+  } finally { L.releaseLock(); }
+  Logger.log('Kode sambung: ' + k.replace(/(.{4})(?=.)/g, '$1-') + '\nBerlaku 10 menit, sekali pakai. Jangan dikasih ke siapa-siapa.');
+}
+function sidik_(s) {
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, s, Utilities.Charset.UTF_8).map(function (b) { return ('0' + (b & 255).toString(16)).slice(-2); }).join('');
+}
+// Sidiknya kosong berarti terkunci. Kunci dari skrip versi 1 dan 2 sengaja gak diterima, jadi semua HP lewat kode sambung.
+function cocok_(P, kunci) { return P.getProperty('sidik') === sidik_(kunci); }
+// Batas salahnya cuma buat kode sambung, jadi orang iseng gak bisa bikin HP yang udah nyambung ikut kekunci.
+function sambung_(P, kunci, kode) {
+  var k = String(kode || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 20), j = JSON.parse(P.getProperty('sambung') || 'null');
+  if (!k) throw galat_('sambung', 'Isi dulu kode sambungnya. Kodenya didapat dari fungsi kodeSambung di skrip.');
+  if (!j || Date.now() > j.habis) { P.deleteProperty('sambung'); throw galat_('sambung', 'Kode sambungnya udah gak berlaku. Jalankan kodeSambung lagi.'); }
+  if (j.sidik !== sidik_(k)) {
+    if (++j.salah >= 5) P.deleteProperty('sambung'); else P.setProperty('sambung', JSON.stringify(j));
+    throw galat_('sambung', 'Kode sambungnya salah. Habis 5 kali salah, kodenya hangus.');
+  }
+  P.deleteProperty('sambung'); P.setProperty('kunci', DITUTUP); P.setProperty('sidik', sidik_(kunci));
 }
 
 // Jalankan sekali dari editor buat ngasih izin sekaligus mastiin sheet-nya ketemu.
@@ -345,12 +382,13 @@ function galat_(kode, pesan) { var g = new Error(pesan); g.kode = kode; return g
 
 function layani_(d) {
   var P = PropertiesService.getScriptProperties(), L = LockService.getScriptLock();
+  // Kunci dicek sebelum ngantre, jadi kiriman asal-asalan gak bikin antrean macet.
+  if (typeof d.kunci !== 'string' || !/^[0-9a-f]{64}$/.test(d.kunci)) throw galat_('kunci', 'Kuncinya gak cocok.');
+  if (d.aksi !== 'pasang' && !cocok_(P, d.kunci)) throw galat_('kunci', 'Sambungannya udah gak berlaku. Sambungin ulang pakai kode sambung.');
   if (!L.tryLock(25000)) throw galat_('sibuk', 'Sheet-nya lagi dipakai kiriman lain. Coba lagi sebentar.');
   try {
-    var kunci = P.getProperty('kunci');
-    if (typeof d.kunci !== 'string' || !/^[0-9a-f]{64}$/.test(d.kunci)) throw galat_('kunci', 'Kuncinya gak cocok.');
-    if (d.aksi === 'pasang' && !kunci) { P.setProperty('kunci', d.kunci); kunci = d.kunci; }
-    if (d.kunci !== kunci) throw galat_('kunci', 'Skrip ini udah terpasang ke HP atau Chrome lain.');
+    // Dicek sekali lagi, siapa tau kuncinya diputus atau diganti waktu kiriman ini masih ngantre.
+    if (!cocok_(P, d.kunci)) { if (d.aksi !== 'pasang') throw galat_('kunci', 'Sambungannya udah gak berlaku. Sambungin ulang pakai kode sambung.'); sambung_(P, d.kunci, d.kode); }
     if (d.aksi === 'pasang' || d.aksi === 'lihat') return lihat_(String(d.hari || ''));
     if (d.aksi === 'cek') return proses_(d.baris, false);
     if (d.aksi === 'kirim') return proses_(d.baris, true);
@@ -872,19 +910,19 @@ var Bahasa = {
     // Sambungan ke sheet
     'Tarikan ini udah pernah kamu catat, jadi gak dicentang.': 'You already logged this withdrawal, so it\'s not ticked.', 'Tarikan ini udah pernah kamu rinci, jadi gak dicentang.': 'You already itemised this withdrawal, so it\'s not ticked.', 'Tarikan ini dulu kamu tandain masih di dompet, jadi gak dicentang.': 'You marked this withdrawal as still in your wallet, so it\'s not ticked.', 'Uangnya dipakai buat apa?': 'What was the cash for?', 'Satu pos': 'One category', 'Dirinci': 'Itemise', 'Masih di dompet': 'Still in wallet', 'Kalau gak semuanya kepakai, pencet Ubah terus ganti jumlahnya.': 'If you didn\'t spend all of it, tap Edit and change the amount.', 'Gak dicatat dulu. Waktu uangnya dibelanjain, catat lewat Ketik cepat.': 'Not logged yet. When you spend the cash, log it with Quick type.', 'Rincian belanja tunai': 'Cash purchases', 'sayur 40rb, sabun 15rb': 'vegetables 40k, soap 15k', 'Pisahin pakai koma atau baris baru.': 'Separate with commas or new lines.', 'Kepakai {0}, sisa di dompet {1}.': 'Spent {0}, {1} left in your wallet.', 'Totalnya {0}, lebih {1} dari yang ditarik.': 'The total is {0}, {1} more than you withdrew.', 'Pas {0}.': 'Exactly {0}.', 'Jadiin catatan': 'Turn into entries', 'Dirinci jadi {0} catatan di bawah.': 'Itemised into {0} {0:entry|entries} below.', 'Ulangi rinciannya': 'Redo items', 'Cek dulu rinciannya, terus simpan.': 'Check the items, then save.', 'Isi dulu rincian belanjanya.': 'Enter what you bought first.', 'Pilih dulu uang tunainya dipakai buat apa.': 'Choose what the cash was for first.', 'Oke, belum dicatat. Catat nanti waktu uangnya dipakai.': 'OK, not logged. Log it when you spend the cash.',
     '{0} baris nunggu dihapus dari sheet:': '{0} {0:row is|rows are} waiting to be deleted from the sheet:', 'Hapus di sheet': 'Delete in sheet', '{0} baris lama sengaja gak kuhapus dari sheet karena aku gak yakin. Di sini udah gak dihitung. Cek dan hapus sendiri:': '{0} old {0:row was|rows were} left in the sheet on purpose because the match wasn\'t certain. {0:It isn\'t|They aren\'t} counted here. Please check and delete by hand:',
-    'Biar kehapus sendiri': 'Delete these for me', 'Skrip di sheet masih versi lama, jadi hapus dan ubah belum nyampe ke sana.': 'The sheet script is an old version, so deletes and edits don\'t reach it yet.', 'Perbarui': 'Update', 'Perbarui skrip': 'Update script', 'Cukup sekali. Alamat dan kuncinya tetep, jadi gak perlu nyambungin ulang. Selama belum diganti, app-nya tetep jalan kayak biasa.': 'Only once. The address and key stay the same, so there\'s no need to reconnect. Until you update, the app keeps working as before.',
-    'Salin skripnya, terus buka script.google.com dan buka proyek yang dulu kamu bikin.': 'Copy the script, then go to script.google.com and open the project you made before.', 'Ganti semua isi Code.gs dengan skrip yang baru, lalu simpan. Berkas izinnya gak perlu diganti. Kalau dulu kamu ngisi LINK_SHEET, isi lagi.': 'Replace everything in Code.gs with the new script, then save. The permissions file stays as it is. If you had filled in LINK_SHEET, fill it in again.', 'Pencet Deploy, Kelola deployment, terus ikon pensil.': 'Press Deploy, Manage deployments, then the pencil icon.', 'Di Versi pilih Versi baru, terus pencet Deploy. Jangan bikin Deployment baru, nanti alamatnya ganti.': 'Under Version choose New version, then press Deploy. Don\'t create a New deployment, that changes the address.',
-    'Udah, cek sekarang': 'Done, check now', 'Masih skrip yang lama. Pastiin versinya Versi baru, terus coba lagi.': 'Still the old script. Make sure you chose New version, then try again.', 'Skripnya udah baru. Hapus dan ubah sekarang nyampe ke sheet.': 'The script is up to date. Deletes and edits now reach the sheet.',
+    'Biar kehapus sendiri': 'Delete these for me', 'Skrip di sheet masih versi lama, jadi hapus dan ubah belum nyampe ke sana.': 'The sheet script is an old version, so deletes and edits don\'t reach it yet.', 'Perbarui': 'Update',
+    'Ganti semua isi Code.gs dengan skrip yang baru, lalu simpan. Berkas izinnya gak perlu diganti. Kalau dulu kamu ngisi LINK_SHEET, isi lagi.': 'Replace everything in Code.gs with the new script, then save. The permissions file stays as it is. If you had filled in LINK_SHEET, fill it in again.',
+   
     'Isinya udah diganti di sheet': 'It was changed in the sheet', 'Ada baris yang persis sama': 'There\'s an identical row', 'Ada isi lain di baris itu': 'There\'s other content in that row', 'Bukan kiriman dari app': 'It wasn\'t sent by the app', 'Google nolak ngapus baris ini': 'Google refused to delete this row',
     '{0} baris dihapus dari sheet.': '{0} {0:row|rows} deleted from the sheet.', '{0} keterangan diganti di sheet.': '{0} {0:description|descriptions} updated in the sheet.', '{0} baris gak kusentuh, cek sendiri di sheet.': '{0} {0:row was|rows were} left alone, please check the sheet.', 'Dihapus dari sheet': 'Delete from sheet', 'Cuma baris kiriman app yang isinya masih persis. Kalau ragu, barisnya dibiarin.': 'Only rows the app sent that are still unchanged. When in doubt, the row is left alone.', 'Ganti keterangan di sheet': 'Update descriptions in the sheet', 'Sebelumnya: {0}': 'Before: {0}', 'Kirim {0} perubahan': 'Send {0} {0:change|changes}',
     'Catatan dihapus, sebentar lagi di sheet juga.': 'Entry deleted. The sheet follows in a moment.', 'Dihapus dari HP. Pencet Kirim ke sheet biar di sana juga kehapus.': 'Deleted from this phone. Tap Send to sheet to delete it there too.', 'Disimpan, sheet-nya ikut diubah.': 'Saved. The sheet is being updated too.', 'Disimpan. Pencet Kirim ke sheet biar di sana ikut berubah.': 'Saved. Tap Send to sheet to update it there too.',
     'Sambungannya gagal disimpan di HP.': 'Couldn\'t save the connection on this phone.', 'Google Sheets nyambung': 'Google Sheets connected', 'Pengeluaran masuk ke file periode yang cocok sama tanggalnya. Tabungan gak dikirim.': 'Spending goes to the file whose period matches the date. Savings aren\'t sent.', 'Kirim otomatis tiap habis nyimpen': 'Send automatically after saving',
-    'Putusin': 'Disconnect', 'Putusin sambungan dari HP ini? Isi sheet gak berubah.': 'Disconnect this phone? The sheet stays as it is.', 'Udah diputus. Buat nyambungin lagi, jalankan resetKunci di skripnya dulu.': 'Disconnected. To connect again, run resetKunci in the script first.',
+    'Putusin': 'Disconnect', 'Putusin sambungan dari HP ini? Isi sheet gak berubah.': 'Disconnect this phone? The sheet stays as it is.', 'Udah diputus. Buat nyambungin lagi, jalankan kodeSambung di skripnya.': 'Disconnected. To connect again, run kodeSambung in the script.', 'Sambungin ulang': 'Reconnect', 'Kode sambung': 'Connection code', 'Kode sambung, contoh: ABCD-2345-EFGH': 'Connection code, e.g. ABCD-2345-EFGH', 'Kosongin kalau alamatnya tetep': 'Leave empty to keep the address', '1. Siapin skripnya': '1. Prepare the script', 'Alamatnya tetep? Pencet Deploy, Kelola deployment, ikon pensil. Di Versi pilih Versi baru, terus Deploy.': 'Keeping the address? Press Deploy, Manage deployments, the pencil icon. Under Version choose New version, then Deploy.', 'Buka proyek skrip yang lama, jangan bikin proyek baru. Di situ kecatat baris mana aja yang udah kekirim, jadi gak ada yang dobel.': 'Open your existing script project, don\'t create a new one. It remembers which rows were already sent, so nothing gets duplicated.', 'Pindah alamat? Pencet Deploy, Deployment baru, terus salin alamatnya yang diakhiri /exec. Yang lama diarsipin belakangan, kalau yang baru udah jalan.': 'Changing the address? Press Deploy, New deployment, and copy the address that ends in /exec. Archive the old one later, once the new one works.', 'Pilih fungsi kodeSambung, pencet Jalankan. Kodenya muncul di bawah editor, berlaku 10 menit.': 'Select the kodeSambung function and press Run. The code appears below the editor and works for 10 minutes.',
     'Sambungin ke Google Sheets': 'Connect to Google Sheets', 'Habis disambungin, pengeluaran bisa langsung masuk ke sheet keuanganmu. Sebelum itu, halaman ini gak ngirim apa-apa.': 'Once connected, spending can go straight into your budget sheet. Until then, this page sends nothing.', 'Sambungin': 'Connect', 'Lihat contoh': 'See example', 'Bentuknya di sheet': 'How it looks in the sheet', 'Kayak gini barisnya nanti di Catatan transaksi. Belum ada yang dikirim.': 'This is how the rows will look in Catatan transaksi. Nothing has been sent.',
     'Alamat skrip': 'Script address', '{0} disalin.': '{0} copied.', 'Gagal nyalin. Pakai file skripnya aja.': 'Couldn\'t copy. Use the script file instead.', 'Sambungin sheet': 'Connect sheet', '1. Pasang skripnya sekali': '1. Install the script once', 'Dari browser laptop, pakai akun Google yang punya sheet-nya. Nama tombolnya bisa beda dikit.': 'Use a laptop browser, signed in to the Google account that owns the sheet. Button names may differ slightly.',
     'Belum punya sheet-nya? Pilih fungsi buatSheet, pencet Jalankan. Filenya jadi di Google Drive-mu, pos dan anggarannya ikut yang di HP ini.': 'No sheet yet? Select the buatSheet function and press Run. The file appears in your Google Drive, with the categories and budgets from this phone.',
     'Buka script.google.com, bikin proyek baru, ganti isi Code.gs dengan skrip.': 'Open script.google.com, create a new project, and replace the contents of Code.gs with the script.', 'Di Setelan proyek, centang tampilkan appsscript.json. Balik ke editor, ganti isi berkas itu dengan izin, lalu simpan.': 'In Project Settings, tick show appsscript.json. Back in the editor, replace that file\'s contents with the permissions, then save.', 'Pilih fungsi cekSheet, pencet Jalankan, dan baca izin yang diminta Google sebelum kamu setujuin.': 'Select the cekSheet function, press Run, and read the permissions Google asks for before you accept.', 'Pencet Deploy, Deployment baru, jenisnya Aplikasi web. Jalankan sebagai: Saya. Yang punya akses: Siapa saja.': 'Press Deploy, New deployment, type Web app. Execute as: Me. Who has access: Anyone.', 'Salin alamat yang diakhiri /exec, kirim ke HP ini.': 'Copy the address that ends in /exec and send it to this phone.',
-    'Salin skrip': 'Copy script', 'Skrip': 'Script', 'Salin izin': 'Copy permissions', 'Izin': 'Permissions', '2. Tempel alamatnya di sini': '2. Paste the address here', 'Kunci acaknya dibikin di HP ini dan langsung dipasang ke skrip. Gak perlu diketik dan gak ikut ke cadangan.': 'A random key is made on this phone and set in the script. You don\'t need to type it, and it isn\'t included in backups.', 'Alamatnya diawali https://script.google.com dan diakhiri /exec.': 'The address starts with https://script.google.com and ends in /exec.', 'Nyambungin…': 'Connecting…', 'Udah nyambung.': 'Connected.',
+    'Salin skrip': 'Copy script', 'Skrip': 'Script', 'Salin izin': 'Copy permissions', 'Izin': 'Permissions', '2. Tempel alamat dan kodenya di sini': '2. Enter the address and code here', 'Kunci acaknya dibikin di HP ini dan langsung dipasang ke skrip. Gak perlu diketik dan gak ikut ke cadangan.': 'A random key is made on this phone and set in the script. You don\'t need to type it, and it isn\'t included in backups.', 'Alamatnya diawali https://script.google.com dan diakhiri /exec.': 'The address starts with https://script.google.com and ends in /exec.', 'Nyambungin…': 'Connecting…', 'Udah nyambung.': 'Connected.',
     'Belum ada baris.': 'No rows yet.', 'Tabel sheet': 'Sheet table', 'Buka di Google Sheets': 'Open in Google Sheets', 'Sheet kamu': 'Your sheet', 'File ini gak nyakup hari ini. Bikin file periode baru dengan pola nama yang sama, atau jalankan buatSheet di skripnya. Nanti ketemu sendiri.': 'This file doesn\'t cover today. Create a file for the new period with the same naming pattern and it will be found automatically.', 'Ringkasan sheet': 'Sheet summary', 'Angkanya dalam rupiah, dibaca barusan dari sheet.': 'Amounts are in rupiah, just read from the sheet.', 'Transaksi terakhir': 'Latest transactions', 'Buka sheet': 'Opening sheet',
     'Belum ada file buat tanggal ini': 'No file for this date yet', 'Ada dua file buat periode yang sama': 'Two files cover the same period', 'Posnya gak ada di sheet': 'This category isn\'t in the sheet', 'Datanya gak lengkap': 'Some details are missing', 'Pilih posnya dulu': 'Choose a category first',
     'Kirim ke sheet': 'Send to sheet', 'Nyocokin sama sheet': 'Comparing with the sheet', 'Ditambah di bawah baris terakhir, isi yang lama gak disentuh.': 'Added below the last row, existing rows aren\'t touched.', 'Mungkin udah ada di sheet': 'May already be in the sheet', 'Tanggal, pos, dan jumlahnya sama. Centang kalau emang belanja yang beda.': 'Same date, category, and amount. Tick it if it really is a different purchase.', '{0}, {1}. Di sheet baris {2}: {3}': '{0}, {1}. Sheet row {2}: {3}', 'tanpa keterangan': 'no description', 'Udah ada, jangan tanya lagi': 'Already there, don\'t ask again', 'Belum bisa dikirim': 'Can\'t be sent yet', 'Semua udah ada di sheet.': 'Everything is already in the sheet.',
@@ -909,7 +947,7 @@ var Bahasa = {
     'Cara baca gambar {0}': 'How to read image {0}', 'Daftar mutasi': 'Statement list', 'Satu struk': 'Single receipt', 'Gambar {0}': 'Image {0}', 'Hasil baca': 'Result', 'Gak ada nominal yang kebaca di gambar ini. Coba ganti cara bacanya di atas, atau isi manual lewat tombol di bawah.': 'No amounts found in this image. Try another reading mode above, or enter it manually with the button below.',
     'Isi dulu jumlah dan tanggal yang ditandai merah.': 'Fill in the amounts and dates marked in red first.', 'Catatan pertama tersimpan. Coba tutup halaman ini lalu buka lagi. Kalau catatannya masih ada, simpanan di HP-mu aman.': 'First entry saved. Try closing this page and opening it again. If the entry is still there, storage on your phone works.', '{0} catatan disimpan.': '{0} {0:entry|entries} saved.', 'Cek dulu': 'Check first', 'Cocokin sama gambarnya, betulin yang salah, terus simpan. Tekan gambarnya buat ngebesarin.': 'Compare with the image, fix anything wrong, then save. Tap the image to enlarge it.', 'Tambah catatan lain': 'Add another entry', 'Catatan ini belum disimpan. Tutup aja?': 'These entries aren\'t saved. Close anyway?',
     // Jawaban dari skrip di Google. Skripnya gak ikut diubah biar gak perlu dipasang ulang.
-    'Sheet-nya lagi dipakai kiriman lain. Coba lagi sebentar.': 'The sheet is busy with another send. Try again in a moment.', 'Kuncinya gak cocok.': 'The key doesn\'t match.', 'Skrip ini udah terpasang ke HP atau Chrome lain.': 'This script is already connected to another phone or Chrome.', 'Permintaannya gak dikenal.': 'Unknown request.', 'Jumlah barisnya gak wajar.': 'The number of rows looks wrong.', 'Baris tujuannya ternyata udah ada isinya, jadi gak ada yang ditulis.': 'The target rows already have content, so nothing was written.', 'Belum ada file yang namanya kayak "Keuangan Januari 2027 (25 Des - 24 Jan)".': 'No file found with a name like "Keuangan Januari 2027 (25 Des - 24 Jan)".'
+    'Sheet-nya lagi dipakai kiriman lain. Coba lagi sebentar.': 'The sheet is busy with another send. Try again in a moment.', 'Kuncinya gak cocok.': 'The key doesn\'t match.', 'Skrip ini udah terpasang ke HP atau Chrome lain.': 'This script is already connected to another phone or Chrome.', 'Isi dulu kode sambungnya. Kodenya didapat dari fungsi kodeSambung di skrip.': 'Enter the connection code first. Get it by running kodeSambung in the script.', 'Kode sambungnya udah gak berlaku. Jalankan kodeSambung lagi.': 'That connection code is no longer valid. Run kodeSambung again.', 'Kode sambungnya salah. Habis 5 kali salah, kodenya hangus.': 'Wrong connection code. After 5 wrong tries the code stops working.', 'Sambungannya udah gak berlaku. Sambungin ulang pakai kode sambung.': 'This connection is no longer valid. Reconnect with a connection code.', 'Permintaannya gak dikenal.': 'Unknown request.', 'Jumlah barisnya gak wajar.': 'The number of rows looks wrong.', 'Baris tujuannya ternyata udah ada isinya, jadi gak ada yang ditulis.': 'The target rows already have content, so nothing was written.', 'Belum ada file yang namanya kayak "Keuangan Januari 2027 (25 Des - 24 Jan)".': 'No file found with a name like "Keuangan Januari 2027 (25 Des - 24 Jan)".'
   },
   // Jawaban skrip yang ada nama file atau jumlahnya.
   skrip: [
@@ -1567,7 +1605,7 @@ var Sheet = (function () {
   var POS = ['Sewa', 'Uang istri', 'Orang tua', 'Cicilan utang', 'BPJS', 'Internet', 'Listrik', 'Air', 'YouTube Premium', 'Dapur & makan', 'Kebutuhan bayi', 'Transportasi', 'Kebutuhan rumah', 'Laundry', 'Jasa bersih-bersih', 'Hiburan & pribadi'];
   var TABUNGAN = ['Dana darurat', 'Tabungan anak', 'Dana tahunan'];
   var BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'], HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-  var VERSI = '1.19 (27 Des 2026)';
+  var VERSI = '1.20 (27 Des 2026)';
   var KUNCI = 'catatan-pengeluaran-v1', TANPA = 'Belum ada pos', WARNA = { Hijau: 165, Biru: 255, Ungu: 300, Merah: 20, Kuning: 85, Laut: 210 };
   var $ = function (id) { return document.getElementById(id); };
   var berkas = $('berkas'), berkas2 = $('berkas2');
@@ -1930,7 +1968,7 @@ var Sheet = (function () {
     var nunggu_ = antre.length ? [el('p', { teks: tr('{0} baris nunggu dihapus dari sheet:', antre.length) }), daftar(antre), tb(tr('Hapus di sheet'), 'teks', async function () { this.disabled = true; await sinkron(true); })] : [];
     if (!d.length) return el('div', { kelas: 'info', id: 'hapusan' }, nunggu_);
     return el('div', { kelas: 'info', id: 'hapusan' }, nunggu_, bisa ? el('p', { teks: tr('{0} baris lama sengaja gak kuhapus dari sheet karena aku gak yakin. Di sini udah gak dihitung. Cek dan hapus sendiri:', d.length) }) : el('p', { teks: tr('{0} baris lama masih ada di sheet, padahal catatannya udah kamu hapus atau ubah. Di sini udah gak dihitung, tinggal hapus barisnya di sheet:', d.length) }),
-      daftar(d), S.skrip === 1 ? tb(tr('Biar kehapus sendiri'), 'teks', bukaPerbarui) : '',
+      daftar(d), S.skrip === 1 ? tb(tr('Biar kehapus sendiri'), 'teks', bukaPasang) : '',
       tb(tr('Lihat sheet'), 'teks', bukaSheet), tb(tr('Udah kuhapus'), 'teks', async function () {
         this.disabled = true; try { await bacaSheet(); lupakan(d.map(function (x) { return x.id; })); } catch (e) { roti(e.message); } gambar();
       }));
@@ -2227,23 +2265,13 @@ var Sheet = (function () {
   function blokSambungan() {
     if (S.url) return el('div', { kelas: 'blok' }, el('h2', { teks: tr('Google Sheets nyambung') }), el('p', { kelas: 'kecil', teks: tr('Pengeluaran masuk ke file periode yang cocok sama tanggalnya. Tabungan gak dikirim.') }),
       el('label', { kelas: 'pilih' }, el('input', { type: 'checkbox', checked: S.otomatis, on: { change: function () { S.otomatis = this.checked; simpanS(); if (S.otomatis) kirimOtomatis(); } } }), el('span', { teks: tr('Kirim otomatis tiap habis nyimpen') })),
-      S.skrip === 1 ? el('div', { kelas: 'info baru', id: 'skrip-lama' }, el('span', { teks: tr('Skrip di sheet masih versi lama, jadi hapus dan ubah belum nyampe ke sana.') }), tb(tr('Perbarui'), 'teks', bukaPerbarui)) : '',
-      el('div', { kelas: 'baris-tb' }, tb(tr('Lihat sheet'), 'nada', bukaSheet), tb(tr('Putusin'), 'nada merah', function () { if (!confirm(tr('Putusin sambungan dari HP ini? Isi sheet gak berubah.'))) return; S = { url: '', kunci: '', otomatis: false, pesan: '', skrip: 0 }; A = null; Simpanan.taruh('null', SIMPAN_A).catch(function () {}); simpanS(); gambar(); roti(tr('Udah diputus. Buat nyambungin lagi, jalankan resetKunci di skripnya dulu.')); })));
+      S.skrip === 1 ? el('div', { kelas: 'info baru', id: 'skrip-lama' }, el('span', { teks: tr('Skrip di sheet masih versi lama, jadi hapus dan ubah belum nyampe ke sana.') }), tb(tr('Perbarui'), 'teks', bukaPasang)) : '',
+      el('div', { kelas: 'baris-tb' }, tb(tr('Lihat sheet'), 'nada', bukaSheet), tb(tr('Sambungin ulang'), 'nada', bukaPasang), tb(tr('Putusin'), 'nada merah', function () { if (!confirm(tr('Putusin sambungan dari HP ini? Isi sheet gak berubah.'))) return; S = { url: '', kunci: '', otomatis: false, pesan: '', skrip: 0 }; A = null; Simpanan.taruh('null', SIMPAN_A).catch(function () {}); simpanS(); gambar(); roti(tr('Udah diputus. Buat nyambungin lagi, jalankan kodeSambung di skripnya.')); })));
     return el('div', { kelas: 'blok' }, el('h2', { teks: tr('Sambungin ke Google Sheets') }), el('p', { kelas: 'kecil', teks: tr('Habis disambungin, pengeluaran bisa langsung masuk ke sheet keuanganmu. Sebelum itu, halaman ini gak ngirim apa-apa.') }),
       el('div', { kelas: 'baris-tb' }, tb(tr('Sambungin'), 'utama', bukaPasang), tb(tr('Lihat contoh'), 'nada', function () { lembar(tr('Bentuknya di sheet'), [el('p', { kelas: 'kecil', teks: tr('Kayak gini barisnya nanti di Catatan transaksi. Belum ada yang dikirim.') }), tabelSheet(belumKirim().slice(-12).map(function (t) { return { ket: t.nama, tgl: t.tgl, pos: keSheet(t.pos) || TANPA, jumlah: t.jml, cat: t.cat, baru: true }; }))]); })));
   }
   // Versi skrip ketauan dari jawaban sheet: yang lama gak nyebut versi.
   function catatSkrip(h) { var v = h.versi >= 2 ? 2 : 1; if (v !== S.skrip) { S.skrip = v; simpanS(); } }
-  function bukaPerbarui() {
-    lembar(tr('Perbarui skrip'), [el('p', { kelas: 'kecil petunjuk', teks: tr('Cukup sekali. Alamat dan kuncinya tetep, jadi gak perlu nyambungin ulang. Selama belum diganti, app-nya tetep jalan kayak biasa.') }), el('div', { kelas: 'blok' },
-      el('ol', { kelas: 'langkah' }, [tr('Salin skripnya, terus buka script.google.com dan buka proyek yang dulu kamu bikin.'), tr('Ganti semua isi Code.gs dengan skrip yang baru, lalu simpan. Berkas izinnya gak perlu diganti. Kalau dulu kamu ngisi LINK_SHEET, isi lagi.'), tr('Pencet Deploy, Kelola deployment, terus ikon pensil.'), tr('Di Versi pilih Versi baru, terus pencet Deploy. Jangan bikin Deployment baru, nanti alamatnya ganti.')].map(function (x) { return el('li', { teks: x }); })),
-      tb(tr('Salin skrip'), 'nada', async function () { roti(await salinTeks(skripKu()) ? tr('{0} disalin.', tr('Skrip')) : tr('Gagal nyalin. Pakai file skripnya aja.')); }))],
-      tb(tr('Udah, cek sekarang'), 'utama besar', async function () {
-        var b = this; b.disabled = true;
-        try { await bacaSheet(); if (S.skrip < 2) { b.disabled = false; return roti(tr('Masih skrip yang lama. Pastiin versinya Versi baru, terus coba lagi.')); } tutup(true); gambar(); roti(tr('Skripnya udah baru. Hapus dan ubah sekarang nyampe ke sheet.')); if (antrean()) kirimOtomatis(); }
-        catch (e) { b.disabled = false; roti(e.message); }
-      }));
-  }
   // ---------- Hapus dan ubah di sheet: butuh skrip versi 2. Skripnya cuma mau nyentuh baris kiriman sendiri yang isinya masih persis ----------
   var MACET = { beda: 'Isinya udah diganti di sheet', kembar: 'Ada baris yang persis sama', ada_lain: 'Ada isi lain di baris itu', asing: 'Bukan kiriman dari app', pos_asing: 'Posnya gak ada di sheet', tanpa_sheet: 'Belum ada file buat tanggal ini', ganda: 'Ada dua file buat periode yang sama', gagal: 'Google nolak ngapus baris ini', salah: 'Datanya gak lengkap' };
   var antreHapus = function () { return S.url && S.skrip >= 2 ? data.hapusan.filter(function (x) { return !x.beres && !x.macet; }) : []; };
@@ -2290,16 +2318,19 @@ var Sheet = (function () {
     return $('d-skrip').textContent.trim().replace(/^var CONTOH = .*$/m, function () { return 'var CONTOH = ' + JSON.stringify({ mulai: data.mulai, pos: pos }) + ';'; });
   }
   function bukaPasang() {
-    var i = el('input', { kelas: 'kotak', type: 'url', autocomplete: 'off', spellcheck: 'false', 'aria-label': tr('Alamat skrip'), placeholder: 'https://script.google.com/…/exec' });
+    var i = el('input', { kelas: 'kotak', type: 'url', autocomplete: 'off', spellcheck: 'false', 'aria-label': tr('Alamat skrip'), placeholder: S.url ? tr('Kosongin kalau alamatnya tetep') : 'https://script.google.com/…/exec' }), rahasia = Sheet.kunciBaru();
+    var kd = el('input', { kelas: 'kotak', type: 'text', autocomplete: 'off', spellcheck: 'false', autocapitalize: 'characters', maxLength: 20, 'aria-label': tr('Kode sambung'), placeholder: tr('Kode sambung, contoh: ABCD-2345-EFGH') });
+    kd.addEventListener('input', function () { kd.classList.remove('galat'); });
     var salin = function (isi, nm) { return async function () { roti(await salinTeks(isi()) ? tr('{0} disalin.', nm) : tr('Gagal nyalin. Pakai file skripnya aja.')); }; };
-    lembar(tr('Sambungin sheet'), [el('div', { kelas: 'blok' }, el('h2', { teks: tr('1. Pasang skripnya sekali') }), el('p', { kelas: 'kecil', teks: tr('Dari browser laptop, pakai akun Google yang punya sheet-nya. Nama tombolnya bisa beda dikit.') }),
-      el('ol', { kelas: 'langkah' }, [tr('Buka script.google.com, bikin proyek baru, ganti isi Code.gs dengan skrip.'), tr('Di Setelan proyek, centang tampilkan appsscript.json. Balik ke editor, ganti isi berkas itu dengan izin, lalu simpan.'), tr('Pilih fungsi cekSheet, pencet Jalankan, dan baca izin yang diminta Google sebelum kamu setujuin.'), tr('Belum punya sheet-nya? Pilih fungsi buatSheet, pencet Jalankan. Filenya jadi di Google Drive-mu, pos dan anggarannya ikut yang di HP ini.'), tr('Pencet Deploy, Deployment baru, jenisnya Aplikasi web. Jalankan sebagai: Saya. Yang punya akses: Siapa saja.'), tr('Salin alamat yang diakhiri /exec, kirim ke HP ini.')].map(function (x) { return el('li', { teks: x }); })), el('div', { kelas: 'baris-tb' }, tb(tr('Salin skrip'), 'nada', salin(skripKu, tr('Skrip'))), tb(tr('Salin izin'), 'nada', salin(function () { return $('d-izin').textContent.trim(); }, tr('Izin'))))),
-      el('div', { kelas: 'blok' }, el('h2', { teks: tr('2. Tempel alamatnya di sini') }), el('p', { kelas: 'kecil', teks: tr('Kunci acaknya dibikin di HP ini dan langsung dipasang ke skrip. Gak perlu diketik dan gak ikut ke cadangan.') }), i)],
+    lembar(tr('Sambungin sheet'), [el('div', { kelas: 'blok' }, el('h2', { teks: S.url ? tr('1. Siapin skripnya') : tr('1. Pasang skripnya sekali') }), el('p', { kelas: 'kecil', teks: tr('Dari browser laptop, pakai akun Google yang punya sheet-nya. Nama tombolnya bisa beda dikit.') }),
+      el('ol', { kelas: 'langkah' }, (S.url ? [tr('Buka proyek skrip yang lama, jangan bikin proyek baru. Di situ kecatat baris mana aja yang udah kekirim, jadi gak ada yang dobel.'), tr('Ganti semua isi Code.gs dengan skrip yang baru, lalu simpan. Berkas izinnya gak perlu diganti. Kalau dulu kamu ngisi LINK_SHEET, isi lagi.'), tr('Pindah alamat? Pencet Deploy, Deployment baru, terus salin alamatnya yang diakhiri /exec. Yang lama diarsipin belakangan, kalau yang baru udah jalan.'), tr('Alamatnya tetep? Pencet Deploy, Kelola deployment, ikon pensil. Di Versi pilih Versi baru, terus Deploy.'), tr('Pilih fungsi kodeSambung, pencet Jalankan. Kodenya muncul di bawah editor, berlaku 10 menit.')] : [tr('Buka script.google.com, bikin proyek baru, ganti isi Code.gs dengan skrip.'), tr('Di Setelan proyek, centang tampilkan appsscript.json. Balik ke editor, ganti isi berkas itu dengan izin, lalu simpan.'), tr('Pilih fungsi cekSheet, pencet Jalankan, dan baca izin yang diminta Google sebelum kamu setujuin.'), tr('Belum punya sheet-nya? Pilih fungsi buatSheet, pencet Jalankan. Filenya jadi di Google Drive-mu, pos dan anggarannya ikut yang di HP ini.'), tr('Pencet Deploy, Deployment baru, jenisnya Aplikasi web. Jalankan sebagai: Saya. Yang punya akses: Siapa saja.'), tr('Salin alamat yang diakhiri /exec, kirim ke HP ini.'), tr('Pilih fungsi kodeSambung, pencet Jalankan. Kodenya muncul di bawah editor, berlaku 10 menit.')]).map(function (x) { return el('li', { teks: x }); })), el('div', { kelas: 'baris-tb' }, tb(tr('Salin skrip'), 'nada', salin(skripKu, tr('Skrip'))), tb(tr('Salin izin'), 'nada', salin(function () { return $('d-izin').textContent.trim(); }, tr('Izin'))))),
+      el('div', { kelas: 'blok' }, el('h2', { teks: tr('2. Tempel alamat dan kodenya di sini') }), el('p', { kelas: 'kecil', teks: tr('Kunci acaknya dibikin di HP ini dan langsung dipasang ke skrip. Gak perlu diketik dan gak ikut ke cadangan.') }), i, kd)],
       tb(tr('Sambungin'), 'utama besar', async function () {
-        var b = this, u = i.value.trim(); if (!Sheet.ALAMAT.test(u)) { i.classList.add('galat'); getar('salah'); return roti(tr('Alamatnya diawali https://script.google.com dan diakhiri /exec.')); }
-        var c = { url: u, kunci: S.kunci || Sheet.kunciBaru() }; S.kunci = c.kunci; b.disabled = true; b.lastChild.textContent = tr('Nyambungin…');
-        try { var h = await Sheet.minta(c, { aksi: 'pasang', hari: iso(new Date()) }); S = { url: u, kunci: c.kunci, otomatis: false, pesan: '', skrip: h.versi >= 2 ? 2 : 1 }; pakaiA(h); await simpanS(); gambar(); tampilSheet(h); roti(tr('Udah nyambung.')); }
-        catch (e) { roti(e.message); b.disabled = false; b.lastChild.textContent = tr('Sambungin'); }
+        var b = this, u = i.value.trim() || S.url; if (!Sheet.ALAMAT.test(u)) { i.classList.add('galat'); getar('salah'); return roti(tr('Alamatnya diawali https://script.google.com dan diakhiri /exec.')); }
+        // Tiap nyambung pakai kode, kuncinya ikut ganti. Tanpa kode, kunci yang lama dicoba lagi: skrip versi lama belum kenal kode.
+        var kode = kd.value.trim(), c = { url: u, kunci: kode ? rahasia : S.kunci || rahasia }; if (!S.url) S.kunci = c.kunci; b.disabled = true; b.lastChild.textContent = tr('Nyambungin…');
+        try { var h = await Sheet.minta(c, { aksi: 'pasang', hari: iso(new Date()), kode: kode }); S = { url: u, kunci: c.kunci, otomatis: S.otomatis, pesan: '', skrip: h.versi >= 2 ? 2 : 1 }; pakaiA(h); await simpanS(); gambar(); tampilSheet(h); roti(tr('Udah nyambung.')); kirimOtomatis(); }
+        catch (e) { if (e.kode === 'sambung') { kd.classList.add('galat'); getar('salah'); } roti(e.message); b.disabled = false; b.lastChild.textContent = tr('Sambungin'); }
       }));
   }
   function memuat(t) { return el('div', { kelas: 'muat' }, el('div', { kelas: 'bentuk' }), el('p', { kelas: 'label', role: 'status', teks: t })); }

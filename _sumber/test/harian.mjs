@@ -10,7 +10,7 @@ const p=await c.newPage();p.setDefaultTimeout(12000);p.on('pageerror',e=>ok(fals
 const catat=async t=>{await p.click('text=Ketik cepat');await p.fill('#lembar textarea',t);await p.click('text=Lanjut cek');await p.click('.kaki button');await p.waitForSelector('#lembar',{state:'hidden'})},T=async s=>(await p.locator(s).first().textContent());
 await p.goto(F);ok(await p.locator('#jatah').count()==0,'tanpa anggaran gak ada jatah');
 await p.click('nav >> text=Ringkasan');await p.locator('.tab.aktif select.kotak').selectOption('25');
-await p.click('nav >> text=Setelan');await p.click('button:has-text("Sambungin")');await p.fill('#lembar input[type=url]',U);await p.click('.kaki button');await p.waitForSelector('text=Udah nyambung');await p.goBack();await p.waitForSelector('#lembar',{state:'hidden'});
+await p.click('nav >> text=Setelan');await p.click('button:has-text("Sambungin")');await p.fill('#lembar input[type=url]',U);await p.fill('[aria-label="Kode sambung"]',d.kode());await p.click('.kaki button');await p.waitForSelector('text=Udah nyambung');await p.goBack();await p.waitForSelector('#lembar',{state:'hidden'});
 // harian tiruan: Dapur 550rb, bayi 600, transport 650, rumah 700, laundry 750, bersih 800, hiburan 850 = 4.900.000, kepakai 30.000. hari ke-2 dari 31, sisa 30 hari
 await p.click('nav >> text=Catat');const j=await T('#jatah');const jatah=Math.floor(4870000/30);ok(j.includes(jatah.toLocaleString('id-ID')),'jatah harian '+j);
 await catat('bakso 100rb');ok((await T('#roti')).includes('Dapur & makan kecepetan'),'kabar: '+await T('#roti'));

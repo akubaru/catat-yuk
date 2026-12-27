@@ -40,7 +40,7 @@ await catat('bakso 30rb');ok((await p.locator('.trx',{hasText:'Bakso'}).first().
 await ketik('laundry 45rb');ok(await p.locator('.kartu select').inputValue()=='','pos yang disembunyiin gak ditebak');await tutup();
 await tab('Ringkasan');const rk=await p.locator('.tab.aktif').textContent();ok(rk.includes('Makan')&&rk.includes('anggaran Rp500.000')&&!rk.includes('Laundry'),'Ringkasan pakai nama baru, anggaran yang disembunyiin gak dihitung');await p.screenshot({path:S+'atur4.png',fullPage:true});
 // nyambung ke sheet yang masih pakai nama lama
-await tab('Setelan');await p.click('button:has-text("Sambungin")');await p.fill('#lembar input[type=url]',U);await p.click('.kaki button');await p.waitForSelector('text=Udah nyambung');await p.goBack();await p.waitForSelector('#lembar',{state:'hidden'});await tab('Setelan');await p.click('text=Kirim otomatis');await p.waitForTimeout(1200);
+await tab('Setelan');await p.click('button:has-text("Sambungin")');await p.fill('#lembar input[type=url]',U);await p.fill('[aria-label="Kode sambung"]',dunia.kode());await p.click('.kaki button');await p.waitForSelector('text=Udah nyambung');await p.goBack();await p.waitForSelector('#lembar',{state:'hidden'});await tab('Setelan');await p.click('text=Kirim otomatis');await p.waitForTimeout(1200);
 const brs=()=>jan.s.g.slice(34).filter(r=>r[0]).map(r=>r[0]+':'+r[2]+':'+r[3]);await tab('Catat');await catat('soto 21rb');await p.waitForTimeout(1200);ok(brs().includes('Soto:Dapur & makan:21000'),'ke sheet tetep nama yang ada di sheet: '+brs());
 await tab('Ringkasan');ok(await p.locator('.tab.aktif .pos b',{hasText:/^Makan$/}).count()==1&&await p.locator('.tab.aktif .pos b',{hasText:'Dapur & makan'}).count()==0,'angka sheet masuk ke pos yang diganti nama');
 // di sheet ikut diganti namanya
@@ -51,6 +51,6 @@ await tab('Ringkasan');ok(await p.locator('.tab.aktif .pos b',{hasText:/^Makan$/
 await tab('Setelan');await p.click('text=Hapus semua catatan');const z=await isi();ok(!z.trx.length&&z.nama.Air=='PDAM'&&z.tambahan.includes('Olahraga')&&z.sembunyi.includes('Laundry'),'hapus semua gak ngapus pengaturan pos');
 await p.context().close();
 // HP baru langsung nyambung ke sheet: nama di sheet yang menang
-dunia.box.resetKunci();for(const r of jan.s.g)for(let i=0;i<r.length;i++)if(r[i]==='Makan')r[i]='Dapur & makan';
-p=await baru();await tab('Setelan');await p.click('button:has-text("Sambungin")');await p.fill('#lembar input[type=url]',U);await p.click('.kaki button');await p.waitForSelector('text=Udah nyambung');await p.goBack();await p.waitForSelector('#lembar',{state:'hidden'});a=await pilihan();ok(a.includes('Uang istri')&&!a.includes('Keluarga'),'HP baru nyambung ke sheet: ikut nama di sheet');
+for(const r of jan.s.g)for(let i=0;i<r.length;i++)if(r[i]==='Makan')r[i]='Dapur & makan';
+p=await baru();await tab('Setelan');await p.click('button:has-text("Sambungin")');await p.fill('#lembar input[type=url]',U);await p.fill('[aria-label="Kode sambung"]',dunia.kode());await p.click('.kaki button');await p.waitForSelector('text=Udah nyambung');await p.goBack();await p.waitForSelector('#lembar',{state:'hidden'});a=await pilihan();ok(a.includes('Uang istri')&&!a.includes('Keluarga'),'HP baru nyambung ke sheet: ikut nama di sheet');
 await br.close();srv.s.close();console.log(g?g+' GAGAL':'semua lolos');

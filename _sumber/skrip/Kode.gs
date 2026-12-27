@@ -6,7 +6,8 @@
  * sheet, ada kembarannya, atau ada isi lain di baris yang sama.
  *
  * Belum punya sheet-nya, atau periodenya udah ganti? Pilih fungsi buatSheet di atas, pencet Jalankan.
- * Ganti HP atau kuncinya bocor? Pilih fungsi resetKunci di atas, pencet Jalankan, lalu sambungin lagi dari halaman.
+ * Nyambungin HP, ganti HP, atau pindah alamat? Pilih fungsi kodeSambung, pencet Jalankan, lalu ketik kodenya di halaman.
+ * HP hilang atau kuncinya bocor? Pilih fungsi resetKunci, pencet Jalankan. Semua HP langsung putus.
  */
 
 // Diisi cuma kalau sheet gak ketemu otomatis. Contoh: ['https://docs.google.com/spreadsheets/d/.../edit']
@@ -15,12 +16,48 @@ var LINK_SHEET = [];
 // Isi sheet yang dibikin buatSheet: tanggal mulai periode, terus nama pos dan anggarannya. Diisi halaman waktu skripnya disalin.
 var CONTOH = { mulai: 1, pos: [['Sewa', 0], ['Keluarga', 0], ['Internet', 0], ['Listrik', 0], ['Air', 0], ['Langganan', 0], ['Dapur & makan', 0], ['Transportasi', 0], ['Kebutuhan rumah', 0], ['Laundry', 0], ['Hiburan & pribadi', 0]] };
 
-var VERSI = 2; // dibaca halaman, biar tau skripnya udah bisa ngerapiin baris atau belum
+var VERSI = 3; // dibaca halaman, biar tau skripnya udah bisa ngerapiin baris atau belum
 var KEPALA = ['Keterangan', 'Tanggal', 'Pos', 'Jumlah', 'Catatan'];
 var BULAN = { jan: 1, feb: 2, mar: 3, apr: 4, mei: 5, may: 5, jun: 6, jul: 7, agu: 8, agt: 8, ags: 8, aug: 8, sep: 9, okt: 10, oct: 10, nov: 11, des: 12, dec: 12 };
 
+// Kunci HP cuma disimpan sidiknya, di properti "sidik". Properti "kunci" itu punya skrip versi 1 dan 2: di sana kunci yang
+// kosong bisa diisi siapa aja yang tau alamatnya. Jadi jangan pernah dikosongin, soalnya deployment lama masih bacanya.
+var DITUTUP = 'ditutup';
+
+// Mutusin semua HP. Habis ini gak ada yang bisa nyambung sebelum kodeSambung dijalankan.
 function resetKunci() {
-  PropertiesService.getScriptProperties().deleteProperty('kunci');
+  var P = PropertiesService.getScriptProperties(), L = LockService.getScriptLock();
+  L.tryLock(30000); // nunggu kiriman yang lagi jalan. Kalau kelamaan tetep diputus, soalnya ini buat keadaan darurat.
+  P.setProperty('kunci', DITUTUP); P.deleteProperty('sidik'); P.deleteProperty('sambung'); L.releaseLock();
+  Logger.log('Semua HP udah diputus. Buat nyambungin lagi, jalankan kodeSambung.');
+}
+
+// Bikin kode sekali pakai buat nyambungin HP. HP yang lagi nyambung tetep jalan sampai kodenya dipakai.
+function kodeSambung() {
+  var P = PropertiesService.getScriptProperties(), L = LockService.getScriptLock(), H = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', k = '';
+  if (!L.tryLock(25000)) { Logger.log('Skripnya lagi sibuk. Coba lagi sebentar.'); return; }
+  try {
+    while (k.length < 12) { var u = Utilities.getUuid(); for (var i = 0; i < 8; i += 2) k += H.charAt(parseInt(u.slice(i, i + 2), 16) % 32); }
+    if (!P.getProperty('kunci')) P.setProperty('kunci', DITUTUP);
+    P.setProperty('sambung', JSON.stringify({ sidik: sidik_(k), habis: Date.now() + 10 * 60000, salah: 0 }));
+  } finally { L.releaseLock(); }
+  Logger.log('Kode sambung: ' + k.replace(/(.{4})(?=.)/g, '$1-') + '\nBerlaku 10 menit, sekali pakai. Jangan dikasih ke siapa-siapa.');
+}
+function sidik_(s) {
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, s, Utilities.Charset.UTF_8).map(function (b) { return ('0' + (b & 255).toString(16)).slice(-2); }).join('');
+}
+// Sidiknya kosong berarti terkunci. Kunci dari skrip versi 1 dan 2 sengaja gak diterima, jadi semua HP lewat kode sambung.
+function cocok_(P, kunci) { return P.getProperty('sidik') === sidik_(kunci); }
+// Batas salahnya cuma buat kode sambung, jadi orang iseng gak bisa bikin HP yang udah nyambung ikut kekunci.
+function sambung_(P, kunci, kode) {
+  var k = String(kode || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 20), j = JSON.parse(P.getProperty('sambung') || 'null');
+  if (!k) throw galat_('sambung', 'Isi dulu kode sambungnya. Kodenya didapat dari fungsi kodeSambung di skrip.');
+  if (!j || Date.now() > j.habis) { P.deleteProperty('sambung'); throw galat_('sambung', 'Kode sambungnya udah gak berlaku. Jalankan kodeSambung lagi.'); }
+  if (j.sidik !== sidik_(k)) {
+    if (++j.salah >= 5) P.deleteProperty('sambung'); else P.setProperty('sambung', JSON.stringify(j));
+    throw galat_('sambung', 'Kode sambungnya salah. Habis 5 kali salah, kodenya hangus.');
+  }
+  P.deleteProperty('sambung'); P.setProperty('kunci', DITUTUP); P.setProperty('sidik', sidik_(kunci));
 }
 
 // Jalankan sekali dari editor buat ngasih izin sekaligus mastiin sheet-nya ketemu.
@@ -88,12 +125,13 @@ function galat_(kode, pesan) { var g = new Error(pesan); g.kode = kode; return g
 
 function layani_(d) {
   var P = PropertiesService.getScriptProperties(), L = LockService.getScriptLock();
+  // Kunci dicek sebelum ngantre, jadi kiriman asal-asalan gak bikin antrean macet.
+  if (typeof d.kunci !== 'string' || !/^[0-9a-f]{64}$/.test(d.kunci)) throw galat_('kunci', 'Kuncinya gak cocok.');
+  if (d.aksi !== 'pasang' && !cocok_(P, d.kunci)) throw galat_('kunci', 'Sambungannya udah gak berlaku. Sambungin ulang pakai kode sambung.');
   if (!L.tryLock(25000)) throw galat_('sibuk', 'Sheet-nya lagi dipakai kiriman lain. Coba lagi sebentar.');
   try {
-    var kunci = P.getProperty('kunci');
-    if (typeof d.kunci !== 'string' || !/^[0-9a-f]{64}$/.test(d.kunci)) throw galat_('kunci', 'Kuncinya gak cocok.');
-    if (d.aksi === 'pasang' && !kunci) { P.setProperty('kunci', d.kunci); kunci = d.kunci; }
-    if (d.kunci !== kunci) throw galat_('kunci', 'Skrip ini udah terpasang ke HP atau Chrome lain.');
+    // Dicek sekali lagi, siapa tau kuncinya diputus atau diganti waktu kiriman ini masih ngantre.
+    if (!cocok_(P, d.kunci)) { if (d.aksi !== 'pasang') throw galat_('kunci', 'Sambungannya udah gak berlaku. Sambungin ulang pakai kode sambung.'); sambung_(P, d.kunci, d.kode); }
     if (d.aksi === 'pasang' || d.aksi === 'lihat') return lihat_(String(d.hari || ''));
     if (d.aksi === 'cek') return proses_(d.baris, false);
     if (d.aksi === 'kirim') return proses_(d.baris, true);

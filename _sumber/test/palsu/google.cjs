@@ -19,19 +19,19 @@ function berkas(id,nama,tab,baris){const at=new Lembar('Aturan'),s=new Lembar(ta
  POS.forEach((p,i)=>{const r=7+i;s.g[r][0]=p;s.g[r][1]=(i+2)*50000;s.g[r][2]=t=>{let n=0;for(let y=34;y<t.g.length;y++)if(t.g[y][2]===p)n+=+t.g[y][3]||0;return n};s.g[r][3]=t=>t.g[r][1]-t.g[r][2](t)});s.g[23][0]='Total';s.g[25][0]='Tabungan';
  s.g[32][0]='Catatan transaksi';['Keterangan','Tanggal','Pos','Jumlah','Catatan'].forEach((x,j)=>s.g[33][j]=x);baris.forEach((b,i)=>{s.g[34+i].splice(0,5,b[0],{hari:serial(b[1])},b[2],b[3],b[4]||'')});
  return{id,nama,s,ss:{getSheets:()=>[at,s,l],getSpreadsheetTimeZone:()=>'Asia/Jakarta',getUrl:()=>'https://docs.google.com/spreadsheets/d/'+id+'/edit',getName:()=>nama}}}
-function dunia(files,skrip='../../skrip/Kode.gs',o={}){const prop={};const log=[];
+function dunia(files,skrip='../../skrip/Kode.gs',o={}){const prop=o.prop||{};const log=[];
  const box={console,JSON,Date:o.Date||Date,Session:{getScriptTimeZone:()=>'Asia/Jakarta'},Math,Object,String,Number,Array,Error,RegExp,Logger:{log:x=>log.push(x)},
  PropertiesService:{getScriptProperties:()=>({getProperty:k=>k in prop?prop[k]:null,setProperty:(k,v)=>{if(v.length>9000)throw Error('properti kepanjangan');prop[k]=String(v)},deleteProperty:k=>delete prop[k]})},
- LockService:{getScriptLock:()=>({tryLock:()=>true,releaseLock(){}})},Utilities:{formatDate:(d,z,f)=>new Date(+d+7*36e5).toISOString().slice(0,10)},
+ LockService:{getScriptLock:()=>({tryLock:()=>true,releaseLock(){}})},Utilities:{getUuid:()=>require('crypto').randomUUID(),DigestAlgorithm:{SHA_256:'sha256'},Charset:{UTF_8:'utf8'},computeDigest:(a,s,c)=>Array.from(new Int8Array(require('crypto').createHash(a).update(s,c).digest())),formatDate:(d,z,f)=>new Date(+d+7*36e5).toISOString().slice(0,10)},
  ContentService:{MimeType:{JSON:'application/json'},createTextOutput:t=>({t,setMimeType(){return this}})},
  Drive:{Files:{list:()=>({files:files.map(f=>({id:f.id,name:f.nama}))})}},SpreadsheetApp:{openById:i=>files.find(f=>f.id===i).ss,flush(){},create:nama=>{const s=new Lembar('Sheet1',1000),id='baru'+files.length;s.pemisah=o.pemisah;const ss={getSheets:()=>[s],getSpreadsheetTimeZone:()=>'Asia/Jakarta',getUrl:()=>'https://docs.google.com/spreadsheets/d/'+id+'/edit',getName:()=>nama,setSpreadsheetLocale(){},setSpreadsheetTimeZone(){}};files.push({id,nama,s,ss});return ss}}};
  vm.createContext(box);vm.runInContext(o.isi||fs.readFileSync(__dirname+'/'+skrip,'utf8'),box);
- return{prop,log,box,post:b=>JSON.parse(box.doPost({postData:{contents:typeof b==='string'?b:JSON.stringify(b)}}).t)}}
+ return{prop,log,box,kode:()=>{box.kodeSambung();return /: (\S+)/.exec(log[log.length-1])[1]},post:b=>JSON.parse(box.doPost({postData:{contents:typeof b==='string'?b:JSON.stringify(b)}}).t)}}
 // Server: dua alamat Google ditiru, termasuk lompatan 302 dan header CORS.
 function server(d,port,o={}){const D='/tmp/sert';if(!fs.existsSync(D+'/k')){fs.mkdirSync(D,{recursive:true});cp.execSync(`openssl req -x509 -newkey rsa:2048 -nodes -keyout ${D}/k -out ${D}/c -days 2 -subj /CN=tiruan 2>/dev/null`)}
  const simpan={};let no=0;const cat=[];const s=https.createServer({key:fs.readFileSync(D+'/k'),cert:fs.readFileSync(D+'/c')},(q,r)=>{let b='';q.on('data',x=>b+=x);q.on('end',()=>{const h=q.headers.host.split(':')[0];cat.push({h,m:q.method,u:q.url,origin:q.headers.origin,ref:q.headers.referer,ck:q.headers.cookie,b});const C={'Access-Control-Allow-Origin':'*'};
   if(q.method==='OPTIONS'){r.writeHead(405);return r.end()}
-  if(h==='script.google.com'&&/^\/macros\/s\/[\w-]+\/exec$/.test(q.url)){if(o.login){r.writeHead(302,{Location:'https://accounts.google.com/masuk'});return r.end()}const j=q.method==='POST'?JSON.stringify(d.post(b)):d.box.doGet().t;const k=++no;simpan[k]=j;if(o.putus){o.putus=false;return q.socket.destroy()}r.writeHead(302,{...C,Location:'https://script.googleusercontent.com/macros/echo?user_content_key='+k});return r.end()}
+  if(h==='script.google.com'&&/^\/macros\/s\/[\w-]+\/exec$/.test(q.url)){if(o.login){r.writeHead(302,{Location:'https://accounts.google.com/masuk'});return r.end()}const j=q.method==='POST'?JSON.stringify(d.post(b,q.url)):d.box.doGet().t;const k=++no;simpan[k]=j;if(o.putus){o.putus=false;return q.socket.destroy()}r.writeHead(302,{...C,Location:'https://script.googleusercontent.com/macros/echo?user_content_key='+k});return r.end()}
   if(h==='script.googleusercontent.com'){if(o.rusak){o.rusak=false;r.writeHead(500,C);return r.end('<html>error')}r.writeHead(200,{...C,'Content-Type':'application/json'});return r.end(simpan[+q.url.split('=')[1]])}
   r.writeHead(404);r.end()})});return new Promise(ok=>s.listen(port,()=>ok({s,cat,o})))}
 module.exports={berkas,dunia,server,serial,POS};

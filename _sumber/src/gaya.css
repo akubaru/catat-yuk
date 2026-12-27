@@ -254,7 +254,10 @@ textarea.kotak{min-height:160px;resize:vertical;margin:12px 0}
 .rinci-pot b{font-weight:500}
 .rinci-pot input{width:118px;min-height:48px;border:2px solid transparent;border-radius:var(--sudut-2);padding:8px 12px;font-size:var(--tulis-3);color:var(--tinta);text-align:right;font-variant-numeric:tabular-nums}
 .rinci-pot input:focus{outline:0;border-color:var(--utama)}
-.kartu.lewat .rinci{display:none}
+.kartu.lewat:not(.cocok) .rinci,.kartu.ringkas .rinci.sepi,.kartu.lewat .rinci.sepi,.kartu:not(.cocok) .jodoh .rinci{display:none}
+.jodoh{margin:6px 0 10px}
+.jodoh .cip{margin:8px 0 0}
+.jodoh .rinci{margin-top:12px}
 .saran{font-size:var(--tulis-2);color:var(--awas);background:var(--awas-l);border-radius:var(--sudut-2);padding:12px 14px;margin:6px 0 12px;display:grid;gap:8px;justify-items:start}
 .saran p{margin:0}
 .lipat{display:flow-root}

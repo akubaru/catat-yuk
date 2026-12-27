@@ -6,7 +6,7 @@
   var VERSI = '%VERSI%';
   var KUNCI = 'catatan-pengeluaran-v1', TANPA = 'Belum ada pos', WARNA = { Hijau: 165, Biru: 255, Ungu: 300, Merah: 20, Kuning: 85, Laut: 210 };
   var $ = function (id) { return document.getElementById(id); };
-  var berkas = $('berkas'), berkas2 = $('berkas2'), kamera = $('kamera');
+  var berkas = $('berkas'), berkas2 = $('berkas2'), kamera = $('kamera'), galeri = $('galeri');
   var data = baru(), tab = 'catat', geser = 0, aturAnggaran = false, belumDisimpan = false;
 
   function baru() { return { v: 1, trx: [], anggaran: {}, tambahan: [], mulai: 1, ingat: {}, cadangan: 0, dicoba: false, warna: 165, abaikan: {}, target: {}, tujuan: {}, bahasa: 'id', hapusan: [], nama: {}, sembunyi: [], urut: [], tetap: {}, bank: 'BCA', admin: 2500, umum: false, rutin: [], dibuang: [], getar: true, tunai: [] }; }
@@ -202,7 +202,7 @@
     var isi = [peringatan(),
       el('header', { kelas: 'atas' }, el('p', { kelas: 'label', teks: tr('Hari ini') }), el('p', { kelas: 'gede angka', id: 'gede', teks: rp(jumlah(belanja(hari))) }), el('p', { kelas: 'kecil', teks: tr('Periode ini {0}', dua(bln)) }), hA && hA.hAng ? el('p', { kelas: 'kecil' + (hA.masih < 0 ? ' lebih-t' : ''), id: 'jatah', teks: hA.masih >= 0 ? tr('Jatah harian masih {0} dari {1}', rp(hA.masih), rp(hA.jatah)) : tr('Jatah harian kelewat {0} dari {1}', rp(-hA.masih), rp(hA.jatah)) }) : ''),
       el('label', { kelas: 'tb utama besar pilih-g' }, ikon('gambar'), el('span', { teks: tr('Pilih screenshot') }), berkas),
-      el('label', { kelas: 'tb nada pilih-g foto-s' }, ikon('kamera'), el('span', { teks: tr('Foto struk') }), kamera),
+      el('div', { kelas: 'sambung' }, el('label', { kelas: 'tb nada pilih-g' }, ikon('kamera'), el('span', { teks: tr('Foto struk') }), kamera), el('label', { kelas: 'tb nada pilih-g' }, ikon('gambar'), el('span', { teks: tr('Struk dari galeri') }), galeri)),
       el('div', { kelas: 'info petunjuk', id: 'petunjuk', hidden: true }),
       el('div', { kelas: 'sambung' }, tb(tr('Isi manual'), 'nada', function () { tinjau([{ item: [kosongan()] }]); }, null, 'pena'), tb(tr('Ketik cepat'), 'nada', ketikCepat, null, 'kilat'))];
     if (S.url) {
@@ -1002,7 +1002,7 @@
       ev.forEach(function (x) { x[0].addEventListener(x[1], ada, { once: true }); });
       setTimeout(function () { ev.forEach(function (x) { x[0].removeEventListener(x[1], ada); }); var p = $('petunjuk'); if (muncul || !p || !document.hasFocus() || lapis.length) return; p.replaceChildren(tr('Pemilih gambarnya gak muncul? '), tb(tr('Coba cara lain'), 'teks', caraLain)); p.hidden = false; gerak(p, [{ transform: 'scale(.92)', opacity: 0 }, { transform: 'none', opacity: 1 }], 'cepat'); }, 2500);
     });
-    inp.addEventListener('change', function () { var f = Array.from(inp.files); inp.value = ''; if (f.length) bacaBerkas(f, inp === kamera); });
+    inp.addEventListener('change', function () { var f = Array.from(inp.files); inp.value = ''; if (f.length) bacaBerkas(f, inp === kamera || inp === galeri); });
   }
   function caraLain() {
     lembar(tr('Cara lain buka gambar'), [el('div', { kelas: 'blok' }, el('h2', { teks: tr('Lewat Files') }), el('p', { kelas: 'kecil', teks: tr('Screenshot biasanya ada di Pictures atau DCIM, folder Screenshots.') }), el('label', { kelas: 'tb utama pilih-g' }, ikon('gambar'), el('span', { teks: tr('Pilih lewat Files') }), berkas2)),
@@ -1013,7 +1013,7 @@
       el('div', { kelas: 'blok' }, el('h2', { teks: tr('Masih gak bisa?') }), el('p', { kelas: 'kecil', teks: tr('Pastiin halamannya kebuka di Chrome, bukan di pratinjau aplikasi lain. Cirinya, ada kolom alamat Chrome di atas.') }))]);
   }
   addEventListener('paste', function (e) { var f = Array.from((e.clipboardData && e.clipboardData.files) || []).filter(function (x) { return /^image\//.test(x.type); }); if (f.length && !lapis.some(function (l) { return l.penting; })) { e.preventDefault(); bacaBerkas(f); } });
-  // foto: dari tombol Foto struk, jadi dibaca sebagai kertas kasir. Gambarnya gak disimpan di app.
+  // foto: dari tombol Foto struk atau Struk dari galeri, jadi dibaca sebagai kertas kasir. Gambarnya gak disimpan di app.
   async function bacaBerkas(fs, foto) {
     var batal = false, bar = el('div'), ket = el('p', { kelas: 'label', teks: tr('Nyiapin pembaca'), role: 'status' }), grup = [];
     lembar(foto ? tr('Baca struk') : tr('Baca screenshot'), [el('div', { kelas: 'muat' }, el('div', { kelas: 'bentuk' }), ket, el('div', { kelas: 'maju' }, bar), el('p', { kelas: 'kecil', teks: tr('Dibaca di HP ini. Yang pertama agak lama.') }))], tb(tr('Batal'), 'nada besar', function () { tutup(); }), function () { batal = true; Pembaca.batal(); });
@@ -1261,7 +1261,7 @@
 
   // ---------- Mulai ----------
   document.querySelector('nav').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) buka(b.dataset.tab); });
-  jagaPemilih(berkas); jagaPemilih(berkas2); jagaPemilih(kamera); pasangGeser(panel.catat);
+  jagaPemilih(berkas); jagaPemilih(berkas2); jagaPemilih(kamera); jagaPemilih(galeri); pasangGeser(panel.catat);
   $('pulih').addEventListener('change', function () { var f = this.files[0]; this.value = ''; if (f) f.text().then(pulihkan, function () { roti(tr('Berkasnya gak bisa dibuka.')); }); });
   addEventListener('storage', function (e) { if (e.key !== KUNCI) return; try { data = (e.newValue && saring(JSON.parse(e.newValue))) || baru(); bahasai(); warnai(); if (!lapis.length) gambar(); } catch (g) {} });
   (async function () {

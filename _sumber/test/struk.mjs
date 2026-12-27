@@ -21,6 +21,10 @@ const gb=await b.newPage({viewport:{width:760,height:1000},deviceScaleFactor:2})
 const foto=await gb.screenshot({type:'jpeg',quality:80});await gb.close();await p.setInputFiles('#kamera',{name:'f.jpg',mimeType:'image/jpeg',buffer:foto});await KT.first().waitFor({timeout:60000});await jeda(400);await p.screenshot({path:S+'struk2.png'});
 ok(await KT.count()===1&&await cek(0)&&/Swalayan Pelangi/.test(await isi(0))&&/43\.000/.test(await isi(0)),'fotonya kebaca: '+(await isi(0)).slice(0,60));ok(await KT.nth(0).locator('.potong').isVisible(),'potongan gambarnya ada');await simpan();
 {const t=(await A())[0];ok(t.jml===43000&&t.tgl==='2027-02-10'&&t.struk==='','kesimpan, nunggu pasangan dari bank')}
+// dari galeri: dibaca pakai cara yang sama, boleh beberapa sekaligus
+ok(await p.locator('#galeri').getAttribute('capture')===null&&await p.locator('label:has(#galeri)').isVisible(),'tombol galeri gak buka kamera');await p.setInputFiles('#galeri',[1,2].map(i=>({name:i+'.jpg',mimeType:'image/jpeg',buffer:foto})));await KT.nth(1).waitFor({timeout:60000});await jeda(400);
+ok(await p.locator('#lembar .grup select').first().inputValue()==='kasir'&&/Swalayan Pelangi/.test(await isi(0))&&/43\.000/.test(await isi(0)),'dari galeri kebaca sebagai struk kasir');ok(!await cek(0)&&!await cek(1),'struk yang udah dicatat gak dicentang lagi');await tutup();
+for(const w of [320,412]){await p.setViewportSize({width:w,height:839});await jeda(200);await p.screenshot({path:S+'struk-'+w+'.png'});ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'muat di layar '+w)}
 await p.reload();await p.waitForSelector('.trx');ok((await A())[0].struk===''&&!/data:image/.test(JSON.stringify(await data())),'habis dimuat ulang tetep ada, fotonya gak disimpan');
 // malamnya: dua baris bank sejumlah sama, yang cocok cuma satu
 await ketik(bank(['10/02','PLG RETAIL 0021','43,000.00'],['10/02','TOKO LAIN CONTOH','43,000.00'],['10/02','WARUNG CONTOH','25,000.00']));await p.screenshot({path:S+'struk3.png',fullPage:true});

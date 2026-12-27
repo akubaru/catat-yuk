@@ -1,5 +1,5 @@
 // Ubah catatan: laci dari bawah, ditutup pakai x, latar, tombol kembali, atau ditarik turun.
-import { HAL, S, CHROME } from './alat.mjs';import { chromium, devices } from 'playwright';
+import { HAL, S, CHROME, keTab } from './alat.mjs';import { chromium, devices } from 'playwright';
 let g=0;const ok=(c,m)=>{if(!c)g++;console.log(c?'ok  ':'GAGAL',m)};
 const b=await chromium.launch({executablePath:CHROME,args:['--no-sandbox']});
 const buka=async o=>{const c=await b.newContext({...devices['Pixel 7'],viewport:{width:412,height:780},locale:'id-ID',...o}),p=await c.newPage();p.setDefaultTimeout(8000);p.on('pageerror',e=>ok(false,'error '+e.message));p.on('dialog',x=>x.accept());await p.goto(HAL);await p.waitForSelector('.tab.aktif .tb.besar');
@@ -10,5 +10,12 @@ await bukaL();let k=await L.boundingBox();ok(k.y>=40&&Math.abs(k.y+k.height-780)
 await tarik(k.y+40,60,40);await jeda(700);k=await L.boundingBox();ok(await p.locator('#lembar').isVisible()&&Math.abs(k.y+k.height-780)<1,'ditarik dikit: balik');await tarik(k.y+40,k.height*.6);await tutup();ok(true,'ditarik jauh dari kepala: ketutup');
 await bukaL();await tarik(k.y+140,k.height*.5);await tutup();ok(true,'ditarik dari isinya: ketutup');await bukaL();await p.touchscreen.tap(150,20);await tutup();ok(true,'pencet latarnya: ketutup');await bukaL();await p.locator('[aria-label=Tutup]').tap();await tutup();await bukaL();await p.goBack();await tutup();ok(await p.evaluate(()=>!history.state?.lapis&&!document.querySelector('.sebagian')),'x dan tombol kembali juga, riwayatnya bersih');
 await bukaL();await p.locator('.laci input').first().fill('Contoh ganti');await p.setViewportSize({width:lebar,height:450});await jeda(400);{const t=await p.locator('.laci .kaki button').boundingBox();ok(t.y+t.height<=450&&t.height<=60,'keyboard kebuka: tombol simpannya tetep kelihatan')}await p.setViewportSize({width:lebar,height:780});await p.locator('.laci .kaki button').tap();await tutup();ok(await p.evaluate(()=>localStorage['catatan-pengeluaran-v1'].includes('Contoh ganti')),'kesimpan');
-await bukaL();await p.locator('text=Ulangi tiap bulan').tap();await jeda(600);k=await p.locator('#lembar').boundingBox();ok(!await p.locator('.sebagian').count()&&k.y===0&&k.height===780,'lanjut ke tagihan: jadi lembar penuh');await p.context().close()}
+await bukaL();await p.locator('text=Ulangi tiap bulan').tap();await jeda(600);ok(await p.locator('.laci h1').textContent()==='Tagihan baru','lanjut ke tagihan: tetep laci');await p.goBack();await tutup();
+// yang isinya dikit semuanya laci, dan tombol kembali cuma nutup itu: aplikasinya tetep kebuka di tab yang sama
+const tabKini=()=>p.evaluate(()=>document.querySelector('nav [aria-current]').dataset.tab),coba=async(nama,judul,tab,f)=>{await f();await p.waitForSelector('.laci');await jeda(700);const k=await L.boundingBox();ok(k.y>=40&&Math.abs(k.y+k.height-780)<1&&await p.locator('.laci h1').textContent()===judul,nama+': laci '+Math.round(k.y));ok(await L.evaluate(e=>e.scrollWidth<=e.clientWidth&&document.getElementById('lembar').scrollTop===0&&scrollY>=0),'gak melebar atau kegeser');if(lebar===412)await p.screenshot({path:S+'laci-'+nama+'.png'});const url=p.url();await p.goBack();await tutup();await jeda(200);ok(p.url()===url&&await tabKini()===tab&&!await p.evaluate(()=>history.state?.lapis),'kembali: cuma ketutup')};
+await coba('manual','Isi manual','catat',async()=>{await p.locator('#tambah').tap();await p.locator('.menu >> text=Isi manual').tap()});
+await coba('ketik','Cek dulu','catat',async()=>{await p.fill('#cepat','bakso 30rb, parkir 5rb');await p.locator('#kirim').tap()});
+await keTab(p,'Setelan');await coba('rutin','Pengeluaran rutin','data',async()=>{await p.locator('text=Pengeluaran rutin').first().tap()});
+await coba('tagihan','Tagihan baru','data',async()=>{await p.locator('text=Pengeluaran rutin').first().tap();await p.locator('.laci .kaki button').tap();await p.waitForSelector('.laci select')});
+await p.context().close()}
 await b.close();console.log(g?g+' GAGAL':'semua lolos');process.exit(0);

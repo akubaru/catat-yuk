@@ -133,8 +133,14 @@
   document.addEventListener('click', function (e) { if (e.isTrusted && e.target.closest && e.target.closest('button, a, label, summary, select, .trx')) getar('pencet'); }, true);
   function roti(t, aksi, f, soalPos) { // soalPos: isinya peringatan anggaran, jangan ditimpa kabar kiriman
     rotiPos = !!soalPos;
-    var r = $('roti'); clearTimeout(jam); r.replaceChildren(el('span', { teks: t }), aksi ? tb(aksi, '', function () { r.hidden = true; f(); }) : ''); r.hidden = false; gerak(r, [{ transform: 'translateY(120%) scale(.9)', opacity: 0 }, { transform: 'none', opacity: 1 }], 'cepat');
-    jam = setTimeout(function () { r.hidden = true; }, aksi ? 8000 : 4000);
+    var r = $('roti'); clearTimeout(jam); r.replaceChildren(el('span', { teks: t }), aksi ? tb(aksi, '', function () { tutupRoti(); f(); }) : ''); rotiKe++; r.getAnimations().forEach(function (a) { a.cancel(); }); r.inert = false; r.hidden = false; gerak(r, [{ transform: 'translateY(120%) scale(.9)', opacity: 0 }, { transform: 'none', opacity: 1 }], 'cepat');
+    jam = setTimeout(tutupRoti, aksi ? 8000 : 4000);
+  }
+  // Selama hilangnya masih jalan, tombolnya udah gak bisa dipencet, jadi Urungkan gak kejadian dua kali.
+  var rotiKe = 0;
+  function tutupRoti() {
+    var r = $('roti'), ke = ++rotiKe; clearTimeout(jam); rotiPos = false; r.inert = true;
+    gerak(r, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(40%)', opacity: 0 }], 'efek', { fill: 'forwards' }).then(function () { if (ke === rotiKe) r.hidden = true; });
   }
 
   // ---------- Tab ----------
@@ -164,6 +170,15 @@
     gerak(panel[t], [{ transform: 'translateX(' + (arah > 0 ? 20 : -20) + 'px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 'efek');
   }
   function gambar(hanya) { if (hanya) basi[hanya] = true; else URUT.forEach(function (t) { basi[t] = true; }); isiPanel(tab); tampil(); cicil(); }
+  // Gambar ulang tanpa loncat: baris yang tempatnya pindah digeser halus dari tempat lamanya.
+  var selipKe = 0;
+  function gambarHalus() {
+    var p = panel[tab], dulu = {}, kini = selipKe + 1; if (tenang.matches || lapis.length || tab !== 'catat') return gambar();
+    var tiap = function (f) { p.querySelectorAll('.trx, .hari-j, .cari').forEach(function (e) { var a = e.getBoundingClientRect(); if (a.bottom > -200 && a.top < innerHeight + 200) f(e, e.dataset.id || e.firstChild.textContent || e.className, a.top); }); };
+    selipKe = kini; tiap(function (e, k, y) { dulu[k] = y; }); p.classList.add('selip'); gambar();
+    var pindah = []; tiap(function (e, k, y) { var d = dulu[k] === undefined ? null : Math.round(dulu[k] - y); if (d !== 0) pindah.push([e, d]); });
+    Promise.all(pindah.map(function (x) { return gerak(x[0], x[1] === null ? [{ opacity: 0 }, { opacity: 1 }] : [{ transform: 'translateY(' + x[1] + 'px)' }, { transform: 'none' }], x[1] === null ? 'efek' : 'biasa'); })).then(function () { if (kini === selipKe) p.classList.remove('selip'); });
+  }
   // Bagian yang ditulis langsung di halaman.html. Sisanya ikut ganti waktu digambar ulang.
   function bahasai() {
     Bahasa.kini = data.bahasa === 'en' ? 'en' : 'id'; Bahasa.sebut = function (p) { return punya(data.nama, p) ? data.nama[p] : ''; }; document.documentElement.lang = Bahasa.kini;
@@ -276,10 +291,10 @@
   var cariRutin = function (id) { return data.rutin.filter(function (r) { return r.id === id; })[0]; };
   // Tandain bulan itu beres. Balikannya buat ngurungin.
   function beresin(id, d) { var r = cariRutin(id), dulu = r ? r.sampai : ''; if (r) r.sampai = d.slice(0, 7); return function () { var q = cariRutin(id); if (q) q.sampai = dulu; }; }
-  function lewatiRutin(id, d) { var balik = beresin(id, d), r = cariRutin(id); simpan(); gambar(); roti(tr('{0} dilewati.', r ? r.nama : ''), tr('Urungkan'), function () { balik(); simpan(); gambar(); }); }
+  function lewatiRutin(id, d) { var balik = beresin(id, d), r = cariRutin(id); simpan(); gambarHalus(); roti(tr('{0} dilewati.', r ? r.nama : ''), tr('Urungkan'), function () { balik(); simpan(); gambarHalus(); }); }
   function catatRutin(id, d, isi) {
     var lama = peta(hitungAnggaran()), t = Object.assign({ id: acak(), ubah: Date.now(), salin: false }, isi), balik = beresin(id, d); data.trx.push(t); bersihin(); simpan();
-    if (lapis.length) tutup(true); else gambar();
+    if (lapis.length) tutup(true); else gambarHalus();
     rayakan([t.id]); if (S.otomatis) kirimOtomatis();
     var kabar = kabarPos(lama); if (S.otomatis) return roti(tr('{0} catatan disimpan.', 1) + kabar, '', null, !!kabar);
     roti(tr('{0} catatan disimpan.', 1) + kabar, tr('Urungkan'), function () { data.trx = data.trx.filter(function (x) { return x.id !== t.id; }); balik(); simpan(); gambar(); });
@@ -403,7 +418,7 @@
     return ' ' + t + (n.length > 1 ? tr(' {0} pos lain juga, cek Ringkasan.', n.length - 1) : '');
   }
   function barisPos(q, r) {
-    var bt = el('div'); bt.style.width = Math.max(0, Math.min(100, q.anggaran ? q.persen * 100 : 0)) + '%'; var merah = q.status && q.status !== 'cepat';
+    var bt = el('div'); bt.style.width = Math.max(0, Math.min(100, q.anggaran ? q.persen * 100 : 0)) + '%'; var merah = q.status === 'lewat' || q.status === 'habis';
     return el('div', { kelas: 'pos' }, el('div', { kelas: 'pos-b' }, el('b', { teks: namaPos(q.pos) }), q.status ? el('span', { kelas: 'cap ' + (merah ? 'cap-m' : 'cap-k'), teks: tr(TANDA[q.status]) }) : '', el('span', { kelas: 'angka kanan-x', teks: rp(q.terpakai) })),
       q.anggaran ? el('div', { kelas: 'batang' + (merah ? ' lebih' : q.status ? ' cepat' : '') }, bt) : '', q.anggaran ? el('p', { kelas: 'kecil' + (q.status === 'lewat' ? ' lebih-t' : ''), teks: ketStatus(q, r) }) : '');
   }
@@ -449,7 +464,7 @@
     if (!r.lama) return el('div', { kelas: 'blok', id: 'banding' }, judul, el('p', { kelas: 'kecil', teks: tr('Belum ada catatan pengeluaran di {0} buat dibandingin.', rentang) }));
     var arah = function (q) { return q > 0 ? tr('Naik {0}', rp(q)) : tr('Turun {0}', rp(-q)); }, warna = function (q) { return q > 0 ? ' lebih-t' : q < 0 ? ' turun-t' : ''; };
     var persen = function (q) { var p = Math.round(Math.abs(q.baru - q.lama) / q.lama * 100); return p && p < 1000 ? ' (' + p + '%)' : ''; };
-    var baris = function (q) { return el('div', { kelas: 'beda' }, el('div', { kelas: 'pos-b' }, el('b', { teks: namaPos(q.pos) }), el('span', { kelas: 'angka' + warna(q.baru - q.lama), teks: arah(q.baru - q.lama) })), el('p', { kelas: 'kecil', teks: !q.lama ? tr('Sebelumnya gak ada') : !q.baru ? tr('Sebelumnya {0}, sekarang gak ada', rp(q.lama)) : tr('Dari {0} jadi {1}', rp(q.lama), rp(q.baru)) + persen(q) })); };
+    var baris = function (q) { return el('div', { kelas: 'beda' }, el('div', { kelas: 'pos-b' }, el('b', { teks: namaPos(q.pos) }), el('span', { kelas: 'angka' + (q.baru < q.lama ? ' turun-t' : ''), teks: arah(q.baru - q.lama) })), el('p', { kelas: 'kecil', teks: !q.lama ? tr('Sebelumnya gak ada') : !q.baru ? tr('Sebelumnya {0}, sekarang gak ada', rp(q.lama)) : tr('Dari {0} jadi {1}', rp(q.lama), rp(q.baru)) + persen(q) })); };
     var sisa = r.pos.slice(5);
     return el('div', { kelas: 'blok', id: 'banding' }, judul, el('p', { kelas: 'kecil', teks: rentang + (r.ke ? '. ' + tr('Dua-duanya dihitung sampai hari ke-{0}.', r.ke) : '') }),
       el('div', { kelas: 'angka jatah' + warna(n), teks: n ? arah(n) : tr('Sama persis') }), el('p', { kelas: 'kecil', teks: tr('Dari {0} jadi {1}', rp(r.lama), rp(r.baru)) + (n ? persen(r) : '') }),
@@ -906,9 +921,9 @@
   function hapusCatatan(id) {
     var t = data.trx.filter(function (x) { return x.id === id; })[0]; if (!t) return;
     data.trx = data.trx.filter(function (x) { return x !== t; }); tinggalkan(t); getar('hapus');
-    simpan(); if (lapis.length) tutup(true); else gambar();
+    simpan(); if (lapis.length) tutup(true); else gambarHalus();
     var bisa = t.kirim && t.pos && !nabung(t.pos) && S.url && S.skrip >= 2;
-    roti(bisa ? S.otomatis ? tr('Catatan dihapus, sebentar lagi di sheet juga.') : tr('Dihapus dari HP. Pencet Kirim ke sheet biar di sana juga kehapus.') : t.kirim ? tr('Dihapus dari HP. Yang di sheet hapus sendiri ya.') : tr('Catatan dihapus.'), tr('Urungkan'), function () { data.trx.push(t); balikin(t); simpan(); gambar(); if (!t.kirim) kirimOtomatis(); });
+    roti(bisa ? S.otomatis ? tr('Catatan dihapus, sebentar lagi di sheet juga.') : tr('Dihapus dari HP. Pencet Kirim ke sheet biar di sana juga kehapus.') : t.kirim ? tr('Dihapus dari HP. Yang di sheet hapus sendiri ya.') : tr('Catatan dihapus.'), tr('Urungkan'), function () { data.trx.push(t); balikin(t); simpan(); gambarHalus(); if (!t.kirim) kirimOtomatis(); });
     // Nunggu tombol Urungkan hilang dulu. Kalau app-nya keburu ditutup, dikerjain waktu dibuka lagi.
     if (bisa) setTimeout(kirimOtomatis, 8500);
   }

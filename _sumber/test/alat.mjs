@@ -17,5 +17,5 @@ export const VERSI = fs.readFileSync(AKAR + 'versi.txt', 'utf8').trim().split(' 
 export const CHROME = process.env.CHROMIUM || await (await import('@sparticuz/chromium')).default.executablePath();
 // Buka satu baris di Setelan kalau belum kebuka.
 export const setel = async (p, k) => { const b = p.locator('[data-setel=' + k + ']'); await b.waitFor(); if (await b.getAttribute('aria-expanded') !== 'true') { await b.click(); await p.waitForTimeout(400); } };
-// Pindah tab. Kalau menunya lagi nyusut gara-gara digulir, digulir balik dulu.
-export const keTab = async (p, t, c = 'click') => { if (await p.evaluate(() => scrollY > 0)) { await p.evaluate(() => new Promise(j => { scrollTo(0, 0); requestAnimationFrame(() => requestAnimationFrame(j)); })); await p.waitForSelector('html:not(.ciut)'); } await p[c]('nav >> text=' + t); };
+// Pindah tab. Kalau menunya lagi nyusut gara-gara digulir, ikonnya dipencet dulu.
+export const keTab = async (p, t, c = 'click') => { if (await p.evaluate(() => document.documentElement.classList.contains('ciut'))) { await p[c]('nav button[aria-current]'); await p.waitForSelector('html:not(.ciut)'); } await p[c]('nav >> text=' + t); };

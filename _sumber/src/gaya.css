@@ -57,9 +57,12 @@ button{cursor:pointer;touch-action:manipulation}
 /* Dok bawah: kolom ketik di atas menu. Digulir ke bawah (.ciut), menunya nyusut jadi ikon dan kolomnya turun ke sampingnya. */
 :root{--deret:min(440px,100vw - 32px);--tepi:calc(50% - var(--deret)/2);--dok:60px;--alas:calc(16px + env(safe-area-inset-bottom));--geser-x:0px;--geser-y:68px}
 .ciut{--geser-x:68px;--geser-y:0px}
-nav,.ketik{position:fixed;left:var(--tepi);bottom:var(--alas);z-index:5;box-shadow:0 2px 10px #0003;padding:6px}
-nav{display:flex;width:var(--deret);height:var(--dok);background:var(--nada);color:var(--nada-t);border-radius:var(--sudut-5);overflow:hidden}
-.ciut nav{width:var(--dok)}
+nav,.ketik{position:fixed;left:var(--tepi);bottom:var(--alas);z-index:5}
+.badan,.ketik{box-shadow:0 2px 10px #0003;padding:6px}
+/* nav cuma daerah pencet, lebarnya langsung jadi. Yang geraknya kelihatan itu .badan. */
+nav{width:var(--deret);height:var(--dok);touch-action:manipulation;user-select:none}
+.badan{position:relative;display:flex;width:var(--deret);height:100%;background:var(--nada);color:var(--nada-t);border-radius:var(--sudut-5);overflow:hidden}
+.ciut nav,.ciut .badan{width:var(--dok)}
 .ketik{box-shadow:0 0 0 1px var(--garis),0 2px 10px #0003;display:flex;flex-wrap:wrap;align-items:flex-end;width:calc(var(--deret) - var(--geser-x));translate:var(--geser-x) calc(-1*var(--geser-y));min-height:var(--dok);background:var(--kertas);border-radius:var(--sudut-5)}
 .ketik:focus-within{outline:2px solid var(--utama)}
 .ketik .tb.bulat{width:48px;min-height:48px;border-radius:var(--sudut-4)}
@@ -71,7 +74,7 @@ nav{display:flex;width:var(--deret);height:var(--dok);background:var(--nada);col
 .ketik.isi .kirim{scale:1;visibility:visible}
 .bisik{flex:0 0 100%;display:grid;grid-template-rows:0fr;opacity:0}
 .bisik p{overflow:hidden;min-height:0;padding:0 12px}
-.ketik:not(.isi):has(textarea:focus) .bisik{grid-template-rows:1fr;opacity:1}
+.ngetik .ketik:not(.isi):has(textarea:focus) .bisik{grid-template-rows:1fr;opacity:1}
 nav button{flex:1 1 0;min-width:0;min-height:48px;overflow:hidden;border:0;background:none;font-weight:600;font-size:var(--tulis-1);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;border-radius:var(--sudut-4);padding:0}
 nav span{line-height:18px;height:18px}
 .ciut nav button:not([aria-current]){flex-grow:0;opacity:0;visibility:hidden}
@@ -101,7 +104,11 @@ section.hari{content-visibility:auto;contain-intrinsic-size:auto 260px}
 .alas.siap{background:var(--merah);color:var(--latar)}
 #hapusan{margin-top:14px}
 .info ul{margin:8px 0;padding-left:20px}
-.trx span:first-child{flex:1;min-width:0}
+.lambang{--rona:0;flex:none;width:40px;height:40px;border-radius:var(--sudut-2);display:grid;place-items:center;background:oklch(.93 .05 var(--rona));color:oklch(.43 .11 var(--rona))}
+.lambang .ikon{width:22px;height:22px}
+.lambang.polos{background:var(--awas-l);color:var(--awas)}
+@media (prefers-color-scheme:dark){.lambang:not(.polos){background:oklch(.34 .06 var(--rona));color:oklch(.87 .09 var(--rona))}}
+.trx>span:not(.lambang):not(.angka){flex:1;min-width:0}
 .trx b{display:block;font-weight:600;overflow-wrap:anywhere}
 .trx i{font-style:normal;font-size:var(--tulis-2);color:var(--redup)}
 .trx i.belum{color:var(--awas)}
@@ -204,7 +211,8 @@ body:has(.lembar:not([hidden])) .roti{bottom:calc(104px + env(safe-area-inset-bo
 .potong:active{border-radius:var(--sudut-5);transform:scale(.97)}
 .warna button:active{transform:scale(.88)}
 .pil{transition:transform var(--lama-biasa) var(--pegas-biasa),width var(--lama-biasa) var(--pegas-biasa)}
-nav{transition:width var(--lama-biasa) var(--pegas-biasa)}
+.ciut nav{transition:width 0s .18s}
+.badan{transition:width var(--lama-biasa) var(--pegas-biasa)}
 .ketik{transition:width var(--lama-biasa) var(--pegas-biasa),translate var(--lama-biasa) var(--pegas-biasa)}
 .roti{transition:bottom var(--lama-biasa) var(--pegas-biasa)}
 nav button{transition:flex-grow var(--lama-biasa) var(--pegas-biasa),opacity var(--lama-efek),visibility var(--lama-efek)}

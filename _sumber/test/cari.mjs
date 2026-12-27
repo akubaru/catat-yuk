@@ -31,7 +31,7 @@ await p.locator('.trx').click();await p.click('text=Hapus catatan ini');await p.
 // banyak
 await p.fill('#cari','warung');const n=await p.locator('.trx').count();ok(n>=40&&n<60,'yang lama dicicil '+n);await p.click('text=Tampilin yang lebih lama');ok(await p.locator('.trx').count()==60&&(await hasil()).startsWith('60 '),'semuanya kebuka');
 // catatan baru selalu kelihatan
-await p.click('text=Ketik cepat');await p.fill('#lembar textarea','parkir 5rb');await p.click('text=Lanjut cek');await p.click('.kaki button');await p.waitForSelector('#lembar',{state:'hidden'});ok(await p.locator('.trx',{hasText:'Parkir'}).count()==1&&await p.locator('.hasil').count()==0,'habis nyatet: saringannya lepas');
+await p.click('#tambah');await p.click('#menu >> text=Ketik cepat');await p.fill('#lembar textarea','parkir 5rb');await p.click('text=Lanjut cek');await p.click('.kaki button');await p.waitForSelector('#lembar',{state:'hidden'});ok(await p.locator('.trx',{hasText:'Parkir'}).count()==1&&await p.locator('.hasil').count()==0,'habis nyatet: saringannya lepas');
 ok(!/saringan/.test(await simpanan())&&JSON.parse(await simpanan()).trx.length==JSON.parse(s0).trx.length+1,'saringannya gak ikut kesimpen');
 await p.click('[aria-label=Saring]');for(const w of [320,412]){await p.setViewportSize({width:w,height:640});ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&[...document.querySelectorAll('.cari>*,#saringan input')].every(e=>e.getBoundingClientRect().right<=innerWidth-15)),'gak melebar '+w);await p.locator('.cari').scrollIntoViewIfNeeded();await p.screenshot({path:S+'c3-'+w+'.png'})}
 // Inggris

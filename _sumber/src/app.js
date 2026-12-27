@@ -134,7 +134,7 @@
   document.addEventListener('click', function (e) { if (e.isTrusted && e.target.closest && e.target.closest('button, a, label, summary, select, .trx')) getar('pencet'); }, true);
   function roti(t, aksi, f, soalPos) { // soalPos: isinya peringatan anggaran, jangan ditimpa kabar kiriman
     rotiPos = !!soalPos;
-    var r = $('roti'); clearTimeout(jam); r.replaceChildren(el('span', { teks: t }), aksi ? tb(aksi, '', function () { tutupRoti(); f(); }) : ''); rotiKe++; r.getAnimations().forEach(function (a) { a.cancel(); }); r.inert = false; r.hidden = false; gerak(r, [{ transform: 'translateY(120%) scale(.9)', opacity: 0 }, { transform: 'none', opacity: 1 }], 'cepat');
+    var r = $('roti'); clearTimeout(jam); r.replaceChildren(el('span', { teks: t }), aksi ? tb(aksi, '', function () { tutupRoti(); f(); }) : ''); rotiKe++; r.getAnimations().forEach(function (a) { a.cancel(); }); r.inert = false; r.hidden = false; tambah.style.setProperty('--naik', -(r.offsetHeight + 12) + 'px'); gerak(r, [{ transform: 'translateY(120%) scale(.9)', opacity: 0 }, { transform: 'none', opacity: 1 }], 'cepat');
     jam = setTimeout(tutupRoti, aksi ? 8000 : 4000);
   }
   // Selama hilangnya masih jalan, tombolnya udah gak bisa dipencet, jadi Urungkan gak kejadian dua kali.
@@ -183,7 +183,7 @@
   // Bagian yang ditulis langsung di halaman.html. Sisanya ikut ganti waktu digambar ulang.
   function bahasai() {
     Bahasa.kini = data.bahasa === 'en' ? 'en' : 'id'; Bahasa.sebut = function (p) { return punya(data.nama, p) ? data.nama[p] : ''; }; document.documentElement.lang = Bahasa.kini;
-    var n = document.querySelector('nav'), t = { catat: 'Catat', ringkas: 'Ringkasan', data: 'Setelan' }; n.setAttribute('aria-label', tr('Menu utama'));
+    var n = document.querySelector('nav'), t = { catat: 'Catat', ringkas: 'Ringkasan', data: 'Setelan' }; n.setAttribute('aria-label', tr('Menu utama')); isiMenu();
     n.querySelectorAll('button').forEach(function (b) { b.querySelector('span').textContent = tr(t[b.dataset.tab]); });
     $('lembar').setAttribute('aria-label', tr('Isi catatan')); $('lihat').setAttribute('aria-label', tr('Lihat gambar'));
   }
@@ -197,14 +197,28 @@
     var umur = data.trx.filter(function (t) { return t.ubah > data.cadangan; }).length;
     if (umur >= 15 && Date.now() - data.cadangan > 7 * 864e5) return el('div', { kelas: 'info' }, tr('Ada {0} catatan yang belum masuk cadangan. ', umur), tb(tr('Simpan cadangan'), 'teks', simpanCadangan));
   }
+  // ---------- Tombol tambah: cara nyatat selain screenshot ----------
+  var menu = $('menu'), tambah = $('tambah');
+  function isiMenu() {
+    tambah.setAttribute('aria-label', tr('Tambah catatan')); tambah.replaceChildren(ikon('tambah')); menu.setAttribute('aria-label', tr('Tambah catatan'));
+    var dariFoto = function (ik, t, inp) { return el('label', { kelas: 'tb wadah pilih-g' }, ikon(ik), el('span', { teks: t }), inp); };
+    menu.replaceChildren(dariFoto('kamera', tr('Foto struk'), kamera), dariFoto('gambar', tr('Struk dari galeri'), galeri), tb(tr('Ketik cepat'), 'wadah', ketikCepat, null, 'kilat'),
+      tb(tr('Isi manual'), 'wadah', function () { tinjau([{ item: [kosongan()] }]); }, null, 'pena'), tb('', 'bulat utama', function () { tutup(); }, { 'aria-label': tr('Tutup pilihan') }, 'tutup'));
+  }
+  function menuBuka() { return lapis.length === 1 && lapis[0].e === menu; }
+  function bukaMenu() {
+    if (lapis.length) return; tutupRoti();
+    tumpuk(menu, null, function () { menu.hidden = true; tambah.focus({ preventScroll: true }); });
+    var b = Array.from(menu.children), x = b.pop(); x.focus({ preventScroll: true }); gerak(x, [{ transform: 'rotate(-45deg)' }, { transform: 'none' }], 'cepat');
+    b.reverse().forEach(function (t, i) { gerak(t, [{ transform: 'translateY(24px) scale(.8)', opacity: 0 }, { transform: 'none', opacity: 1 }], 'cepat', { delay: i * 25 }); });
+  }
+  tambah.addEventListener('click', bukaMenu); menu.addEventListener('click', function (e) { if (e.target === menu) tutup(); });
   function layarCatat() {
     var kini = iso(new Date()), hari = data.trx.filter(function (t) { return t.tgl === kini; }), per = periode(0), bln = data.trx.filter(per.ada), hA = hitungAnggaran();
     var isi = [peringatan(),
       el('header', { kelas: 'atas' }, el('p', { kelas: 'label', teks: tr('Hari ini') }), el('p', { kelas: 'gede angka', id: 'gede', teks: rp(jumlah(belanja(hari))) }), el('p', { kelas: 'kecil', teks: tr('Periode ini {0}', dua(bln)) }), hA && hA.hAng ? el('p', { kelas: 'kecil' + (hA.masih < 0 ? ' lebih-t' : ''), id: 'jatah', teks: hA.masih >= 0 ? tr('Jatah harian masih {0} dari {1}', rp(hA.masih), rp(hA.jatah)) : tr('Jatah harian kelewat {0} dari {1}', rp(-hA.masih), rp(hA.jatah)) }) : ''),
       el('label', { kelas: 'tb utama besar pilih-g' }, ikon('gambar'), el('span', { teks: tr('Pilih screenshot') }), berkas),
-      el('div', { kelas: 'sambung' }, el('label', { kelas: 'tb nada pilih-g' }, ikon('kamera'), el('span', { teks: tr('Foto struk') }), kamera), el('label', { kelas: 'tb nada pilih-g' }, ikon('gambar'), el('span', { teks: tr('Struk dari galeri') }), galeri)),
-      el('div', { kelas: 'info petunjuk', id: 'petunjuk', hidden: true }),
-      el('div', { kelas: 'sambung' }, tb(tr('Isi manual'), 'nada', function () { tinjau([{ item: [kosongan()] }]); }, null, 'pena'), tb(tr('Ketik cepat'), 'nada', ketikCepat, null, 'kilat'))];
+      el('div', { kelas: 'info petunjuk', id: 'petunjuk', hidden: true })];
     if (S.url) {
       var bk = belumKirim().length + antrean();
       isi.push(el('div', { kelas: 'sambung sheet' }, tb(bk ? tr('Kirim {0} ke sheet', bk) : tr('Udah kekirim semua'), bk ? 'wadah' : 'nada', bukaKirim, { disabled: !bk }), tb(tr('Lihat sheet'), 'nada', bukaSheet)));
@@ -821,15 +835,17 @@
   // ---------- Lapisan: lembar isian dan penampil gambar. Tombol balik HP nutup yang paling atas ----------
   var lapis = [], abaikan = 0, dariBalik = false;
   function tumpuk(e, jaga, lepas) {
-    var l = { e: e, jaga: jaga, lepas: lepas, riwayat: false }; lapis.push(l); e.hidden = false; e.inert = false; document.body.style.overflow = 'hidden'; $('isi').inert = true; document.querySelector('nav').inert = true;
-    try { history.pushState({ lapis: lapis.length }, ''); l.riwayat = true; } catch (g) {}
+    var l = { e: e, jaga: jaga, lepas: lepas, riwayat: false }, m = menuBuka() && lapis.pop();
+    if (m) m.lepas(); // pilihan dari tombol tambah: lembarnya nerusin riwayat menunya, jadi tombol kembali tetep sekali pencet
+    lapis.push(l); e.hidden = false; e.inert = false; document.body.style.overflow = 'hidden'; $('isi').inert = true; document.querySelector('nav').inert = tambah.inert = true;
+    if (m && m.riwayat) l.riwayat = true; else try { history.pushState({ lapis: lapis.length }, ''); l.riwayat = true; } catch (g) {}
     return l;
   }
   function tutup(paksa) {
     var l = lapis[lapis.length - 1]; if (!l) return true;
     if (!paksa && l.jaga && l.jaga() === false) return false;
     lapis.pop(); if (!dariBalik && l.riwayat) { abaikan++; history.back(); }
-    if (!lapis.length) { document.body.style.overflow = ''; $('isi').inert = false; document.querySelector('nav').inert = false; }
+    if (!lapis.length) { document.body.style.overflow = ''; $('isi').inert = false; document.querySelector('nav').inert = tambah.inert = false; }
     l.lepas(); return true;
   }
   addEventListener('popstate', function () { if (abaikan) { abaikan--; return; } var l = lapis[lapis.length - 1]; if (!l) return; dariBalik = true; if (!tutup()) try { history.pushState({ lapis: lapis.length }, ''); } catch (e) {} dariBalik = false; });
@@ -1000,8 +1016,9 @@
     inp.addEventListener('click', function () {
       var muncul = false, ada = function () { muncul = true; }, ev = [[window, 'blur'], [document, 'visibilitychange'], [inp, 'change'], [inp, 'cancel']];
       ev.forEach(function (x) { x[0].addEventListener(x[1], ada, { once: true }); });
-      setTimeout(function () { ev.forEach(function (x) { x[0].removeEventListener(x[1], ada); }); var p = $('petunjuk'); if (muncul || !p || !document.hasFocus() || lapis.length) return; p.replaceChildren(tr('Pemilih gambarnya gak muncul? '), tb(tr('Coba cara lain'), 'teks', caraLain)); p.hidden = false; gerak(p, [{ transform: 'scale(.92)', opacity: 0 }, { transform: 'none', opacity: 1 }], 'cepat'); }, 2500);
+      setTimeout(function () { ev.forEach(function (x) { x[0].removeEventListener(x[1], ada); }); var p = $('petunjuk'); if (muncul || !p || !document.hasFocus() || (lapis.length && !menuBuka())) return; if (menuBuka()) tutup(); p.replaceChildren(tr('Pemilih gambarnya gak muncul? '), tb(tr('Coba cara lain'), 'teks', caraLain)); p.hidden = false; gerak(p, [{ transform: 'scale(.92)', opacity: 0 }, { transform: 'none', opacity: 1 }], 'cepat'); }, 2500);
     });
+    inp.addEventListener('cancel', function () { if (menuBuka()) tutup(); });
     inp.addEventListener('change', function () { var f = Array.from(inp.files); inp.value = ''; if (f.length) bacaBerkas(f, inp === kamera || inp === galeri); });
   }
   function caraLain() {
@@ -1259,6 +1276,19 @@
   }
   pasangAplikasi();
 
+  // ---------- Keyboard: tombol di bawah lembar naik ke atasnya, dan menu utama minggir dulu ----------
+  (function () {
+    var penuh = 0, lebar = 0, v = window.visualViewport, akar = document.documentElement;
+    function ukur() {
+      if (innerWidth !== lebar) { lebar = innerWidth; penuh = 0; } penuh = Math.max(penuh, innerHeight);
+      // Browser yang gak ngecilin halamannya: tinggi keyboard dihitung dari bagian yang masih kelihatan.
+      var tutupan = v && v.scale < 1.05 ? Math.max(0, Math.round(innerHeight - v.height - v.offsetTop)) : 0, a = document.activeElement, f = a && /^(INPUT|TEXTAREA)$/.test(a.tagName);
+      var ngetik = !!f && penuh - innerHeight + tutupan > 140, baru = ngetik && !akar.classList.contains('ngetik');
+      akar.style.setProperty('--papan', (ngetik ? tutupan : 0) + 'px'); akar.classList.toggle('ngetik', ngetik);
+      if (baru && lapis.length) a.scrollIntoView({ block: 'nearest' });
+    }
+    ukur(); addEventListener('resize', ukur); if (v) { v.addEventListener('resize', ukur); v.addEventListener('scroll', ukur); }
+  })();
   // ---------- Mulai ----------
   document.querySelector('nav').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) buka(b.dataset.tab); });
   jagaPemilih(berkas); jagaPemilih(berkas2); jagaPemilih(kamera); jagaPemilih(galeri); pasangGeser(panel.catat);

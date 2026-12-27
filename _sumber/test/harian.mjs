@@ -7,7 +7,7 @@ const env={...process.env};for(const k of Object.keys(env))if(/proxy/i.test(k))d
 const br=await chromium.launch({env,executablePath:CHROME,args:['--no-sandbox','--ignore-certificate-errors','--no-proxy-server',`--host-resolver-rules=MAP script.google.com 127.0.0.1:${PORT},MAP script.googleusercontent.com 127.0.0.1:${PORT},MAP * ~NOTFOUND,EXCLUDE 127.0.0.1`]});
 const c=await br.newContext({...devices['Pixel 7'],locale:'id-ID',timezoneId:'Asia/Jakarta',ignoreHTTPSErrors:true});await c.clock.install({time:new Date('2026-12-26T09:00:00+07:00')});
 const p=await c.newPage();p.setDefaultTimeout(12000);p.on('pageerror',e=>ok(false,'error '+e.message));p.on('dialog',x=>x.accept());
-const catat=async t=>{await p.click('text=Ketik cepat');await p.fill('#lembar textarea',t);await p.click('text=Lanjut cek');await p.click('.kaki button');await p.waitForSelector('#lembar',{state:'hidden'})},T=async s=>(await p.locator(s).first().textContent());
+const catat=async t=>{await p.click('#tambah');await p.click('#menu >> text=Ketik cepat');await p.fill('#lembar textarea',t);await p.click('text=Lanjut cek');await p.click('.kaki button');await p.waitForSelector('#lembar',{state:'hidden'})},T=async s=>(await p.locator(s).first().textContent());
 await p.goto(F);ok(await p.locator('#jatah').count()==0,'tanpa anggaran gak ada jatah');
 await p.click('nav >> text=Ringkasan');await p.locator('.tab.aktif select.kotak').selectOption('25');
 await p.click('nav >> text=Setelan');await p.click('button:has-text("Sambungin")');await p.fill('#lembar input[type=url]',U);await p.fill('[aria-label="Kode sambung"]',d.kode());await p.click('.kaki button');await p.waitForSelector('text=Udah nyambung');await p.goBack();await p.waitForSelector('#lembar',{state:'hidden'});

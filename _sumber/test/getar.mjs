@@ -9,7 +9,7 @@ const jeda=n=>p.waitForTimeout(n),ambil=async()=>{await jeda(500);return p.evalu
 const P='10',J='12-70-22',X='30-50-30-50-30',H='35',SI='18';
 await p.goto(HAL);await p.waitForSelector('text=Pilih screenshot');await cek('','baru dibuka');
 await p.tap('nav >> text=Ringkasan');await cek(P,'pindah tab');await p.tap('nav >> text=Setelan');await cek(P,'pindah lagi');await p.tap('.tab.aktif h1');await cek('','pencet tulisan biasa');await p.tap('nav >> text=Catat');await ambil();
-await p.tap('text=Ketik cepat');await p.fill('#lembar textarea','halo');await ambil();await p.tap('text=Lanjut cek');await cek(P+' '+X,'gak ada angkanya');
+await p.tap('#tambah');await p.tap('#menu >> text=Ketik cepat');await p.fill('#lembar textarea','halo');await ambil();await p.tap('text=Lanjut cek');await cek(P+' '+X,'gak ada angkanya');
 await p.fill('#lembar textarea','bakso 20rb, parkir 5rb');await p.tap('text=Lanjut cek');await jeda(500);await ambil();await p.tap('.kaki button');await tun();await cek(P+' '+J,'disimpan');
 await p.locator('.trx',{hasText:'Bakso'}).tap();await cek(P,'buka catatan');await p.fill('#lembar .jml','');await p.tap('text=Simpan perubahan');await cek(P+' '+X,'jumlahnya kosong');await p.fill('#lembar .jml','21000');await p.tap('text=Simpan perubahan');await tun();await cek(P+' '+J,'perubahan disimpan');
 const cd=await c.newCDPSession(p),sentuh=(t,a)=>cd.send('Input.dispatchTouchEvent',{type:t,touchPoints:a.map(([x,y])=>({x,y}))});

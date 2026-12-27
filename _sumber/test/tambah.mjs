@@ -1,0 +1,32 @@
+// Tombol tambah melayang dan keyboard: pilihannya lengkap, tombol kembali pas, dan tombol simpan gak pernah ketutup.
+import { HAL, S, CHROME } from './alat.mjs';import { chromium, devices } from 'playwright';
+let g=0;const ok=(c,m)=>{if(!c)g++;console.log(c?'ok  ':'GAGAL',m)};
+const b=await chromium.launch({executablePath:CHROME,args:['--no-sandbox']}),D=devices['Pixel 7'],W=D.viewport.width,H=D.viewport.height;
+const buka=async o=>{const c=await b.newContext({...D,locale:'id-ID',...o}),p=await c.newPage();p.setDefaultTimeout(8000);p.on('pageerror',e=>ok(false,'error '+e.message));p.on('dialog',x=>x.accept());await p.goto(HAL);await p.waitForSelector('.tab.aktif .tb.besar');return p};
+let p=await buka();const jeda=n=>p.waitForTimeout(n),T=()=>p.locator('#tambah'),M=()=>p.locator('#menu'),hilang=s=>p.waitForSelector(s,{state:'hidden'}),kotak=s=>p.locator(s).boundingBox();
+const kena=s=>p.evaluate(s=>{const e=document.querySelector(s),r=e.getBoundingClientRect(),x=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!x&&(e===x||e.contains(x))},s);
+ok(await p.locator('.tab.aktif .tb').count()===1,'di atas cuma sisa Pilih screenshot');ok(await kena('#tambah'),'tombolnya kelihatan');{const t=await kotak('#tambah'),n=await kotak('nav');ok(t.y+t.height<n.y&&t.x+t.width<=W-15,'di kanan bawah, gak nimpa menu')}
+await p.screenshot({path:S+'tambah1.png'});await T().tap();await jeda(500);await p.screenshot({path:S+'tambah2.png'});
+ok((await M().locator('.tb').allTextContents()).join()==='Foto struk,Struk dari galeri,Ketik cepat,Isi manual,','empat pilihan');ok((await M().locator('.tb').evaluateAll(a=>a.every(e=>e.offsetHeight>=48&&e.getBoundingClientRect().left>=0))),'cukup gede dipencet');
+{const a=await M().locator('.bulat').boundingBox(),c=await kotak('#tambah');ok(Math.abs(a.x-c.x)<1&&Math.abs(a.y-c.y)<1,'tombol tutupnya pas di tempat yang sama')}
+await p.goBack();await hilang('#menu');ok(await T().isVisible(),'tombol kembali: nutup pilihannya');await T().tap();await p.touchscreen.tap(20,300);await hilang('#menu');await T().tap();await M().locator('.bulat').tap();await hilang('#menu');ok(true,'pencet di luar atau silang: nutup');await jeda(200);
+// pilih isian, terus kembali sekali langsung ke depan
+const n0=await p.evaluate(()=>history.length);await T().tap();await M().locator('text=Ketik cepat').tap();await p.waitForSelector('#lembar textarea');ok(!await M().isVisible(),'pilihannya ketutup waktu lembarnya kebuka');await p.goBack();await hilang('#lembar');await jeda(300);ok(await p.evaluate(()=>!history.state?.lapis)&&p.url().startsWith(HAL),'kembali sekali: langsung ke depan');
+for(let i=0;i<3;i++){await T().tap();await M().locator('text=Isi manual').tap();await p.waitForSelector('#lembar .kartu');await p.locator('#lembar [aria-label=Tutup]').tap();await hilang('#lembar');await jeda(150)}ok(await p.evaluate(()=>history.length)<=n0+1&&await p.evaluate(()=>!history.state?.lapis),'riwayatnya gak numpuk');
+// kamera dibuka terus batal
+await T().tap();{const [fc]=await Promise.all([p.waitForEvent('filechooser'),p.locator('#kamera').tap()]);ok(!!fc,'kameranya kepanggil');await p.locator('#kamera').dispatchEvent('cancel');await hilang('#menu');ok(true,'batal motret: pilihannya nutup')}
+// tab lain dan kabar di bawah
+await p.locator('nav button').nth(1).tap();await jeda(400);ok(!await T().isVisible(),'cuma di tab Catat');await p.locator('nav button').nth(0).tap();await jeda(400);ok(await T().isVisible(),'balik lagi');
+// keyboard: halamannya mengecil (Chrome Android)
+ok(/interactive-widget=resizes-content/.test(await p.locator('meta[name=viewport]').getAttribute('content')),'halaman diminta mengecil waktu keyboard kebuka');
+const KB=330,naik=async()=>{await p.setViewportSize({width:W,height:H-KB});await jeda(300)},turun=async()=>{await p.setViewportSize({width:W,height:H});await jeda(300)};
+await T().tap();await M().locator('text=Ketik cepat').tap();await p.fill('#lembar textarea','bakso 30rb, parkir 5rb');await naik();await p.screenshot({path:S+'tambah3.png'});ok(await kena('#lembar .kaki button'),'ketik cepat: Lanjut cek di atas keyboard');{const a=await kotak('#lembar textarea'),c=await kotak('#lembar .kaki button');ok(a.y+a.height<=c.y+1&&a.y>=0,'kotaknya gak ketutup tombol: '+Math.round(a.y+a.height)+' '+Math.round(c.y))}
+await p.locator('#lembar .kaki button').tap();await turun();await p.waitForSelector('#lembar .kartu');await p.locator('#lembar .kaki button').tap();await hilang('#lembar');ok((await p.locator('.trx').count())===2,'langsung kesimpan');await jeda(700);
+await T().tap();await M().locator('text=Ketik cepat').tap();await p.fill('#lembar textarea','sabun 15rb');await p.locator('#lembar .kaki button').tap();await p.waitForSelector('#lembar .kartu');await p.locator('#lembar .kaki button').tap();await hilang('#lembar');await jeda(700);
+{const r=await kotak('#roti'),t=await kotak('#tambah');ok(!!r&&t.y+t.height<=r.y+1,'kabar di bawah gak ketutup tombol tambah: '+JSON.stringify([r,t]))}
+await T().tap();await M().locator('text=Isi manual').tap();await p.waitForSelector('#lembar .kartu');for(const i of [0,1]){const f=p.locator('#lembar .kartu input:not([type=checkbox]):not([type=date])').nth(i);await f.focus();await naik();const a=await f.boundingBox(),c=await kotak('#lembar .kaki button');ok(a.y>=0&&a.y+a.height<=c.y+1&&await kena('#lembar .kaki button'),'isi manual, kolom '+(i+1)+': kolom dan tombol simpan kelihatan dua-duanya');if(!i)await p.screenshot({path:S+'tambah4.png'});await turun()}
+await p.goBack();await hilang('#lembar');
+await p.locator('.tab.aktif input[type=search], .tab.aktif #riwayat, .tab.aktif input:not([type=file])').first().focus();await naik();ok(!await p.locator('nav').isVisible()&&!await T().isVisible(),'nyari catatan: menu dan tombol tambah minggir');await turun();ok(await p.locator('nav').isVisible()&&await T().isVisible(),'keyboard ditutup: balik');await p.context().close();
+// browser yang cuma ngecilin bagian yang kelihatan
+p=await buka();await p.locator('#tambah').tap();await p.locator('#menu >> text=Ketik cepat').tap();await p.waitForSelector('#lembar textarea:focus');await p.evaluate(k=>{const v=visualViewport,h=innerHeight-k;Object.defineProperty(v,'height',{configurable:true,get:()=>h});v.dispatchEvent(new Event('resize'))},KB);await p.waitForTimeout(300);{const c=await p.locator('#lembar .kaki button').boundingBox();ok(c.y+c.height<=H-KB,'browser lama: tombolnya tetep naik')}
+await b.close();console.log(g?g+' GAGAL':'semua lolos');process.exit(0);

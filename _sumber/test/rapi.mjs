@@ -10,7 +10,7 @@ const br=await chromium.launch({env,executablePath:CHROME,args:['--no-sandbox','
 const c=await br.newContext({...devices['Pixel 7'],locale:'id-ID',timezoneId:'Asia/Jakarta',ignoreHTTPSErrors:true});await c.clock.install({time:new Date('2026-12-26T09:00:00+07:00')});
 const p=await c.newPage();p.setDefaultTimeout(12000);p.on('pageerror',e=>ok(false,'error '+e.message));p.on('dialog',x=>x.accept());
 const jeda=n=>p.waitForTimeout(n),tun=()=>p.waitForSelector('#lembar',{state:'hidden'}),tab=async t=>{await p.click('nav >> text='+t);await jeda(300)};
-const catat=async t=>{await p.click('text=Ketik cepat');await p.fill('#lembar textarea',t);await p.click('text=Lanjut cek');await p.click('.kaki button');await tun();await jeda(1000)};
+const catat=async t=>{await p.click('#tambah');await p.click('#menu >> text=Ketik cepat');await p.fill('#lembar textarea',t);await p.click('text=Lanjut cek');await p.click('.kaki button');await tun();await jeda(1000)};
 const hapus=async n=>{await p.locator('.trx',{hasText:n}).first().click();await p.click('text=Hapus catatan ini');await tun();await jeda(300)};
 const ubah=async(n,f)=>{await p.locator('.trx',{hasText:n}).first().click();await f();await p.click('text=Simpan perubahan');await tun();await jeda(1300)};
 const jml=v=>()=>p.locator('#lembar .jml').fill(v),nm=v=>()=>p.locator('.isian input').first().fill(v),brs=()=>jan.s.g.slice(34).filter(r=>r[0]!=='').map(r=>r[0]+' '+r[3]).join(', '),simp=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('catatan-pengeluaran-v1'))),roti=()=>p.locator('#roti').textContent();

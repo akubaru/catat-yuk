@@ -10,7 +10,7 @@ const br=await chromium.launch({env,executablePath:CHROME,args:['--no-sandbox','
 const c=await br.newContext({...devices['Pixel 7'],locale:'id-ID',timezoneId:'Asia/Jakarta',ignoreHTTPSErrors:true});await c.clock.install({time:new Date('2026-12-26T09:00:00+07:00')});
 const p=await c.newPage();p.setDefaultTimeout(12000);p.on('pageerror',e=>ok(false,'error '+e.message));p.on('dialog',x=>x.accept());
 const tun=()=>p.waitForSelector('#lembar',{state:'hidden'}),jeda=n=>p.waitForTimeout(n),tab=async t=>{await p.click('nav >> text='+t);await jeda(300)},tot=()=>p.locator('.tab.aktif .gede').textContent();
-const catat=async t=>{await p.click('text=Ketik cepat');await p.fill('#lembar textarea',t);await p.click('text=Lanjut cek');await p.click('.kaki button');await tun();await jeda(300)};
+const catat=async t=>{await p.click('#tambah');await p.click('#menu >> text=Ketik cepat');await p.fill('#lembar textarea',t);await p.click('text=Lanjut cek');await p.click('.kaki button');await tun();await jeda(300)};
 const hapus=async n=>{await p.locator('.trx',{hasText:n}).first().click();await p.click('text=Hapus catatan ini');await tun();await jeda(300)};
 const cd=await c.newCDPSession(p),sentuh=(ty,a)=>cd.send('Input.dispatchTouchEvent',{type:ty,touchPoints:a.map(([x,y])=>({x,y}))});
 const geser=async(n,dx,dy=0,pelan=30,lepas=true)=>{const l=p.locator('.trx',{hasText:n}).first();await l.scrollIntoViewIfNeeded();const b=await l.boundingBox(),x=b.x+b.width*.75,y=b.y+b.height/2;await sentuh('touchStart',[[x,y]]);for(let i=1;i<=10;i++){await sentuh('touchMove',[[x+dx*i/10,y+dy*i/10]]);await jeda(pelan)}if(lepas){await jeda(pelan*4);await sentuh('touchEnd',[]);await jeda(700)}};

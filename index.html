@@ -2,13 +2,13 @@
 <html lang="id" translate="no">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5I4vAt2uNxbI3SS/Qc0pDU76loktaJzcQBPCVF1j9Gk=' 'sha256-GR6jQcE8Hc8/R9Sk6MVNq73F3wacWzU4dWfSl6GK59M=' 'sha256-mZyhAcmx6CfIK75cT80GZsvQRzGvNDN5N33CRHzVeZ4=' 'wasm-unsafe-eval'; worker-src blob: 'self'; manifest-src 'self'; style-src 'sha256-b63LHARXLQ7ssLf3XGiaVDPCXe1CKP8YgJNGotZ/YJw='; img-src blob: data: 'self'; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5I4vAt2uNxbI3SS/Qc0pDU76loktaJzcQBPCVF1j9Gk=' 'sha256-GR6jQcE8Hc8/R9Sk6MVNq73F3wacWzU4dWfSl6GK59M=' 'sha256-1Ey4DDEPvAu7Ac/CjV6fzelfo+0rbKidbGkXalvSqZc=' 'wasm-unsafe-eval'; worker-src blob: 'self'; manifest-src 'self'; style-src 'sha256-MzfNfFbxs/2Gm2H6QRX3fUTv5cuX3a7czqhV5NkY3vE='; img-src blob: data: 'self'; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="google" content="notranslate">
 <meta name="theme-color" content="#eef3f1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<meta name="rilis" content="cfbc4e4b5334">
+<meta name="rilis" content="235a0bc668c7">
 <title>Catat Yuk</title>
 <style>:root{color-scheme:light dark;--h:165;--pegas-cepat:linear(0,0.038,0.133,0.262,0.405,0.549,0.682,0.799,0.895,0.971,1.026,1.063,1.085,1.094,1.094,1.087,1.076,1.063,1.049,1.036,1.024,1.014,1.006,1,0.995,0.993,0.991,0.991,0.991,0.992,0.993,0.995,1);--lama-cepat:330ms;--pegas-biasa:linear(0,0.025,0.087,0.173,0.27,0.37,0.469,0.56,0.644,0.718,0.781,0.835,0.879,0.915,0.944,0.966,0.983,0.995,1.004,1.009,1.013,1.015,1.015,1.015,1.014,1.013,1.011,1.01,1.008,1.007,1.005,1.004,1);--lama-biasa:390ms;--pegas-pelan:linear(0,0.023,0.082,0.165,0.261,0.364,0.466,0.564,0.655,0.735,0.806,0.866,0.915,0.955,0.986,1.009,1.025,1.036,1.043,1.046,1.046,1.044,1.04,1.036,1.032,1.027,1.022,1.018,1.014,1.011,1.008,1.005,1);--lama-pelan:510ms;--pegas-efek:linear(0,0.026,0.09,0.173,0.264,0.355,0.442,0.522,0.594,0.657,0.713,0.76,0.801,0.835,0.864,0.888,0.908,0.925,0.939,0.95,0.96,0.967,0.973,0.979,0.983,0.986,0.989,0.991,0.993,0.994,0.995,0.996,1);--lama-efek:200ms;
 --latar:oklch(.955 .012 var(--h));--kertas:oklch(.995 .003 var(--h));--isian:oklch(.94 .017 var(--h));--tinta:oklch(.23 .02 var(--h));--redup:oklch(.45 .028 var(--h));--garis:oklch(.82 .02 var(--h));
@@ -72,6 +72,15 @@ nav button[aria-current=page]{color:var(--utama-t)}
 .pil{will-change:transform;position:absolute;left:6px;top:6px;bottom:6px;width:calc((100% - 12px)/3);border-radius:var(--sudut-5);background:var(--utama)}
 nav[data-di="1"] .pil{transform:translateX(100%)}
 nav[data-di="2"] .pil{transform:translateX(200%)}
+/* Tombol tambah melayang di atas menu, cuma di tab Catat. */
+.tb.tambah,.menu .tb.bulat{width:64px;min-height:64px;border-radius:var(--sudut-4)}
+.tb.tambah{position:fixed;right:max(16px,calc(50% - 284px));bottom:calc(100px + env(safe-area-inset-bottom));z-index:5;box-shadow:0 2px 10px #0003}
+body:has(#roti:not([hidden])) .tambah{translate:0 var(--naik)}
+nav:not([data-di="0"])~.tambah,.ngetik .tambah{scale:0;visibility:hidden}
+.ngetik nav{display:none}
+.menu{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-end;gap:8px;overflow-y:auto;padding:16px max(16px,calc(50% - 284px)) calc(100px + env(safe-area-inset-bottom));background:color-mix(in oklch,var(--latar) 88%,transparent)}
+.menu .tb{flex:none;min-height:60px}
+#riwayat{padding-bottom:72px}
 .hari{margin-top:22px;position:relative}
 section.hari{content-visibility:auto;contain-intrinsic-size:auto 260px}
 /* Selama baris digeser, bagian per hari gak boleh motong isinya. */
@@ -94,7 +103,10 @@ section.hari{content-visibility:auto;contain-intrinsic-size:auto 260px}
 .lembar{position:fixed;inset:0;background:var(--latar);overflow-y:auto;z-index:10;overscroll-behavior:contain}
 .lembar-isi{padding-bottom:calc(130px + env(safe-area-inset-bottom))}
 .lembar-k{position:sticky;top:0;z-index:2;background:var(--latar);display:flex;align-items:center;gap:14px;padding:12px 16px;max-width:600px;margin:0 auto}
-.kaki{position:fixed;inset:auto 0 0;padding:28px 16px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--latar) 34%);pointer-events:none}
+.lembar{scroll-padding:80px 0 130px}
+.ngetik .kaki{padding:16px 16px 10px}
+.ngetik .kaki .tb{min-height:56px}
+.kaki{position:fixed;inset:auto 0 var(--papan,0px);padding:28px 16px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--latar) 34%);pointer-events:none}
 .kaki>div{max-width:568px;margin:0 auto;pointer-events:auto}
 .grup{margin:20px 4px 10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .grup select{min-height:48px;border-radius:var(--sudut-4);border:0;background:var(--nada);color:var(--nada-t);padding:4px 14px;font-size:var(--tulis-2);font-weight:600}
@@ -169,6 +181,7 @@ summary{min-height:48px;display:flex;align-items:center;color:var(--utama);font-
 .trx:active{border-radius:var(--sudut-4);transform:scale(.98)}
 .potong:active{border-radius:var(--sudut-5);transform:scale(.97)}
 .warna button:active{transform:scale(.88)}
+.tambah{transition:translate var(--lama-cepat) var(--pegas-cepat),scale var(--lama-cepat) var(--pegas-cepat),visibility var(--lama-efek),transform var(--lama-cepat) var(--pegas-cepat)}
 .pil{transition:transform var(--lama-biasa) var(--pegas-biasa)}
 nav button:active .ikon{scale:.8}
 nav .ikon{transition:scale var(--lama-cepat) var(--pegas-cepat)}
@@ -247,6 +260,8 @@ h2+.beda{border-top:0}
 <body>
 <main id="isi"></main>
 <nav aria-label="Menu utama" data-di="0"><i class="pil"></i><button data-tab="catat"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9.5 8h5M9.5 12h5"/></svg><span>Catat</span></button><button data-tab="ringkas"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-6M12 20V4M19 20v-9"/></svg><span>Ringkasan</span></button><button data-tab="data"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.500v5"/></svg><span>Setelan</span></button></nav>
+<button id="tambah" class="tb bulat utama tambah" type="button" aria-haspopup="dialog"></button>
+<div id="menu" class="menu" role="dialog" aria-modal="true" hidden></div>
 <div id="lembar" class="lembar" role="dialog" aria-modal="true" aria-label="Isi catatan" hidden></div>
 <div id="lihat" class="lihat" role="dialog" aria-modal="true" aria-label="Lihat gambar" hidden></div>
 <div id="roti" class="roti" role="status" hidden></div>
@@ -945,7 +960,7 @@ var Bahasa = {
     'Catatan baru': 'New entry', 'Transfer ke bank lain?': 'Transfer to another bank?', 'Tambah biaya admin {0}': 'Add {0} admin fee', 'Biaya admin ditambahin jadi baris sendiri.': 'Admin fee added as its own row.', 'Ada biaya {0}, belum dihitung.': 'There\'s a {0} fee, not counted yet.', 'Tambahin': 'Add it',
     'tebakan, cek lagi': 'a guess, please check', 'kayak sebelumnya': 'same as before', 'ikut pilihanmu': 'follows your choice', 'Kayaknya nabung. Ke mana?': 'Looks like savings. Where to?', 'Bukan pengeluaran': 'Not spending', 'Cuma pindah antar rekening sendiri? Pilih Bukan pengeluaran, nanti gak dicatat.': 'Just moving money between your own accounts? Choose Not spending and it won\'t be logged.', 'Cari di Google': 'Search Google', '{0} baris lain dengan nama sama ikut diisi.': '{0} other {0:row|rows} with the same name filled in too.', 'Gak dihitung, lain kali juga.': 'Not counted, now and next time.',
     'Cara baca gambar {0}': 'How to read image {0}', 'Daftar mutasi': 'Statement list', 'Satu struk': 'Single receipt', 'Gambar {0}': 'Image {0}', 'Hasil baca': 'Result', 'Gak ada nominal yang kebaca di gambar ini. Coba ganti cara bacanya di atas, atau isi manual lewat tombol di bawah.': 'No amounts found in this image. Try another reading mode above, or enter it manually with the button below.',
-    'Isi dulu jumlah dan tanggal yang ditandai merah.': 'Fill in the amounts and dates marked in red first.', 'Catatan pertama tersimpan. Coba tutup halaman ini lalu buka lagi. Kalau catatannya masih ada, simpanan di HP-mu aman.': 'First entry saved. Try closing this page and opening it again. If the entry is still there, storage on your phone works.', '{0} catatan disimpan.': '{0} {0:entry|entries} saved.', 'Cek dulu': 'Check first', 'Cocokin sama gambarnya, betulin yang salah, terus simpan. Tekan gambarnya buat ngebesarin.': 'Compare with the image, fix anything wrong, then save. Tap the image to enlarge it.', 'Tambah catatan lain': 'Add another entry', 'Catatan ini belum disimpan. Tutup aja?': 'These entries aren\'t saved. Close anyway?',
+    'Tambah catatan': 'Add entry', 'Tutup pilihan': 'Close options', 'Isi dulu jumlah dan tanggal yang ditandai merah.': 'Fill in the amounts and dates marked in red first.', 'Catatan pertama tersimpan. Coba tutup halaman ini lalu buka lagi. Kalau catatannya masih ada, simpanan di HP-mu aman.': 'First entry saved. Try closing this page and opening it again. If the entry is still there, storage on your phone works.', '{0} catatan disimpan.': '{0} {0:entry|entries} saved.', 'Cek dulu': 'Check first', 'Cocokin sama gambarnya, betulin yang salah, terus simpan. Tekan gambarnya buat ngebesarin.': 'Compare with the image, fix anything wrong, then save. Tap the image to enlarge it.', 'Tambah catatan lain': 'Add another entry', 'Catatan ini belum disimpan. Tutup aja?': 'These entries aren\'t saved. Close anyway?',
     // Jawaban dari skrip di Google. Skripnya gak ikut diubah biar gak perlu dipasang ulang.
     'Sheet-nya lagi dipakai kiriman lain. Coba lagi sebentar.': 'The sheet is busy with another send. Try again in a moment.', 'Kuncinya gak cocok.': 'The key doesn\'t match.', 'Skrip ini udah terpasang ke HP atau Chrome lain.': 'This script is already connected to another phone or Chrome.', 'Isi dulu kode sambungnya. Kodenya didapat dari fungsi kodeSambung di skrip.': 'Enter the connection code first. Get it by running kodeSambung in the script.', 'Kode sambungnya udah gak berlaku. Jalankan kodeSambung lagi.': 'That connection code is no longer valid. Run kodeSambung again.', 'Kode sambungnya salah. Habis 5 kali salah, kodenya hangus.': 'Wrong connection code. After 5 wrong tries the code stops working.', 'Sambungannya udah gak berlaku. Sambungin ulang pakai kode sambung.': 'This connection is no longer valid. Reconnect with a connection code.', 'Permintaannya gak dikenal.': 'Unknown request.', 'Jumlah barisnya gak wajar.': 'The number of rows looks wrong.', 'Baris tujuannya ternyata udah ada isinya, jadi gak ada yang ditulis.': 'The target rows already have content, so nothing was written.', 'Belum ada file yang namanya kayak "Keuangan Januari 2027 (25 Des - 24 Jan)".': 'No file found with a name like "Keuangan Januari 2027 (25 Des - 24 Jan)".'
   },
@@ -1685,7 +1700,7 @@ var Sheet = (function () {
   var POS = ['Sewa', 'Uang istri', 'Orang tua', 'Cicilan utang', 'BPJS', 'Internet', 'Listrik', 'Air', 'YouTube Premium', 'Dapur & makan', 'Kebutuhan bayi', 'Transportasi', 'Kebutuhan rumah', 'Laundry', 'Jasa bersih-bersih', 'Hiburan & pribadi'];
   var TABUNGAN = ['Dana darurat', 'Tabungan anak', 'Dana tahunan'];
   var BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'], HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-  var VERSI = '1.22 (27 Des 2026)';
+  var VERSI = '1.23 (27 Des 2026)';
   var KUNCI = 'catatan-pengeluaran-v1', TANPA = 'Belum ada pos', WARNA = { Hijau: 165, Biru: 255, Ungu: 300, Merah: 20, Kuning: 85, Laut: 210 };
   var $ = function (id) { return document.getElementById(id); };
   var berkas = $('berkas'), berkas2 = $('berkas2'), kamera = $('kamera'), galeri = $('galeri');
@@ -1816,7 +1831,7 @@ var Sheet = (function () {
   document.addEventListener('click', function (e) { if (e.isTrusted && e.target.closest && e.target.closest('button, a, label, summary, select, .trx')) getar('pencet'); }, true);
   function roti(t, aksi, f, soalPos) { // soalPos: isinya peringatan anggaran, jangan ditimpa kabar kiriman
     rotiPos = !!soalPos;
-    var r = $('roti'); clearTimeout(jam); r.replaceChildren(el('span', { teks: t }), aksi ? tb(aksi, '', function () { tutupRoti(); f(); }) : ''); rotiKe++; r.getAnimations().forEach(function (a) { a.cancel(); }); r.inert = false; r.hidden = false; gerak(r, [{ transform: 'translateY(120%) scale(.9)', opacity: 0 }, { transform: 'none', opacity: 1 }], 'cepat');
+    var r = $('roti'); clearTimeout(jam); r.replaceChildren(el('span', { teks: t }), aksi ? tb(aksi, '', function () { tutupRoti(); f(); }) : ''); rotiKe++; r.getAnimations().forEach(function (a) { a.cancel(); }); r.inert = false; r.hidden = false; tambah.style.setProperty('--naik', -(r.offsetHeight + 12) + 'px'); gerak(r, [{ transform: 'translateY(120%) scale(.9)', opacity: 0 }, { transform: 'none', opacity: 1 }], 'cepat');
     jam = setTimeout(tutupRoti, aksi ? 8000 : 4000);
   }
   // Selama hilangnya masih jalan, tombolnya udah gak bisa dipencet, jadi Urungkan gak kejadian dua kali.
@@ -1865,7 +1880,7 @@ var Sheet = (function () {
   // Bagian yang ditulis langsung di halaman.html. Sisanya ikut ganti waktu digambar ulang.
   function bahasai() {
     Bahasa.kini = data.bahasa === 'en' ? 'en' : 'id'; Bahasa.sebut = function (p) { return punya(data.nama, p) ? data.nama[p] : ''; }; document.documentElement.lang = Bahasa.kini;
-    var n = document.querySelector('nav'), t = { catat: 'Catat', ringkas: 'Ringkasan', data: 'Setelan' }; n.setAttribute('aria-label', tr('Menu utama'));
+    var n = document.querySelector('nav'), t = { catat: 'Catat', ringkas: 'Ringkasan', data: 'Setelan' }; n.setAttribute('aria-label', tr('Menu utama')); isiMenu();
     n.querySelectorAll('button').forEach(function (b) { b.querySelector('span').textContent = tr(t[b.dataset.tab]); });
     $('lembar').setAttribute('aria-label', tr('Isi catatan')); $('lihat').setAttribute('aria-label', tr('Lihat gambar'));
   }
@@ -1879,14 +1894,28 @@ var Sheet = (function () {
     var umur = data.trx.filter(function (t) { return t.ubah > data.cadangan; }).length;
     if (umur >= 15 && Date.now() - data.cadangan > 7 * 864e5) return el('div', { kelas: 'info' }, tr('Ada {0} catatan yang belum masuk cadangan. ', umur), tb(tr('Simpan cadangan'), 'teks', simpanCadangan));
   }
+  // ---------- Tombol tambah: cara nyatat selain screenshot ----------
+  var menu = $('menu'), tambah = $('tambah');
+  function isiMenu() {
+    tambah.setAttribute('aria-label', tr('Tambah catatan')); tambah.replaceChildren(ikon('tambah')); menu.setAttribute('aria-label', tr('Tambah catatan'));
+    var dariFoto = function (ik, t, inp) { return el('label', { kelas: 'tb wadah pilih-g' }, ikon(ik), el('span', { teks: t }), inp); };
+    menu.replaceChildren(dariFoto('kamera', tr('Foto struk'), kamera), dariFoto('gambar', tr('Struk dari galeri'), galeri), tb(tr('Ketik cepat'), 'wadah', ketikCepat, null, 'kilat'),
+      tb(tr('Isi manual'), 'wadah', function () { tinjau([{ item: [kosongan()] }]); }, null, 'pena'), tb('', 'bulat utama', function () { tutup(); }, { 'aria-label': tr('Tutup pilihan') }, 'tutup'));
+  }
+  function menuBuka() { return lapis.length === 1 && lapis[0].e === menu; }
+  function bukaMenu() {
+    if (lapis.length) return; tutupRoti();
+    tumpuk(menu, null, function () { menu.hidden = true; tambah.focus({ preventScroll: true }); });
+    var b = Array.from(menu.children), x = b.pop(); x.focus({ preventScroll: true }); gerak(x, [{ transform: 'rotate(-45deg)' }, { transform: 'none' }], 'cepat');
+    b.reverse().forEach(function (t, i) { gerak(t, [{ transform: 'translateY(24px) scale(.8)', opacity: 0 }, { transform: 'none', opacity: 1 }], 'cepat', { delay: i * 25 }); });
+  }
+  tambah.addEventListener('click', bukaMenu); menu.addEventListener('click', function (e) { if (e.target === menu) tutup(); });
   function layarCatat() {
     var kini = iso(new Date()), hari = data.trx.filter(function (t) { return t.tgl === kini; }), per = periode(0), bln = data.trx.filter(per.ada), hA = hitungAnggaran();
     var isi = [peringatan(),
       el('header', { kelas: 'atas' }, el('p', { kelas: 'label', teks: tr('Hari ini') }), el('p', { kelas: 'gede angka', id: 'gede', teks: rp(jumlah(belanja(hari))) }), el('p', { kelas: 'kecil', teks: tr('Periode ini {0}', dua(bln)) }), hA && hA.hAng ? el('p', { kelas: 'kecil' + (hA.masih < 0 ? ' lebih-t' : ''), id: 'jatah', teks: hA.masih >= 0 ? tr('Jatah harian masih {0} dari {1}', rp(hA.masih), rp(hA.jatah)) : tr('Jatah harian kelewat {0} dari {1}', rp(-hA.masih), rp(hA.jatah)) }) : ''),
       el('label', { kelas: 'tb utama besar pilih-g' }, ikon('gambar'), el('span', { teks: tr('Pilih screenshot') }), berkas),
-      el('div', { kelas: 'sambung' }, el('label', { kelas: 'tb nada pilih-g' }, ikon('kamera'), el('span', { teks: tr('Foto struk') }), kamera), el('label', { kelas: 'tb nada pilih-g' }, ikon('gambar'), el('span', { teks: tr('Struk dari galeri') }), galeri)),
-      el('div', { kelas: 'info petunjuk', id: 'petunjuk', hidden: true }),
-      el('div', { kelas: 'sambung' }, tb(tr('Isi manual'), 'nada', function () { tinjau([{ item: [kosongan()] }]); }, null, 'pena'), tb(tr('Ketik cepat'), 'nada', ketikCepat, null, 'kilat'))];
+      el('div', { kelas: 'info petunjuk', id: 'petunjuk', hidden: true })];
     if (S.url) {
       var bk = belumKirim().length + antrean();
       isi.push(el('div', { kelas: 'sambung sheet' }, tb(bk ? tr('Kirim {0} ke sheet', bk) : tr('Udah kekirim semua'), bk ? 'wadah' : 'nada', bukaKirim, { disabled: !bk }), tb(tr('Lihat sheet'), 'nada', bukaSheet)));
@@ -2503,15 +2532,17 @@ var Sheet = (function () {
   // ---------- Lapisan: lembar isian dan penampil gambar. Tombol balik HP nutup yang paling atas ----------
   var lapis = [], abaikan = 0, dariBalik = false;
   function tumpuk(e, jaga, lepas) {
-    var l = { e: e, jaga: jaga, lepas: lepas, riwayat: false }; lapis.push(l); e.hidden = false; e.inert = false; document.body.style.overflow = 'hidden'; $('isi').inert = true; document.querySelector('nav').inert = true;
-    try { history.pushState({ lapis: lapis.length }, ''); l.riwayat = true; } catch (g) {}
+    var l = { e: e, jaga: jaga, lepas: lepas, riwayat: false }, m = menuBuka() && lapis.pop();
+    if (m) m.lepas(); // pilihan dari tombol tambah: lembarnya nerusin riwayat menunya, jadi tombol kembali tetep sekali pencet
+    lapis.push(l); e.hidden = false; e.inert = false; document.body.style.overflow = 'hidden'; $('isi').inert = true; document.querySelector('nav').inert = tambah.inert = true;
+    if (m && m.riwayat) l.riwayat = true; else try { history.pushState({ lapis: lapis.length }, ''); l.riwayat = true; } catch (g) {}
     return l;
   }
   function tutup(paksa) {
     var l = lapis[lapis.length - 1]; if (!l) return true;
     if (!paksa && l.jaga && l.jaga() === false) return false;
     lapis.pop(); if (!dariBalik && l.riwayat) { abaikan++; history.back(); }
-    if (!lapis.length) { document.body.style.overflow = ''; $('isi').inert = false; document.querySelector('nav').inert = false; }
+    if (!lapis.length) { document.body.style.overflow = ''; $('isi').inert = false; document.querySelector('nav').inert = tambah.inert = false; }
     l.lepas(); return true;
   }
   addEventListener('popstate', function () { if (abaikan) { abaikan--; return; } var l = lapis[lapis.length - 1]; if (!l) return; dariBalik = true; if (!tutup()) try { history.pushState({ lapis: lapis.length }, ''); } catch (e) {} dariBalik = false; });
@@ -2682,8 +2713,9 @@ var Sheet = (function () {
     inp.addEventListener('click', function () {
       var muncul = false, ada = function () { muncul = true; }, ev = [[window, 'blur'], [document, 'visibilitychange'], [inp, 'change'], [inp, 'cancel']];
       ev.forEach(function (x) { x[0].addEventListener(x[1], ada, { once: true }); });
-      setTimeout(function () { ev.forEach(function (x) { x[0].removeEventListener(x[1], ada); }); var p = $('petunjuk'); if (muncul || !p || !document.hasFocus() || lapis.length) return; p.replaceChildren(tr('Pemilih gambarnya gak muncul? '), tb(tr('Coba cara lain'), 'teks', caraLain)); p.hidden = false; gerak(p, [{ transform: 'scale(.92)', opacity: 0 }, { transform: 'none', opacity: 1 }], 'cepat'); }, 2500);
+      setTimeout(function () { ev.forEach(function (x) { x[0].removeEventListener(x[1], ada); }); var p = $('petunjuk'); if (muncul || !p || !document.hasFocus() || (lapis.length && !menuBuka())) return; if (menuBuka()) tutup(); p.replaceChildren(tr('Pemilih gambarnya gak muncul? '), tb(tr('Coba cara lain'), 'teks', caraLain)); p.hidden = false; gerak(p, [{ transform: 'scale(.92)', opacity: 0 }, { transform: 'none', opacity: 1 }], 'cepat'); }, 2500);
     });
+    inp.addEventListener('cancel', function () { if (menuBuka()) tutup(); });
     inp.addEventListener('change', function () { var f = Array.from(inp.files); inp.value = ''; if (f.length) bacaBerkas(f, inp === kamera || inp === galeri); });
   }
   function caraLain() {
@@ -2941,6 +2973,19 @@ var Sheet = (function () {
   }
   pasangAplikasi();
 
+  // ---------- Keyboard: tombol di bawah lembar naik ke atasnya, dan menu utama minggir dulu ----------
+  (function () {
+    var penuh = 0, lebar = 0, v = window.visualViewport, akar = document.documentElement;
+    function ukur() {
+      if (innerWidth !== lebar) { lebar = innerWidth; penuh = 0; } penuh = Math.max(penuh, innerHeight);
+      // Browser yang gak ngecilin halamannya: tinggi keyboard dihitung dari bagian yang masih kelihatan.
+      var tutupan = v && v.scale < 1.05 ? Math.max(0, Math.round(innerHeight - v.height - v.offsetTop)) : 0, a = document.activeElement, f = a && /^(INPUT|TEXTAREA)$/.test(a.tagName);
+      var ngetik = !!f && penuh - innerHeight + tutupan > 140, baru = ngetik && !akar.classList.contains('ngetik');
+      akar.style.setProperty('--papan', (ngetik ? tutupan : 0) + 'px'); akar.classList.toggle('ngetik', ngetik);
+      if (baru && lapis.length) a.scrollIntoView({ block: 'nearest' });
+    }
+    ukur(); addEventListener('resize', ukur); if (v) { v.addEventListener('resize', ukur); v.addEventListener('scroll', ukur); }
+  })();
   // ---------- Mulai ----------
   document.querySelector('nav').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) buka(b.dataset.tab); });
   jagaPemilih(berkas); jagaPemilih(berkas2); jagaPemilih(kamera); jagaPemilih(galeri); pasangGeser(panel.catat);

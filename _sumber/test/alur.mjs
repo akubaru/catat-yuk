@@ -9,13 +9,13 @@ const p=await cx.newPage();const req=[],err=[];
 p.on('request',r=>req.push(r.url().slice(0,80)));p.on('pageerror',e=>err.push(e.message));p.on('console',m=>{if(m.type()=='error'||m.type()=='warning')err.push(m.text())});p.on('dialog',d=>d.accept());
 await p.goto(F);await p.waitForSelector('text=Pilih screenshot');await p.screenshot({path:S+'1-awal.png'});
 // manual
-await p.click('text=Isi manual');await p.fill('#lembar input[type=text] >> nth=0','Galon air');await p.locator('.jml').fill('20000');ok(await p.locator('.jml').inputValue()=='20.000','format ribuan');
+await p.click('#tambah');await p.click('#menu >> text=Isi manual');await p.fill('#lembar input[type=text] >> nth=0','Galon air');await p.locator('.jml').fill('20000');ok(await p.locator('.jml').inputValue()=='20.000','format ribuan');
 await p.locator('.isian select').selectOption('Kebutuhan rumah');await p.screenshot({path:S+'2-manual.png'});await p.click('.kaki button');await p.waitForSelector('text=Catatan pertama tersimpan');
 ok(await p.locator('.trx').count()==1,'catatan manual tersimpan');
 // tutup & buka lagi
 await p.reload();ok(await p.locator('.trx').count()==1,'masih ada setelah dibuka lagi');
 // ketik cepat
-await p.click('text=Ketik cepat');await p.fill('#lembar textarea','bakso 30rb, parkir 5rb\nlistrik 1,5jt kemarin');await p.click('text=Lanjut cek');ok(await p.locator('.kartu').count()==3,'ketik cepat jadi 3');await p.click('.kaki button');ok(await p.locator('.trx').count()==4,'4 catatan');
+await p.click('#tambah');await p.click('#menu >> text=Ketik cepat');await p.fill('#lembar textarea','bakso 30rb, parkir 5rb\nlistrik 1,5jt kemarin');await p.click('text=Lanjut cek');ok(await p.locator('.kartu').count()==3,'ketik cepat jadi 3');await p.click('.kaki button');ok(await p.locator('.trx').count()==4,'4 catatan');
 // screenshot
 await p.setInputFiles('#berkas',['test/contoh/01-mbca.png','test/contoh/06-qrisB.png']);await p.screenshot({path:S+'3-baca.png'});
 await p.waitForSelector('h1:text-is("Cek dulu")',{timeout:60000});await p.waitForTimeout(500);await p.screenshot({path:S+'4-cek.png'});

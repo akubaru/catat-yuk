@@ -94,31 +94,37 @@ var Pembaca = (function () {
     kv.width = Math.max(1, Math.round(W * kc)); kv.height = Math.max(1, Math.round(H * kc)); cx = kv.getContext('2d', { willReadFrequently: true }); cx.imageSmoothingQuality = 'high'; cx.drawImage(sb, 0, 0, kv.width, kv.height);
     var kertas = cariKertas(cx.getImageData(0, 0, kv.width, kv.height).data, kv.width, kv.height).map(function (k) { return { x: k.x / kc, y: k.y / kc, w: k.w / kc * 1.05, h: k.h / kc * 1.02, sudut: k.sudut, garis: k.garis.map(function (p) { return [p[0] / kc, (p[1] + 0.5) / kc]; }), warna: 'rgb(' + k.warna + ')' }; });
     lihat({ apa: 'foto', url: g.url, w: W, h: H, kertas: kertas });
+    var utuhnya = function (k) { var cs = Math.abs(Math.cos(k.sudut)), sn = Math.abs(Math.sin(k.sudut)); return { x: W / 2, y: H / 2, w: W * cs + H * sn, h: H * cs + W * sn, sudut: k.sudut, garis: [[0, 0], [W, 0], [W, H], [0, H]], warna: '#888', olah: k.olah }; }, sebab = [];
+    if (!kertas.length) kertas = [utuhnya({ sudut: 0 })];
+    try {
     try { await siap; } catch (e) { throw e.message === 'batal' ? e : salah('mesin', e); }
-    var gelar = function (k, lebar, tinggi) { // gambar satu kertas di kanvas: lurus, yang di luar kertas ditutup
+    var gelar = function (k, lebar, tinggi, cerah) { // gambar satu kertas di kanvas: lurus, yang di luar kertas ditutup
       var s = Math.min(3, lebar / k.w, tinggi / k.h), lw = Math.round(k.w * s), lh = Math.round(k.h * s);
-      kv.width = lw; kv.height = lh; cx = kv.getContext('2d', { willReadFrequently: true }); cx.fillStyle = k.warna; cx.fillRect(0, 0, lw, lh); cx.imageSmoothingQuality = 'high';
-      cx.translate(lw / 2, lh / 2); cx.rotate(-k.sudut); cx.scale(s, s); cx.translate(-k.x, -k.y); cx.beginPath(); k.garis.forEach(function (p) { cx.lineTo(p[0], p[1]); }); cx.clip(); cx.drawImage(sb, 0, 0); return s;
+      kv.width = lw; kv.height = lh; cx = kv.getContext('2d', { willReadFrequently: true }); cx.filter = 'none'; cx.fillStyle = k.warna; cx.fillRect(0, 0, lw, lh); cx.imageSmoothingQuality = 'high';
+      cx.translate(lw / 2, lh / 2); cx.rotate(-k.sudut); cx.scale(s, s); cx.translate(-k.x, -k.y); cx.beginPath(); k.garis.forEach(function (p) { cx.lineTo(p[0], p[1]); }); cx.clip(); if (cerah) cx.filter = 'brightness(' + cerah + ')'; cx.drawImage(sb, 0, 0); cx.filter = 'none'; return s;
     };
     var potret = async function (k, lebar, psm) {
       var s = gelar(k, lebar, 6000), lw = kv.width, lh = kv.height, c = Math.cos(k.sudut), e = Math.sin(k.sudut);
-      var kata = await suruh({ apa: 'baca', abu: ratakan(cx.getImageData(0, 0, lw, lh).data, lw, lh, true), w: lw, h: lh, psm: psm });
+      var px = cx.getImageData(0, 0, lw, lh).data; if (!k.mutu && k.warna !== '#888') { k.mutu = mutuFoto(px, lw, lh, k.w); if (window.UJI) UJI.push(k.mutu); }
+      var kata = await suruh({ apa: 'baca', abu: k.olah ? jernihkan(px, lw, lh, k.olah[0], k.olah[1]) : ratakan(px, lw, lh, true), w: lw, h: lh, psm: psm });
       kata.forEach(function (q) { var a = (q.x0 + q.x1 - lw) / 2 / s, b = (q.y0 + q.y1 - lh) / 2 / s; q.asal = [k.x + a * c - b * e, k.y + a * e + b * c, (q.y1 - q.y0) / 2 / s]; });
       return kata;
     };
     var jelas = function (kata) { return kata.filter(function (q) { return q.c > 70 && /[A-Za-z]{3}|\d{3}/.test(q.t); }).length; };
     for (var i = 0; i < kertas.length; i++) {
       var k = kertas[i], baca = [], maju = function (n) { if (kabar) kabar((i + n / 3) / kertas.length); }; maju(0);
-      var kt = await potret(k, 900, 6);
+      var kt = await potret(k, 900, 6), mutu = k.mutu ? k.mutu.m : [];
+      // Hampir gak ada yang kebaca: gambarnya dijernihin dulu, dan cara yang paling manjur dipakai seterusnya.
+      if (jelas(kt) < 12) { lihat({ apa: 'jernih', mutu: mutu }); for (var o = 0; o < 2; o++) { var kj = Object.assign({}, k, { olah: [[1, 0], [1, 8]][o] }), kh = await potret(kj, 900, 6); if (jelas(kh) > jelas(kt) + 2) { kt = kh; k = kj; } } }
       for (var p = 1; p < 4 && jelas(kt) < 6; p++) { // fotonya rebah atau kebalik
-        var r = Object.assign({}, k, p < 3 ? { w: k.h, h: k.w, sudut: k.sudut + (p === 1 ? 1 : -1) * Math.PI / 2 } : { sudut: k.sudut + Math.PI });
+        var r = Object.assign({}, k, p < 3 ? { w: k.h, h: k.w, sudut: k.sudut + (p === 1 ? 1 : -1) * Math.PI / 2 } : { sudut: k.sudut + Math.PI }, { olah: k.olah || [1, 0] });
         var kr = await potret(r, 900, 6); if (jelas(kr) >= 6) { kt = kr; k = r; }
       }
-      if (jelas(kt) < 4) continue;
+      if (jelas(kt) < 4) { sebab = sebab.concat(mutu); continue; }
       baca.push(kt); maju(1);
       var m = Math.atan(Urai.miring(kt)); if (Math.abs(m) > 0.008 && Math.abs(m) < 0.35) k.sudut += m;
       // Kertasnya disimpen sebentar buat ditunjukin. Letak tiap kata disamain ke gambar ini.
-      var gs = gelar(k, 900, 3600), rapi = { w: kv.width, h: kv.height }, bl = await new Promise(function (ok) { kv.toBlob(ok, 'image/jpeg', 0.85); }); rapi.url = URL.createObjectURL(bl); url.push(rapi.url);
+      var gs = gelar(k, 900, 3600, k.mutu && k.mutu.terang < 110 ? Math.min(8, 190 / Math.max(8, k.mutu.terang)).toFixed(2) : 0), rapi = { w: kv.width, h: kv.height }, bl = await new Promise(function (ok) { kv.toBlob(ok, 'image/jpeg', 0.85); }); rapi.url = URL.createObjectURL(bl); url.push(rapi.url);
       var pasang = function (kata) { kata.forEach(function (q) { var y = rapi.h / 2 + ((q.asal[1] - k.y) * Math.cos(k.sudut) - (q.asal[0] - k.x) * Math.sin(k.sudut)) * gs, t = q.asal[2] * gs; q.ya = y - t; q.yz = y + t; }); return kata; };
       pasang(kt); lihat({ apa: 'lurus', no: i, foto: rapi, kertas: k, w: W, h: H });
       var ulang = [1080, 740, 1240], u;
@@ -126,15 +132,17 @@ var Pembaca = (function () {
       u = Urai.gabungKasir(baca);
       // Belum meyakinkan: mungkin kertasnya kepotong bayangan. Fotonya dibaca utuh juga, terus ikut diadu.
       if (kertas.length === 1 && (!u || !u.tanggal || u.yakin < 80)) {
-        var cs = Math.abs(Math.cos(k.sudut)), sn = Math.abs(Math.sin(k.sudut)), utuh = { x: W / 2, y: H / 2, w: W * cs + H * sn, h: H * cs + W * sn, sudut: k.sudut, garis: [[0, 0], [W, 0], [W, H], [0, H]], warna: '#888' };
+        var utuh = utuhnya(k);
         baca.push(pasang(await potret(utuh, Math.min(2200, 900 * utuh.w / k.w), 6)), pasang(await potret(utuh, Math.min(2200, 900 * utuh.w / k.w), 11))); u = Urai.gabungKasir(baca);
       }
       if (window.UJI) UJI.push(baca);
-      if (u) { u.foto = rapi; await lihat({ apa: 'hasil', item: u }); item.push(u); semua = semua.concat(baca[0]); }
+      if (!u) sebab = sebab.concat(mutu); if (u) { u.foto = rapi; if (!u.tanggal || u.yakin < 80) u.mutu = mutu; await lihat({ apa: 'hasil', item: u }); item.push(u); semua = semua.concat(baca[0]); }
     }
+    } catch (e) { url.forEach(function (x) { URL.revokeObjectURL(x); }); throw e; } // ditutup di tengah jalan
+    url.forEach(function (x) { if (!item.some(function (u) { return u.foto.url === x; })) URL.revokeObjectURL(x); });
     kv.width = kv.height = 0; if (bmp.close) bmp.close(); tidur = setTimeout(matikan, 90000);
-    if (item.length) return { kata: semua, w: W, h: H, jenis: 'kasir', item: item };
-    var h = await Pembaca.baca(g, kabar, true); return { kata: h.kata, w: h.w, h: h.h, jenis: 'kasir', item: Urai.urai(h.kata, { jenis: 'kasir' }).item };
+    if (item.length) return { kata: semua, w: W, h: H, jenis: 'kasir', item: item, sebab: sebab };
+    var h = await Pembaca.baca(g, kabar, true); return { kata: h.kata, w: h.w, h: h.h, jenis: 'kasir', item: Urai.urai(h.kata, { jenis: 'kasir' }).item, sebab: sebab };
   }
   function tujuh(L, w, h) { // angka paling kanan: garis atasnya lebar dan penuh, kakinya sempit
     var gelap = function (x, y) { return L[y * w + x] < 110; }, kol = [], x, y, a, z;

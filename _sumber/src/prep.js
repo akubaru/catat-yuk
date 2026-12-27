@@ -107,3 +107,35 @@ function empatSisi(tepi, k) {
   var u0 = Math.min.apply(0, U), u1 = Math.max.apply(0, U), t0 = Math.min.apply(0, T), t1 = Math.max.apply(0, T), u = (u0 + u1) / 2, t = (t0 + t1) / 2;
   return { garis: G, sudut: s, x: u * cs - t * es, y: u * es + t * cs, w: u1 - u0, h: t1 - t0 };
 }
+// Buat foto yang jelek: bintiknya dihalusin, yang buram ditajemin, terus terang-gelapnya diratain dan kontrasnya ditarik penuh.
+function jernihkan(px, w, h, halus, tajam) {
+  var n = w * h, L = new Float32Array(n), i;
+  for (i = 0; i < n; i++) L[i] = px[i * 4] * 0.3 + px[i * 4 + 1] * 0.59 + px[i * 4 + 2] * 0.11;
+  var kabur = function (a, r) { // rata-rata kotak, dua arah
+    var b = new Float32Array(n), c = new Float32Array(n), x, y, s, m = 2 * r + 1;
+    for (y = 0; y < h; y++) { s = 0; for (x = -r; x <= r; x++) s += a[y * w + Math.min(w - 1, Math.max(0, x))]; for (x = 0; x < w; x++) { b[y * w + x] = s / m; s += a[y * w + Math.min(w - 1, x + r + 1)] - a[y * w + Math.max(0, x - r)]; } }
+    for (x = 0; x < w; x++) { s = 0; for (y = -r; y <= r; y++) s += b[Math.min(h - 1, Math.max(0, y)) * w + x]; for (y = 0; y < h; y++) { c[y * w + x] = s / m; s += b[Math.min(h - 1, y + r + 1) * w + x] - b[Math.max(0, y - r) * w + x]; } }
+    return c;
+  };
+  if (halus) L = kabur(kabur(L, halus), halus);
+  if (tajam) { var k = kabur(kabur(L, tajam), tajam), t = new Float32Array(n); for (i = 0; i < n; i++) t[i] = L[i] + (L[i] - k[i]) * 2.5; L = t; }
+  // Latar: rata-rata sekitar, diulang tanpa tintanya.
+  var R = Math.round(w / 22), l1 = kabur(L, R), T = new Float32Array(n); for (i = 0; i < n; i++) T[i] = Math.max(L[i], l1[i]); var l2 = kabur(T, R), hs = new Uint32Array(1024), D = T, j = 0, a = 0, H = new Uint8Array(n);
+  for (i = 0; i < n; i++) { D[i] = Math.max(0, 1 - L[i] / Math.max(4, l2[i])); hs[Math.min(1023, D[i] * 1023 | 0)]++; }
+  for (i = 1023; i > 0 && j < n * 0.025; i--) j += hs[i]; a = Math.max(0.04, i / 1023); // segini gelapnya tinta
+  for (i = 0; i < n; i++) H[i] = 255 - Math.max(0, Math.min(1, (D[i] / a - 0.22) / 0.7)) * 255;
+  return H;
+}
+// Kenapa fotonya susah dibaca. Cuma dipakai buat ngasih tau, bacaannya sendiri gak tergantung ini.
+function mutuFoto(px, w, h, lebarAsli) {
+  var n = w * h, L = new Float32Array(n), i, x, y, s = [], g = [], b = [], putih = 0, m = [];
+  for (i = 0; i < n; i++) L[i] = px[i * 4] * 0.3 + px[i * 4 + 1] * 0.59 + px[i * 4 + 2] * 0.11;
+  for (y = 3; y < h - 3; y += 3) for (x = 4; x < w - 4; x += 3) { i = y * w + x; s.push(L[i]); if (L[i] > 251) putih++; }
+  var ke = function (a, f) { return a.sort(function (p, q) { return p - q; })[Math.min(a.length - 1, Math.floor(a.length * f))] || 0; };
+  var terang = ke(s, 0.6), tinta = Math.max(6, terang - ke(s, 0.02));
+  // Pinggir huruf yang tajam pindah dari terang ke gelap dalam beberapa titik aja. Dibandingin mendatar sama tegak, goyang bikin salah satunya landai.
+  for (y = 4; y < h - 4; y += 2) for (x = 4; x < w - 4; x += 2) { i = y * w + x; g.push(Math.abs(L[i + 1] + L[i + 2] - L[i - 1] - L[i - 2]) / 2); b.push(Math.abs(L[i + w] + L[i + 2 * w] - L[i - w] - L[i - 2 * w]) / 2); }
+  var tj = Math.min(ke(g, 0.985), ke(b, 0.985)) / tinta;
+  if (terang < 62) m.push('gelap'); if (lebarAsli < 330) m.push('jauh'); if (tj < 0.42) m.push('buram'); if (putih > s.length * 0.03 && terang < 225) m.push('silau');
+  return { m: m, terang: terang, tajam: tj, tinta: tinta };
+}

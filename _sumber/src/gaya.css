@@ -159,13 +159,13 @@ section.hari{content-visibility:auto;contain-intrinsic-size:auto 260px}
 .kartu{background:var(--kertas);border-radius:var(--sudut-1);padding:14px;margin-bottom:3px}
 .grup+.kartu,section>.kartu:first-child,.lembar-isi>.kartu{border-top-left-radius:var(--sudut-4);border-top-right-radius:var(--sudut-4)}
 section>.kartu:last-child,.lembar-isi>.kartu{border-bottom-left-radius:var(--sudut-4);border-bottom-right-radius:var(--sudut-4);margin-bottom:12px}
-.kartu.lewat .isian,.kartu.lewat .bawah .tb{display:none}
+.kartu.lewat>.isian,.kartu.lewat .bawah .tb{display:none}
 .kartu.lewat .pilih{color:var(--redup)}
 .bawah{display:none;justify-content:space-between;align-items:center;padding-left:42px;margin-top:-8px}
 .kartu.ringkas .bawah{display:flex}
-.kartu.ringkas .isian{display:block}
-.kartu.ringkas .isian label:not(.l-pos){display:none}
-.kartu.ringkas.lewat .isian{display:none}
+.kartu.ringkas>.isian{display:block}
+.kartu.ringkas>.isian label:not(.l-pos){display:none}
+.kartu.ringkas.lewat>.isian{display:none}
 .potong{display:block;border:0;padding:0;position:relative;overflow:hidden;border-radius:var(--sudut-2);background:var(--isian);margin-bottom:8px;width:100%;cursor:zoom-in}
 .potong img{position:absolute;left:0;width:100%;max-width:none}
 .pratinjau{height:200px}
@@ -225,6 +225,23 @@ textarea.kotak{min-height:160px;resize:vertical;margin:12px 0}
 .setel[aria-expanded=true]>.ikon:last-child{rotate:180deg}
 .setel.merah b,.setel.merah>.ikon:first-child{color:var(--merah)}
 .setel-isi{padding:2px 18px 18px}
+.rinci{margin:14px 0 0;background:var(--isian);border-radius:var(--sudut-2)}
+.rinci-t,.barang>button{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 14px;border:0;background:none;text-align:left;cursor:pointer;border-radius:inherit;color:inherit}
+.rinci-t>span,.barang>button>span:first-child{flex:1;min-width:0}
+.rinci b{display:block;font-weight:600;overflow-wrap:anywhere}
+.rinci i{display:block;font-style:normal;font-size:var(--tulis-2);color:var(--redup)}
+.rinci i.beda-j{color:var(--awas)}
+.rinci-t .ikon{color:var(--redup)}
+.rinci-t>.ikon:last-child{width:20px;height:20px}
+.rinci-t[aria-expanded=true]>.ikon:last-child{rotate:180deg}
+.barang>button{padding-left:50px}
+.barang b{font-weight:500}
+.barang .isian{padding:4px 14px 14px}
+.barang .isian input{background:var(--kertas)}
+.rinci-isi>.tb{margin:0 0 8px 34px}
+.kartu.lewat .rinci{display:none}
+.saran{font-size:var(--tulis-2);color:var(--awas);background:var(--awas-l);border-radius:var(--sudut-2);padding:12px 14px;margin:6px 0 12px;display:grid;gap:8px;justify-items:start}
+.saran p{margin:0}
 .lipat{display:flow-root}
 .gerak{overflow:clip}
 .warna{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
@@ -273,7 +290,7 @@ nav span{transition:height var(--lama-biasa) var(--pegas-biasa),opacity var(--la
 .bisik{transition:grid-template-rows var(--lama-biasa) var(--pegas-biasa),opacity var(--lama-efek)}
 .setel{transition:transform var(--lama-cepat) var(--pegas-cepat)}
 .setel:active{transform:scale(.98)}
-.setel>.ikon:last-child{transition:rotate var(--lama-biasa) var(--pegas-biasa)}
+.setel>.ikon:last-child,.rinci-t>.ikon:last-child{transition:rotate var(--lama-biasa) var(--pegas-biasa)}
 details{interpolate-size:allow-keywords}
 details::details-content{height:0;overflow:clip;transition:height var(--lama-biasa) var(--pegas-biasa),content-visibility var(--lama-biasa) allow-discrete}
 details[open]::details-content{height:auto}

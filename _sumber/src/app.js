@@ -9,7 +9,7 @@
   var berkas = $('berkas'), berkas2 = $('berkas2');
   var data = baru(), tab = 'catat', geser = 0, aturAnggaran = false, belumDisimpan = false;
 
-  function baru() { return { v: 1, trx: [], anggaran: {}, tambahan: [], mulai: 1, ingat: {}, cadangan: 0, dicoba: false, warna: 165, abaikan: {}, target: {}, tujuan: {}, bahasa: 'id', hapusan: [], nama: {}, sembunyi: [], urut: [], tetap: {}, bank: 'BCA', admin: 2500, umum: false, rutin: [], dibuang: [] }; }
+  function baru() { return { v: 1, trx: [], anggaran: {}, tambahan: [], mulai: 1, ingat: {}, cadangan: 0, dicoba: false, warna: 165, abaikan: {}, target: {}, tujuan: {}, bahasa: 'id', hapusan: [], nama: {}, sembunyi: [], urut: [], tetap: {}, bank: 'BCA', admin: 2500, umum: false, rutin: [], dibuang: [], getar: true }; }
   // Pengaturan pos dan bank. Di baru() isinya sama kayak sebelum bisa diatur, jadi data dan cadangan lama gak berubah.
   var ATUR = ['nama', 'sembunyi', 'urut', 'tetap', 'bank', 'admin', 'umum'];
   // HP yang belum pernah dipakai: nama posnya umum dan banknya belum ditebak.
@@ -116,12 +116,21 @@
     h.sembunyi = daftar(o.sembunyi); h.urut = daftar(o.urut); h.umum = o.umum === true;
     if (o.bank === '' || Urai.BANK.indexOf(o.bank) >= 0) h.bank = o.bank; if (typeof o.admin === 'number' && o.admin >= 0 && o.admin <= 1e6) h.admin = Math.round(o.admin);
     if (o.mulai >= 1 && o.mulai <= 28) h.mulai = Math.round(o.mulai);
-    h.cadangan = +o.cadangan || 0; h.dicoba = !!o.dicoba; if (o.warna >= 0 && o.warna <= 360) h.warna = Math.round(o.warna); if (o.bahasa === 'en') h.bahasa = 'en';
+    h.getar = o.getar !== false; h.cadangan = +o.cadangan || 0; h.dicoba = !!o.dicoba; if (o.warna >= 0 && o.warna <= 360) h.warna = Math.round(o.warna); if (o.bahasa === 'en') h.bahasa = 'en';
     return h;
   }
 
   // ---------- Pesan singkat ----------
   var jam = 0, rotiPos = false;
+  // ---------- Getaran. Tiap jenis punya rasa sendiri: pencet pendek, berhasil dua kali, salah tiga kali ----------
+  var GETAR = { pencet: 10, siap: 18, hapus: 35, jadi: [12, 70, 22], salah: [30, 50, 30, 50, 30] }, tahanGetar = 0;
+  function getar(j) {
+    if (!data.getar || !navigator.vibrate) return; var k = Date.now();
+    // Pencetan pendek ngalah: label nembak klik dua kali, dan habis digeser kadang masih ada klik nyusul.
+    if (j === 'pencet' && k < tahanGetar) return; tahanGetar = k + (j === 'pencet' ? 60 : 400);
+    try { navigator.vibrate(GETAR[j]); } catch (e) {}
+  }
+  document.addEventListener('click', function (e) { if (e.isTrusted && e.target.closest && e.target.closest('button, a, label, summary, select, .trx')) getar('pencet'); }, true);
   function roti(t, aksi, f, soalPos) { // soalPos: isinya peringatan anggaran, jangan ditimpa kabar kiriman
     rotiPos = !!soalPos;
     var r = $('roti'); clearTimeout(jam); r.replaceChildren(el('span', { teks: t }), aksi ? tb(aksi, '', function () { r.hidden = true; f(); }) : ''); r.hidden = false; gerak(r, [{ transform: 'translateY(120%) scale(.9)', opacity: 0 }, { transform: 'none', opacity: 1 }], 'cepat');
@@ -297,7 +306,7 @@
     lembar(r ? tr('Ubah tagihan') : tr('Tagihan baru'), [el('div', { kelas: 'kartu' }, el('div', { kelas: 'isian' }, el('label', { kelas: 'penuh' }, tr('Keterangan'), nama), el('label', {}, tr('Jumlah (Rp)'), jml), el('label', {}, tr('Tiap bulan'), tgl), el('label', { kelas: 'penuh' }, tr('Pos'), pos)), el('p', { kelas: 'kecil jelas', teks: tr('Kalau bulannya lebih pendek, dipakai hari terakhirnya.') })),
       r ? tb(tr('Hapus tagihan ini'), 'teks merah', function () { data.rutin = data.rutin.filter(function (x) { return x.id !== r.id; }); simpan(); aturRutin(); roti(tr('Tagihan dihapus. Catatan yang udah ada tetep.'), tr('Urungkan'), function () { data.rutin.push(r); simpan(); if (lapis.length) aturRutin(); else gambar(); }); }) : ''],
       tb(tr('Simpan'), 'utama besar', function () {
-        var b = ambil(); nama.classList.toggle('galat', !b.nama); jml.classList.toggle('galat', !b.jml); if (!b.nama || !b.jml) return;
+        var b = ambil(); nama.classList.toggle('galat', !b.nama); jml.classList.toggle('galat', !b.jml); if (!b.nama || !b.jml) return getar('salah'); getar('jadi');
         var q = r && cariRutin(r.id);
         // Yang tanggalnya udah lewat bulan ini dianggap udah dibayar, jadi mulai ditagih bulan depan.
         if (q) Object.assign(q, b); else { q = Object.assign({ id: acak() }, b); q.sampai = jatuhTempo(q, bulanKe(0)) < iso(new Date()) ? bulanKe(0) : bulanKe(-1); if (dari && dari.tgl.slice(0, 7) > q.sampai) q.sampai = dari.tgl.slice(0, 7); data.rutin.push(q); }
@@ -520,7 +529,7 @@
     var ubahan = function (p) {
       var i = el('input', { type: 'text', value: namaPos(p), autocomplete: 'off', spellcheck: 'false', maxLength: 40, on: { change: function () {
         var s = i.value.trim(), q = s && pemakai(s, p); if (s === namaPos(p)) return i.classList.remove('galat');
-        if (!s || q || s === '__proto__' || s === 'constructor' || s === 'prototype') { i.classList.add('galat'); return roti(q ? tr('Nama itu udah dipakai pos {0}.', namaPos(q)) : tr('Namanya jangan kosong.')); }
+        if (!s || q || s === '__proto__' || s === 'constructor' || s === 'prototype') { i.classList.add('galat'); getar('salah'); return roti(q ? tr('Nama itu udah dipakai pos {0}.', namaPos(q)) : tr('Namanya jangan kosong.')); }
         if (s === p || (punya(Bahasa.pos, p) && s === Bahasa.pos[p])) delete data.nama[p]; else data.nama[p] = s;
         data.umum = false; simpan(); setTimeout(gambarPos);
       } } });
@@ -573,7 +582,8 @@
       el('div', { kelas: 'blok' }, el('h2', { teks: tr('Warna') }), el('p', { kelas: 'kecil', teks: tr('Halaman ini gak bisa ngintip wallpaper HP. Pilih warna sendiri, atau ambil dari gambar wallpaper-mu.') }),
         el('div', { kelas: 'warna', role: 'radiogroup', 'aria-label': tr('Warna') }, Object.keys(WARNA).map(function (n) { var b = el('button', { type: 'button', role: 'radio', 'aria-checked': String(data.warna === WARNA[n]), 'aria-label': tr(n), on: { click: function () { gantiWarna(WARNA[n]); } } }, data.warna === WARNA[n] ? ikon('cek') : ''); b.style.setProperty('--h', WARNA[n]); return b; })),
         el('label', { kelas: 'tb nada pilih-g' }, ikon('gambar'), el('span', { teks: tr('Ambil dari gambar') }), el('input', { type: 'file', accept: 'image/*', kelas: 'berkas', id: 'wallpaper', on: { change: async function () { var f = this.files[0]; this.value = ''; if (!f) return; try { var m = await Pembaca.muat(f), h = await ronaGambar(m.url); if (m.url.slice(0, 5) === 'blob:') URL.revokeObjectURL(m.url); if (h === null) return roti(tr('Gambarnya hampir hitam putih, pilih yang lebih berwarna.')); gantiWarna(h); } catch (e) { roti(pesanGalat(e)); } } } }))),
-      el('div', { kelas: 'blok' }, el('h2', { teks: tr('Hapus semua') }), el('p', { kelas: 'kecil', teks: tr('Semua catatan, anggaran, dan tagihan rutin di HP ini dihapus, pengaturan posnya tetep. Simpan cadangan dulu kalau masih perlu.') }), tb(tr('Hapus semua catatan'), 'nada merah', function () { if (!confirm(tr('Hapus {0} catatan, semua anggaran, target, dan tagihan rutin dari HP ini?', data.trx.length))) return; var d0 = data; data = Object.assign(baru(), { warna: d0.warna, bahasa: d0.bahasa, tambahan: d0.tambahan, dibuang: d0.dibuang }); ATUR.forEach(function (k) { data[k] = d0[k]; }); simpan(); gambar(); roti(tr('Semua catatan dihapus.')); })),
+      navigator.vibrate ? el('div', { kelas: 'blok', id: 'getaran' }, el('h2', { teks: tr('Getaran') }), el('label', { kelas: 'pilih' }, el('input', { type: 'checkbox', checked: data.getar, on: { change: function () { data.getar = this.checked; simpan(); getar('jadi'); } } }), el('span', { teks: tr('Getar dikit waktu dipencet, disimpan, atau ada yang salah') }))) : '',
+      el('div', { kelas: 'blok' }, el('h2', { teks: tr('Hapus semua') }), el('p', { kelas: 'kecil', teks: tr('Semua catatan, anggaran, dan tagihan rutin di HP ini dihapus, pengaturan posnya tetep. Simpan cadangan dulu kalau masih perlu.') }), tb(tr('Hapus semua catatan'), 'nada merah', function () { if (!confirm(tr('Hapus {0} catatan, semua anggaran, target, dan tagihan rutin dari HP ini?', data.trx.length))) return; var d0 = data; data = Object.assign(baru(), { warna: d0.warna, bahasa: d0.bahasa, tambahan: d0.tambahan, dibuang: d0.dibuang, getar: d0.getar }); ATUR.forEach(function (k) { data[k] = d0[k]; }); simpan(); gambar(); roti(tr('Semua catatan dihapus.')); })),
       el('div', { kelas: 'blok', id: 'versi' }, el('h2', { teks: tr('Versi {0}', VERSI.replace(/[A-Z][a-z]+/, function (b) { return tr(b); })) }), /^https?:$/.test(location.protocol) ? tb(tr('Cek versi baru'), 'nada', cekVersi) : ''),
       el('p', { kelas: 'kecil kosong', teks: tr('Halaman ini jalan tanpa internet. Screenshot dibaca di HP dan gak disimpan. Yang keluar cuma dua: nama toko kalau kamu pencet Cari di Google, dan baris pengeluaran ke sheet kamu sendiri kalau udah kamu sambungin.') })];
   }
@@ -705,7 +715,7 @@
       el('ol', { kelas: 'langkah' }, [tr('Buka script.google.com, bikin proyek baru, ganti isi Code.gs dengan skrip.'), tr('Di Setelan proyek, centang tampilkan appsscript.json. Balik ke editor, ganti isi berkas itu dengan izin, lalu simpan.'), tr('Pilih fungsi cekSheet, pencet Jalankan, dan baca izin yang diminta Google sebelum kamu setujuin.'), tr('Belum punya sheet-nya? Pilih fungsi buatSheet, pencet Jalankan. Filenya jadi di Google Drive-mu, pos dan anggarannya ikut yang di HP ini.'), tr('Pencet Deploy, Deployment baru, jenisnya Aplikasi web. Jalankan sebagai: Saya. Yang punya akses: Siapa saja.'), tr('Salin alamat yang diakhiri /exec, kirim ke HP ini.')].map(function (x) { return el('li', { teks: x }); })), el('div', { kelas: 'baris-tb' }, tb(tr('Salin skrip'), 'nada', salin(skripKu, tr('Skrip'))), tb(tr('Salin izin'), 'nada', salin(function () { return $('d-izin').textContent.trim(); }, tr('Izin'))))),
       el('div', { kelas: 'blok' }, el('h2', { teks: tr('2. Tempel alamatnya di sini') }), el('p', { kelas: 'kecil', teks: tr('Kunci acaknya dibikin di HP ini dan langsung dipasang ke skrip. Gak perlu diketik dan gak ikut ke cadangan.') }), i)],
       tb(tr('Sambungin'), 'utama besar', async function () {
-        var b = this, u = i.value.trim(); if (!Sheet.ALAMAT.test(u)) { i.classList.add('galat'); return roti(tr('Alamatnya diawali https://script.google.com dan diakhiri /exec.')); }
+        var b = this, u = i.value.trim(); if (!Sheet.ALAMAT.test(u)) { i.classList.add('galat'); getar('salah'); return roti(tr('Alamatnya diawali https://script.google.com dan diakhiri /exec.')); }
         var c = { url: u, kunci: S.kunci || Sheet.kunciBaru() }; S.kunci = c.kunci; b.disabled = true; b.lastChild.textContent = tr('Nyambungin…');
         try { var h = await Sheet.minta(c, { aksi: 'pasang', hari: iso(new Date()) }); S = { url: u, kunci: c.kunci, otomatis: false, pesan: '', skrip: h.versi >= 2 ? 2 : 1 }; pakaiA(h); await simpanS(); gambar(); tampilSheet(h); roti(tr('Udah nyambung.')); }
         catch (e) { roti(e.message); b.disabled = false; b.lastChild.textContent = tr('Sambungin'); }
@@ -873,7 +883,7 @@
     f.disentuh = !!t.pos && !!t.kunciPos; f.pos.addEventListener('change', function () { f.disentuh = true; });
     f.nama.addEventListener('input', function () { if (f.disentuh) return; f.pos.value = tebakPos(f.nama.value); if (f.berubah) f.berubah(); });
     f.kotak = el('div', { kelas: 'isian' }, el('label', { kelas: 'penuh' }, tr('Keterangan'), f.nama), el('label', {}, tr('Jumlah (Rp)'), f.jml), el('label', {}, tr('Tanggal'), f.tgl), el('label', { kelas: 'l-pos' }, tr('Pos'), f.pos), el('label', {}, tr('Catatan'), f.cat));
-    f.sah = function () { var a = nilai(f.jml) > 0, b = !!f.tgl.value; f.jml.classList.toggle('galat', !a); f.tgl.classList.toggle('galat', !b); return a && b; };
+    f.sah = function () { var a = nilai(f.jml) > 0, b = !!f.tgl.value; f.jml.classList.toggle('galat', !a); f.tgl.classList.toggle('galat', !b); if (!a || !b) getar('salah'); return a && b; };
     f.ambil = function () { return { nama: f.nama.value.trim(), tgl: f.tgl.value, pos: f.pos.value, jml: nilai(f.jml), cat: f.cat.value.trim() }; };
     return f;
   }
@@ -895,7 +905,7 @@
   }
   function hapusCatatan(id) {
     var t = data.trx.filter(function (x) { return x.id === id; })[0]; if (!t) return;
-    data.trx = data.trx.filter(function (x) { return x !== t; }); tinggalkan(t);
+    data.trx = data.trx.filter(function (x) { return x !== t; }); tinggalkan(t); getar('hapus');
     simpan(); if (lapis.length) tutup(true); else gambar();
     var bisa = t.kirim && t.pos && !nabung(t.pos) && S.url && S.skrip >= 2;
     roti(bisa ? S.otomatis ? tr('Catatan dihapus, sebentar lagi di sheet juga.') : tr('Dihapus dari HP. Pencet Kirim ke sheet biar di sana juga kehapus.') : t.kirim ? tr('Dihapus dari HP. Yang di sheet hapus sendiri ya.') : tr('Catatan dihapus.'), tr('Urungkan'), function () { data.trx.push(t); balikin(t); simpan(); gambar(); if (!t.kirim) kirimOtomatis(); });
@@ -906,7 +916,7 @@
   function pasangGeser(p) {
     var g = null, telan = 0;
     var balik = function (q, hapus) {
-      var r = q.r, n = [{ transform: 'translateX(' + q.dx + 'px)' }, { transform: hapus ? 'translateX(-110%)' : 'none' }]; telan = Date.now() + 400;
+      var r = q.r, n = [{ transform: 'translateX(' + q.dx + 'px)' }, { transform: hapus ? 'translateX(-110%)' : 'none' }]; telan = tahanGetar = Date.now() + 400;
       gerak(r, n, 'efek', hapus ? { fill: 'forwards' } : {}).then(function () { q.alas.remove(); if (hapus) hapusCatatan(r.dataset.id); }); r.style.transform = r.style.transition = '';
     };
     p.addEventListener('pointerdown', function (e) { var r = e.target.closest('.trx'); if (g && g.alas) return; g = r && e.isPrimary && e.pointerType !== 'mouse' && !lapis.length ? { r: r, id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, jejak: [] } : null; });
@@ -918,7 +928,7 @@
         g.alas.style.top = a.top - b.top + 'px'; g.alas.style.height = a.height + 'px'; k.prepend(g.alas); g.r.style.transition = 'none'; try { p.setPointerCapture(g.id); } catch (x) {}
       }
       g.dx = Math.min(0, dx); g.jejak.push([e.timeStamp, dx]); while (g.jejak.length > 2 && e.timeStamp - g.jejak[0][0] > 100) g.jejak.shift();
-      g.r.style.transform = 'translateX(' + g.dx + 'px)'; g.alas.classList.toggle('siap', -g.dx > g.lebar * .35);
+      g.r.style.transform = 'translateX(' + g.dx + 'px)'; var siap = -g.dx > g.lebar * .35; if (siap && !g.siap) getar('siap'); g.siap = siap; g.alas.classList.toggle('siap', siap);
     });
     p.addEventListener('pointerup', function (e) {
       if (!g || e.pointerId !== g.id) return; var q = g; g = null; if (!q.alas) return;
@@ -937,7 +947,7 @@
       data.rutin.some(function (r) { return r.jml === t.jml && namaSama(r.nama, t.nama); }) ? '' : tb(tr('Ulangi tiap bulan'), 'teks', function () { if (JSON.stringify(f.ambil()) !== asal) return roti(tr('Simpan dulu perubahannya.')); isiRutin(null, t); }),
       tb(tr('Hapus catatan ini'), 'teks merah', function () { hapusCatatan(t.id); })],
       tb(tr('Simpan perubahan'), 'utama besar', function () {
-        if (!f.sah()) return; var b = f.ambil(), pindah = nabung(b.pos) !== nabung(t.pos), kirimDulu = t.kirim, pernah = t.salin && pindah, ganti = b.pos && b.pos !== t.pos, x0 = data.trx.filter(function (x) { return x.id === t.id; })[0], lepas = x0 && ubahTrx(x0, b); ingatPos(b); simpan(); tutup(true);
+        if (!f.sah()) return; getar('jadi'); var b = f.ambil(), pindah = nabung(b.pos) !== nabung(t.pos), kirimDulu = t.kirim, pernah = t.salin && pindah, ganti = b.pos && b.pos !== t.pos, x0 = data.trx.filter(function (x) { return x.id === t.id; })[0], lepas = x0 && ubahTrx(x0, b); ingatPos(b); simpan(); tutup(true);
         var k = kunciNama(b.nama), lain = ganti && k ? data.trx.filter(function (x) { return x.id !== t.id && kunciNama(x.nama) === k && x.pos !== b.pos; }) : [];
         if (lepas && S.url) {
           var ulang = !x0.kirim && x0.pos && !nabung(x0.pos);
@@ -958,7 +968,7 @@
       tb(tr('Lanjut cek'), 'utama besar', function () {
         var s = k.value.trim(); if (!s) return k.focus();
         var bank = /\b(DB|CR|IDR|TRSF|QRC?\d*|mutasi|berhasil|merchant)\b|Rp\s?\d/i.test(s), h = bank ? Urai.urai(s).item : []; if (!h.length) h = Urai.cepat(s);
-        if (!h.length) { k.classList.add('galat'); return roti(tr('Belum ada angka yang kebaca. Contoh: bakso 30rb')); }
+        if (!h.length) { k.classList.add('galat'); getar('salah'); return roti(tr('Belum ada angka yang kebaca. Contoh: bakso 30rb')); }
         tinjau([{ item: h }]);
       }), function () { return !k.value.trim() || confirm(tr('Yang kamu ketik belum disimpan. Tutup aja?')); });
     k.focus();
@@ -1137,7 +1147,7 @@
   }
 
   // Catatan baru masuk satu-satu, angka hari ini mantul sekali.
-  function rayakan(id) {
+  function rayakan(id) { getar('jadi');
     gerak($('gede'), [{ transform: 'scale(.86)' }, { transform: 'none' }], 'pelan');
     var n = 0; document.querySelectorAll('.trx').forEach(function (e) { if (id.indexOf(e.dataset.id) >= 0 && n < 8) gerak(e, [{ transform: 'translateY(24px) scale(.94)', opacity: 0 }, { transform: 'none', opacity: 1 }], 'biasa', { delay: 90 + 40 * n++ }); });
   }

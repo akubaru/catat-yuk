@@ -1,5 +1,5 @@
 // Ratakan latar: tulisan jadi gelap di atas putih, di mode terang, mode gelap, maupun header berwarna.
-function ratakan(px, w, h) {
+function ratakan(px, w, h, foto) {
   var U = 48, tw = Math.ceil(w / U), th = Math.ceil(h / U), lat = [new Uint8Array(tw * th), new Uint8Array(tw * th), new Uint8Array(tw * th)];
   for (var ch = 0; ch < 3; ch++) for (var ty = 0; ty < th; ty++) for (var tx = 0; tx < tw; tx++) {
     var hist = new Uint32Array(64), y1 = Math.min(h, (ty + 1) * U), x1 = Math.min(w, (tx + 1) * U);
@@ -11,7 +11,7 @@ function ratakan(px, w, h) {
   for (var yy = 0; yy < h; yy++) { var r = (yy / U | 0) * tw;
     for (var xx = 0; xx < w; xx++) { var k = r + (xx / U | 0), p = (yy * w + xx) * 4;
       var d = Math.max(Math.abs(px[p] - lat[0][k]), Math.abs(px[p + 1] - lat[1][k]), Math.abs(px[p + 2] - lat[2][k]));
-      abu[yy * w + xx] = 255 - Math.max(0, d - 8) * 1.6;
+      abu[yy * w + xx] = 255 - Math.max(0, d - (foto ? 14 : 8)) * (foto ? 2.4 : 1.6);
     } }
   hapusIkon(px, abu, w, h, lat, tw, th, U);
   return new Uint8Array(abu.buffer);

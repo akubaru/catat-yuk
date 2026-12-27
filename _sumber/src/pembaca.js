@@ -29,7 +29,7 @@ var Pembaca = (function () {
     var a = await Promise.all([bongkar('d-wasm'), bongkar('d-ind')]);
     return { apa: 'mulai', wasm: a[0], bahasa: [{ kode: 'ind', isi: a[1] }] };
   }
-  async function baca(g, kabar) {
+  async function baca(g, kabar, foto) {
     if (g instanceof Blob) g = await muat(g);
     clearTimeout(tidur);
     if (!siap) { siap = buka(); siap.catch(function () { siap = null; }); }
@@ -37,21 +37,29 @@ var Pembaca = (function () {
     var bmp = await gambar(g), W = bmp.width, H = bmp.height;
     var skala = W < 900 ? Math.min(2, 1080 / W) : W > 1600 ? 1440 / W : 1;
     var lw = Math.round(W * skala), lh = Math.round(H * skala), POT = 2600, y = 0, kata = [];
-    var kv = document.createElement('canvas'), cx;
+    var kv = document.createElement('canvas'), cx, putar = 0;
     while (y < lh) {
       var ph = Math.min(POT, lh - y);
       kv.width = lw; kv.height = ph; cx = kv.getContext('2d', { willReadFrequently: true });
       cx.fillStyle = '#fff'; cx.fillRect(0, 0, lw, ph); cx.imageSmoothingQuality = 'high';
       cx.drawImage(bmp.sumber || bmp, 0, y / skala, W, ph / skala, 0, 0, lw, ph);
-      var px = cx.getImageData(0, 0, lw, ph).data, abu = ratakan(px, lw, ph), tinta = abu.slice();
+      var px = cx.getImageData(0, 0, lw, ph).data, abu = ratakan(px, lw, ph, foto), tinta = abu.slice();
       if (y + ph < lh) { ph = cariCelah(abu, lw, ph); abu = abu.slice(0, lw * ph); }
       if (kabar) kabar(y / lh);
       if (!w) await new Promise(function (r) { setTimeout(r, 30); });
       var k = await suruh({ apa: 'baca', abu: abu, w: lw, h: ph, psm: Pembaca.psm }, [abu.buffer]);
       k.forEach(function (q) { if (/\d/.test(q.t)) q.rgb = warna(px, tinta, lw, q); q.l = y + ':' + q.l; q.y0 += y; q.y1 += y; kata.push(q); });
       y += ph;
+      // Foto struk yang miring: gambarnya diputer sekali biar lurus, terus dibaca ulang. Letak aslinya tetep diinget buat potongan gambar.
+      if (foto && y >= lh && !putar) {
+        putar = Math.atan(Urai.miring(kata)); if (Math.abs(putar) < 0.012 || Math.abs(putar) > 0.35) { putar = 0; break; }
+        var lurus = document.createElement('canvas'), lx; lurus.width = lw; lurus.height = lh; lx = lurus.getContext('2d'); lx.fillStyle = '#888'; lx.fillRect(0, 0, lw, lh);
+        lx.imageSmoothingQuality = 'high'; lx.translate(lw / 2, lh / 2); lx.rotate(-putar); lx.drawImage(bmp.sumber || bmp, -lw / 2, -lh / 2, lw, lh);
+        if (bmp.close) bmp.close(); bmp = lurus; W = lw; H = lh; skala = 1; y = 0; kata = [];
+      }
     }
-    var ul = Urai.bacaUlang(kata);
+    if (putar) kata.forEach(function (q) { var d = ((q.x0 + q.x1) / 2 - lw / 2) * Math.sin(putar), a = function (v) { return lh / 2 + d + (v - lh / 2) * Math.cos(putar); }; q.ya = a(q.y0); q.yz = a(q.y1); });
+    var ul = foto ? [] : Urai.bacaUlang(kata);
     for (var n = 0; n < ul.length; n++) { // bagian kecil yang kelewat, dibaca lagi dari dekat
       if (kabar) kabar(1);
       var q = ul[n], x0 = Math.max(0, q.x0), y0 = Math.max(0, q.y0), lb = Math.min(lw, q.x1) - x0, tg = Math.min(lh, q.y1) - y0; if (lb < 12 || tg < 12) continue;
@@ -63,7 +71,7 @@ var Pembaca = (function () {
       kata.push({ t: tk, c: 85, l: 'u' + n, x0: x0 + lb * 0.3, x1: x0 + lb * 0.7, y0: y0 + tg * 0.2, y1: y0 + tg * 0.8 });
     }
     // Angka 7 di kolom tanggal hampir selalu kebaca 1 (27 jadi 21). Bentuknya dicek: 7 punya garis rata selebar angka di atas.
-    kata.forEach(function (q) {
+    if (!foto) kata.forEach(function (q) {
       if (!/^\d?1$/.test(q.t) || q.x0 + q.x1 > lw * 0.5) return;
       var t = q.y1 - q.y0, x0 = Math.max(0, q.x0 - t * 0.3), y0 = Math.max(0, q.y0 - t * 0.12), lb = Math.min(lw, q.x1 + t * 0.3) - x0, tg = Math.min(lh, q.y1 + t * 0.12) - y0, bs = 110 / tg;
       kv.width = Math.round(lb * bs) + 40; kv.height = Math.round(tg * bs) + 40; cx = kv.getContext('2d', { willReadFrequently: true }); cx.imageSmoothingQuality = 'high';

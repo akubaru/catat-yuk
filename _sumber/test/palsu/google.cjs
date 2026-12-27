@@ -2,25 +2,30 @@
 const vm=require('vm'),fs=require('fs'),https=require('https'),cp=require('child_process');
 const POS=['Sewa','Uang istri','Orang tua','Cicilan utang','BPJS','Internet','Listrik','Air','YouTube Premium','Dapur & makan','Kebutuhan bayi','Transportasi','Kebutuhan rumah','Laundry','Jasa bersih-bersih','Hiburan & pribadi'];
 const EPOK=Date.UTC(1899,11,30);const serial=s=>Math.round((Date.parse(s+'T00:00:00Z')-EPOK)/864e5);
+// Rumus yang dipakai buatSheet aja. pemisah: tanda yang diterima sheet-nya, yang lain jadi #ERROR!.
+const hitung=(f,pemisah=';')=>t=>{const kol=k=>k.charCodeAt(0)-65,ang=(k,b)=>+t.nilai(b-1,kol(k))||0;let m;
+ if(m=/^=SUMIF\((\w)\$(\d+):\w([;,])(\w)(\d+)([;,])(\w)\$\d+:\w\)$/.exec(f)){if(m[3]!==pemisah||m[6]!==pemisah)return '#ERROR!';let n=0;const cari=t.nilai(m[5]-1,kol(m[4]));for(let y=+m[2];y<=t.g.length;y++)if(t.nilai(y-1,kol(m[1]))===cari)n+=ang(m[7],y);return n}
+ if(m=/^=(\w)(\d+)-(\w)(\d+)$/.exec(f))return ang(m[1],m[2])-ang(m[3],m[4]);
+ if(m=/^=SUM\((\w)(\d+):\w(\d+)\)$/.exec(f)){let n=0;for(let y=+m[2];y<=+m[3];y++)n+=ang(m[1],y);return n}throw Error('rumus asing '+f)};
 class Lembar{constructor(n,b=60,k=26){this.n=n;this.g=Array.from({length:b},()=>Array(k).fill(''));this.f={};this.tulisan=[]}
- getName(){return this.n}getMaxRows(){return this.g.length}deleteRow(r){this.sebelumHapus&&this.sebelumHapus(r);if(this.kunci===r)throw Error('dilindungi');this.dihapus=(this.dihapus||[]).concat([this.g[r-1].slice()]);this.g.splice(r-1,1)}insertRowsAfter(a,n){for(let i=0;i<n;i++)this.g.splice(a,0,Array(26).fill(''))}
+ getName(){return this.n}setName(n){this.n=n}setColumnWidth(){}getMaxRows(){return this.g.length}deleteRow(r){this.sebelumHapus&&this.sebelumHapus(r);if(this.kunci===r)throw Error('dilindungi');this.dihapus=(this.dihapus||[]).concat([this.g[r-1].slice()]);this.g.splice(r-1,1)}insertRowsAfter(a,n){for(let i=0;i<n;i++)this.g.splice(a,0,Array(26).fill(''))}
  getLastRow(){for(let i=this.g.length;i>0;i--)if(this.g[i-1].some(x=>x!==''))return i;return 0}getLastColumn(){return Math.max(0,...this.g.map(r=>{let j=r.length;while(j&&r[j-1]==='')j--;return j}))}
  nilai(i,j){let v=this.g[i][j];if(typeof v==='function')v=v(this);return v&&v.hari!==undefined?new Date(EPOK+v.hari*864e5-7*36e5):v}
  getRange(r,c,n=1,m=1){const s=this;return{getValues:()=>Array.from({length:n},(_,i)=>Array.from({length:m},(_,j)=>s.nilai(r-1+i,c-1+j))),isBlank:()=>{for(let i=0;i<n;i++)for(let j=0;j<m;j++)if(s.g[r-1+i][c-1+j]!=='')return false;return true},
-  setValues(v){if(v.length!==n||v.some(x=>x.length!==m))throw Error('ukuran');s.tulisan.push([r,c,n,m]);if(s.gagal==='sebelum'){s.gagal='';throw Error('putus sebelum nulis')}v.forEach((x,i)=>x.forEach((y,j)=>{if(typeof y==='string'&&/^[=+]/.test(y))throw Error('RUMUS!');s.g[r-1+i][c-1+j]=j===1?{hari:y}:y}));if(s.gagal==='sesudah'){s.gagal='';throw Error('putus sesudah nulis')}},
-  getNumberFormat:()=>c%2?'':(c===2?'d mmm yyyy':'"Rp"#,##0'),setNumberFormat(){}}}}
+  setValues(v){if(v.length!==n||v.some(x=>x.length!==m))throw Error('ukuran');s.tulisan.push([r,c,n,m]);if(s.gagal==='sebelum'){s.gagal='';throw Error('putus sebelum nulis')}v.forEach((x,i)=>x.forEach((y,j)=>{if(typeof y==='string'&&/^[=+]/.test(y))throw Error('RUMUS!');s.g[r-1+i][c-1+j]=j===1&&m===5&&typeof y==='number'?{hari:y}:y}));if(s.gagal==='sesudah'){s.gagal='';throw Error('putus sesudah nulis')}return this},setValue(v){return this.setValues([[v]])},setFormula(f){s.g[r-1][c-1]=hitung(f,s.pemisah);return this},setFontWeight(){return this},setFontSize(){return this},setBackground(){return this},
+  getNumberFormat:()=>c%2?'':(c===2?'d mmm yyyy':'"Rp"#,##0'),setNumberFormat(){return this}}}}
 function berkas(id,nama,tab,baris){const at=new Lembar('Aturan'),s=new Lembar(tab),l=new Lembar('Transfer contoh');at.g[0][0]='Aturan karangan';l.g[2]=['Pos','Jumlah','Catatan',...Array(23).fill('')];
  s.g[0][0]='Anggaran contoh';['Pos','Anggaran','Terpakai','Sisa','% terpakai','Catatan'].forEach((x,j)=>s.g[6][j]=x);
  POS.forEach((p,i)=>{const r=7+i;s.g[r][0]=p;s.g[r][1]=(i+2)*50000;s.g[r][2]=t=>{let n=0;for(let y=34;y<t.g.length;y++)if(t.g[y][2]===p)n+=+t.g[y][3]||0;return n};s.g[r][3]=t=>t.g[r][1]-t.g[r][2](t)});s.g[23][0]='Total';s.g[25][0]='Tabungan';
  s.g[32][0]='Catatan transaksi';['Keterangan','Tanggal','Pos','Jumlah','Catatan'].forEach((x,j)=>s.g[33][j]=x);baris.forEach((b,i)=>{s.g[34+i].splice(0,5,b[0],{hari:serial(b[1])},b[2],b[3],b[4]||'')});
  return{id,nama,s,ss:{getSheets:()=>[at,s,l],getSpreadsheetTimeZone:()=>'Asia/Jakarta',getUrl:()=>'https://docs.google.com/spreadsheets/d/'+id+'/edit',getName:()=>nama}}}
-function dunia(files,skrip='../../skrip/Kode.gs'){const prop={};const log=[];
- const box={console,JSON,Date,Math,Object,String,Number,Array,Error,RegExp,Logger:{log:x=>log.push(x)},
+function dunia(files,skrip='../../skrip/Kode.gs',o={}){const prop={};const log=[];
+ const box={console,JSON,Date:o.Date||Date,Session:{getScriptTimeZone:()=>'Asia/Jakarta'},Math,Object,String,Number,Array,Error,RegExp,Logger:{log:x=>log.push(x)},
  PropertiesService:{getScriptProperties:()=>({getProperty:k=>k in prop?prop[k]:null,setProperty:(k,v)=>{if(v.length>9000)throw Error('properti kepanjangan');prop[k]=String(v)},deleteProperty:k=>delete prop[k]})},
  LockService:{getScriptLock:()=>({tryLock:()=>true,releaseLock(){}})},Utilities:{formatDate:(d,z,f)=>new Date(+d+7*36e5).toISOString().slice(0,10)},
  ContentService:{MimeType:{JSON:'application/json'},createTextOutput:t=>({t,setMimeType(){return this}})},
- Drive:{Files:{list:()=>({files:files.map(f=>({id:f.id,name:f.nama}))})}},SpreadsheetApp:{openById:i=>files.find(f=>f.id===i).ss,flush(){}}};
- vm.createContext(box);vm.runInContext(fs.readFileSync(__dirname+'/'+skrip,'utf8'),box);
+ Drive:{Files:{list:()=>({files:files.map(f=>({id:f.id,name:f.nama}))})}},SpreadsheetApp:{openById:i=>files.find(f=>f.id===i).ss,flush(){},create:nama=>{const s=new Lembar('Sheet1',1000),id='baru'+files.length;s.pemisah=o.pemisah;const ss={getSheets:()=>[s],getSpreadsheetTimeZone:()=>'Asia/Jakarta',getUrl:()=>'https://docs.google.com/spreadsheets/d/'+id+'/edit',getName:()=>nama,setSpreadsheetLocale(){},setSpreadsheetTimeZone(){}};files.push({id,nama,s,ss});return ss}}};
+ vm.createContext(box);vm.runInContext(o.isi||fs.readFileSync(__dirname+'/'+skrip,'utf8'),box);
  return{prop,log,box,post:b=>JSON.parse(box.doPost({postData:{contents:typeof b==='string'?b:JSON.stringify(b)}}).t)}}
 // Server: dua alamat Google ditiru, termasuk lompatan 302 dan header CORS.
 function server(d,port,o={}){const D='/tmp/sert';if(!fs.existsSync(D+'/k')){fs.mkdirSync(D,{recursive:true});cp.execSync(`openssl req -x509 -newkey rsa:2048 -nodes -keyout ${D}/k -out ${D}/c -days 2 -subj /CN=tiruan 2>/dev/null`)}

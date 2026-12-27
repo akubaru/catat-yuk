@@ -646,7 +646,7 @@
   function bukaPerbarui() {
     lembar(tr('Perbarui skrip'), [el('p', { kelas: 'kecil petunjuk', teks: tr('Cukup sekali. Alamat dan kuncinya tetep, jadi gak perlu nyambungin ulang. Selama belum diganti, app-nya tetep jalan kayak biasa.') }), el('div', { kelas: 'blok' },
       el('ol', { kelas: 'langkah' }, [tr('Salin skripnya, terus buka script.google.com dan buka proyek yang dulu kamu bikin.'), tr('Ganti semua isi Code.gs dengan skrip yang baru, lalu simpan. Berkas izinnya gak perlu diganti. Kalau dulu kamu ngisi LINK_SHEET, isi lagi.'), tr('Pencet Deploy, Kelola deployment, terus ikon pensil.'), tr('Di Versi pilih Versi baru, terus pencet Deploy. Jangan bikin Deployment baru, nanti alamatnya ganti.')].map(function (x) { return el('li', { teks: x }); })),
-      tb(tr('Salin skrip'), 'nada', async function () { roti(await salinTeks($('d-skrip').textContent.trim()) ? tr('{0} disalin.', tr('Skrip')) : tr('Gagal nyalin. Pakai file skripnya aja.')); }))],
+      tb(tr('Salin skrip'), 'nada', async function () { roti(await salinTeks(skripKu()) ? tr('{0} disalin.', tr('Skrip')) : tr('Gagal nyalin. Pakai file skripnya aja.')); }))],
       tb(tr('Udah, cek sekarang'), 'utama besar', async function () {
         var b = this; b.disabled = true;
         try { await bacaSheet(); if (S.skrip < 2) { b.disabled = false; return roti(tr('Masih skrip yang lama. Pastiin versinya Versi baru, terus coba lagi.')); } tutup(true); gambar(); roti(tr('Skripnya udah baru. Hapus dan ubah sekarang nyampe ke sheet.')); if (antrean()) kirimOtomatis(); }
@@ -693,11 +693,16 @@
     return r;
   }
   var kabarRapi = function (r) { return [r.hapus ? tr('{0} baris dihapus dari sheet.', r.hapus) : '', r.ganti ? tr('{0} keterangan diganti di sheet.', r.ganti) : '', r.macet ? tr('{0} baris gak kusentuh, cek sendiri di sheet.', r.macet) : ''].filter(Boolean).join(' '); };
+  // Skrip yang disalin udah bawa tanggal mulai, pos, dan anggaran di HP ini, biar sheet bikinan buatSheet langsung cocok.
+  function skripKu() {
+    var ada = {}, pos = posBelanja().concat(belanja(data.trx).map(function (t) { return t.pos; }).filter(Boolean)).map(function (p) { return [punya(data.nama, p) ? data.nama[p] : p, jatahPos(p)]; }).filter(function (x) { return !ada['_' + x[0]] && (ada['_' + x[0]] = true); });
+    return $('d-skrip').textContent.trim().replace(/^var CONTOH = .*$/m, function () { return 'var CONTOH = ' + JSON.stringify({ mulai: data.mulai, pos: pos }) + ';'; });
+  }
   function bukaPasang() {
     var i = el('input', { kelas: 'kotak', type: 'url', autocomplete: 'off', spellcheck: 'false', 'aria-label': tr('Alamat skrip'), placeholder: 'https://script.google.com/…/exec' });
-    var salin = function (id, nm) { return async function () { roti(await salinTeks($(id).textContent.trim()) ? tr('{0} disalin.', nm) : tr('Gagal nyalin. Pakai file skripnya aja.')); }; };
+    var salin = function (isi, nm) { return async function () { roti(await salinTeks(isi()) ? tr('{0} disalin.', nm) : tr('Gagal nyalin. Pakai file skripnya aja.')); }; };
     lembar(tr('Sambungin sheet'), [el('div', { kelas: 'blok' }, el('h2', { teks: tr('1. Pasang skripnya sekali') }), el('p', { kelas: 'kecil', teks: tr('Dari browser laptop, pakai akun Google yang punya sheet-nya. Nama tombolnya bisa beda dikit.') }),
-      el('ol', { kelas: 'langkah' }, [tr('Buka script.google.com, bikin proyek baru, ganti isi Code.gs dengan skrip.'), tr('Di Setelan proyek, centang tampilkan appsscript.json. Balik ke editor, ganti isi berkas itu dengan izin, lalu simpan.'), tr('Pilih fungsi cekSheet, pencet Jalankan, dan baca izin yang diminta Google sebelum kamu setujuin.'), tr('Pencet Deploy, Deployment baru, jenisnya Aplikasi web. Jalankan sebagai: Saya. Yang punya akses: Siapa saja.'), tr('Salin alamat yang diakhiri /exec, kirim ke HP ini.')].map(function (x) { return el('li', { teks: x }); })), el('div', { kelas: 'baris-tb' }, tb(tr('Salin skrip'), 'nada', salin('d-skrip', tr('Skrip'))), tb(tr('Salin izin'), 'nada', salin('d-izin', tr('Izin'))))),
+      el('ol', { kelas: 'langkah' }, [tr('Buka script.google.com, bikin proyek baru, ganti isi Code.gs dengan skrip.'), tr('Di Setelan proyek, centang tampilkan appsscript.json. Balik ke editor, ganti isi berkas itu dengan izin, lalu simpan.'), tr('Pilih fungsi cekSheet, pencet Jalankan, dan baca izin yang diminta Google sebelum kamu setujuin.'), tr('Belum punya sheet-nya? Pilih fungsi buatSheet, pencet Jalankan. Filenya jadi di Google Drive-mu, pos dan anggarannya ikut yang di HP ini.'), tr('Pencet Deploy, Deployment baru, jenisnya Aplikasi web. Jalankan sebagai: Saya. Yang punya akses: Siapa saja.'), tr('Salin alamat yang diakhiri /exec, kirim ke HP ini.')].map(function (x) { return el('li', { teks: x }); })), el('div', { kelas: 'baris-tb' }, tb(tr('Salin skrip'), 'nada', salin(skripKu, tr('Skrip'))), tb(tr('Salin izin'), 'nada', salin(function () { return $('d-izin').textContent.trim(); }, tr('Izin'))))),
       el('div', { kelas: 'blok' }, el('h2', { teks: tr('2. Tempel alamatnya di sini') }), el('p', { kelas: 'kecil', teks: tr('Kunci acaknya dibikin di HP ini dan langsung dipasang ke skrip. Gak perlu diketik dan gak ikut ke cadangan.') }), i)],
       tb(tr('Sambungin'), 'utama besar', async function () {
         var b = this, u = i.value.trim(); if (!Sheet.ALAMAT.test(u)) { i.classList.add('galat'); return roti(tr('Alamatnya diawali https://script.google.com dan diakhiri /exec.')); }
@@ -718,7 +723,7 @@
   function tampilSheet(h) {
     var link = /^https:\/\/docs\.google\.com\/spreadsheets\//.test(h.link) ? el('a', { kelas: 'tb utama besar', href: h.link, target: '_blank', rel: 'noopener noreferrer', teks: tr('Buka di Google Sheets') }) : null;
     var tot = { a: 0, t: 0, s: 0 }; (h.pos || []).forEach(function (p) { tot.a += p.anggaran; tot.t += p.terpakai; tot.s += p.sisa; });
-    lembar(tr('Sheet kamu'), [el('h2', { teks: h.nama }), h.lewat ? el('p', { kelas: 'info', teks: tr('File ini gak nyakup hari ini. Bikin file periode baru dengan pola nama yang sama, nanti ketemu sendiri.') }) : '',
+    lembar(tr('Sheet kamu'), [el('h2', { teks: h.nama }), h.lewat ? el('p', { kelas: 'info', teks: tr('File ini gak nyakup hari ini. Bikin file periode baru dengan pola nama yang sama, atau jalankan buatSheet di skripnya. Nanti ketemu sendiri.') }) : '',
       el('div', { kelas: 'lembar-tabel', tabIndex: 0, role: 'region', 'aria-label': tr('Ringkasan sheet') }, el('table', {}, el('thead', {}, el('tr', {}, ['Pos', 'Anggaran', 'Terpakai', 'Sisa'].map(function (x) { return el('th', { teks: x }); }))),
         el('tbody', {}, (h.pos || []).map(function (p) { return el('tr', {}, el('td', { teks: p.pos }), el('td', { kelas: 'angka kanan', teks: rb(p.anggaran) }), el('td', { kelas: 'angka kanan', teks: rb(p.terpakai) }), el('td', { kelas: 'angka kanan' + (p.sisa < 0 ? ' lebih-t' : ''), teks: rb(p.sisa) })); })),
         el('tfoot', {}, el('tr', {}, el('td', { teks: 'Total' }), [tot.a, tot.t, tot.s].map(function (n) { return el('td', { kelas: 'angka kanan', teks: rb(n) }); }))))), el('p', { kelas: 'kecil jelas', teks: tr('Angkanya dalam rupiah, dibaca barusan dari sheet.') }),

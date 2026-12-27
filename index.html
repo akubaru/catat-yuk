@@ -2,13 +2,13 @@
 <html lang="id" translate="no">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5I4vAt2uNxbI3SS/Qc0pDU76loktaJzcQBPCVF1j9Gk=' 'sha256-GR6jQcE8Hc8/R9Sk6MVNq73F3wacWzU4dWfSl6GK59M=' 'sha256-6/QXe4c+CQ0YbqHvdNFD7uGF/LbfHL/fY/X+C5CMx1Y=' 'wasm-unsafe-eval'; worker-src blob: 'self'; manifest-src 'self'; style-src 'sha256-NzoKdKVrFBL9WqbTOcjGca5lOx0qPcFCNdxL0WAUd4w='; img-src blob: data: 'self'; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5I4vAt2uNxbI3SS/Qc0pDU76loktaJzcQBPCVF1j9Gk=' 'sha256-GR6jQcE8Hc8/R9Sk6MVNq73F3wacWzU4dWfSl6GK59M=' 'sha256-K8F5f+zjJFQzVSkPoxtkTs5bPTTeORp7xrmCR27L97I=' 'wasm-unsafe-eval'; worker-src blob: 'self'; manifest-src 'self'; style-src 'sha256-NzoKdKVrFBL9WqbTOcjGca5lOx0qPcFCNdxL0WAUd4w='; img-src blob: data: 'self'; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="google" content="notranslate">
 <meta name="theme-color" content="#eef3f1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<meta name="rilis" content="35419f50bdfd">
+<meta name="rilis" content="94247607cc5c">
 <title>Catat Yuk</title>
 <style>:root{color-scheme:light dark;--h:165;--pegas-cepat:linear(0,0.038,0.133,0.262,0.405,0.549,0.682,0.799,0.895,0.971,1.026,1.063,1.085,1.094,1.094,1.087,1.076,1.063,1.049,1.036,1.024,1.014,1.006,1,0.995,0.993,0.991,0.991,0.991,0.992,0.993,0.995,1);--lama-cepat:330ms;--pegas-biasa:linear(0,0.025,0.087,0.173,0.27,0.37,0.469,0.56,0.644,0.718,0.781,0.835,0.879,0.915,0.944,0.966,0.983,0.995,1.004,1.009,1.013,1.015,1.015,1.015,1.014,1.013,1.011,1.01,1.008,1.007,1.005,1.004,1);--lama-biasa:390ms;--pegas-pelan:linear(0,0.023,0.082,0.165,0.261,0.364,0.466,0.564,0.655,0.735,0.806,0.866,0.915,0.955,0.986,1.009,1.025,1.036,1.043,1.046,1.046,1.044,1.04,1.036,1.032,1.027,1.022,1.018,1.014,1.011,1.008,1.005,1);--lama-pelan:510ms;--pegas-efek:linear(0,0.026,0.09,0.173,0.264,0.355,0.442,0.522,0.594,0.657,0.713,0.76,0.801,0.835,0.864,0.888,0.908,0.925,0.939,0.95,0.96,0.967,0.973,0.979,0.983,0.986,0.989,0.991,0.993,0.994,0.995,0.996,1);--lama-efek:200ms;
 --latar:oklch(.955 .012 var(--h));--kertas:oklch(.995 .003 var(--h));--isian:oklch(.94 .017 var(--h));--tinta:oklch(.23 .02 var(--h));--redup:oklch(.45 .028 var(--h));--garis:oklch(.82 .02 var(--h));
@@ -252,11 +252,15 @@ h2+.beda{border-top:0}
  * Baris yang kamu ketik sendiri gak pernah disentuh. Baris kiriman juga dibiarin kalau isinya udah kamu ubah di
  * sheet, ada kembarannya, atau ada isi lain di baris yang sama.
  *
+ * Belum punya sheet-nya, atau periodenya udah ganti? Pilih fungsi buatSheet di atas, pencet Jalankan.
  * Ganti HP atau kuncinya bocor? Pilih fungsi resetKunci di atas, pencet Jalankan, lalu sambungin lagi dari halaman.
  */
 
 // Diisi cuma kalau sheet gak ketemu otomatis. Contoh: ['https://docs.google.com/spreadsheets/d/.../edit']
 var LINK_SHEET = [];
+
+// Isi sheet yang dibikin buatSheet: tanggal mulai periode, terus nama pos dan anggarannya. Diisi halaman waktu skripnya disalin.
+var CONTOH = { mulai: 1, pos: [['Sewa', 0], ['Keluarga', 0], ['Internet', 0], ['Listrik', 0], ['Air', 0], ['Langganan', 0], ['Dapur & makan', 0], ['Transportasi', 0], ['Kebutuhan rumah', 0], ['Laundry', 0], ['Hiburan & pribadi', 0]] };
 
 var VERSI = 2; // dibaca halaman, biar tau skripnya udah bisa ngerapiin baris atau belum
 var KEPALA = ['Keterangan', 'Tanggal', 'Pos', 'Jumlah', 'Catatan'];
@@ -269,7 +273,47 @@ function resetKunci() {
 // Jalankan sekali dari editor buat ngasih izin sekaligus mastiin sheet-nya ketemu.
 function cekSheet() {
   var s = daftarPeriode_();
-  Logger.log(s.length ? 'Ketemu:\n' + s.map(function (p) { return p.nama; }).join('\n') : 'Belum ada file yang namanya kayak "Keuangan Januari 2027 (25 Des - 24 Jan)".');
+  Logger.log(s.length ? 'Ketemu:\n' + s.map(function (p) { return p.nama; }).join('\n') : 'Belum ada file yang namanya kayak "Keuangan Januari 2027 (25 Des - 24 Jan)". Mau dibikinin? Jalankan buatSheet.');
+}
+
+// Bikin file baru buat periode hari ini. File yang udah ada gak disentuh. Pos dan anggarannya ikut file terakhir kalau ada.
+function buatSheet() {
+  var zona = Session.getScriptTimeZone(), p = periodeBaru_(Utilities.formatDate(new Date(), zona, 'yyyy-MM-dd'), CONTOH.mulai), d = daftarPeriode_();
+  var tabrak = d.filter(function (x) { return x.a <= p.z && p.a <= x.z; })[0];
+  if (tabrak) { Logger.log('Gak jadi dibikin, tanggalnya udah masuk di file ini: ' + tabrak.nama); return; }
+  var pos = CONTOH.pos;
+  if (d.length) try { var l = buka_(d[0]).pos.map(function (x) { return [x.pos, x.anggaran]; }); if (l.length) pos = l; } catch (g) {}
+  var ss = SpreadsheetApp.create(p.nama); ss.setSpreadsheetLocale('id_ID'); ss.setSpreadsheetTimeZone(zona);
+  isiContoh_(ss.getSheets()[0], p, pos);
+  Logger.log('Jadi: ' + p.nama + '\n' + ss.getUrl() + (LINK_SHEET.length ? '\nTambahin alamat itu ke LINK_SHEET di atas.' : ''));
+}
+function periodeBaru_(hari, mulai) {
+  var N = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'], t = hari.split('-').map(Number);
+  var m = Math.min(28, Math.max(1, Math.round(+mulai) || 1)), b = t[1] - 1 - (t[2] < m ? 1 : 0), a = new Date(Date.UTC(t[0], b, m)), z = new Date(Date.UTC(t[0], b + 1, m - 1));
+  var tgl = function (x) { return x.getUTCDate() + ' ' + N[x.getUTCMonth()].slice(0, 3); }, i = function (x) { return iso_(x.getUTCFullYear(), x.getUTCMonth() + 1, x.getUTCDate()); };
+  return { a: i(a), z: i(z), tab: tgl(a) + ' - ' + tgl(z), nama: 'Keuangan ' + N[z.getUTCMonth()] + ' ' + z.getUTCFullYear() + ' (' + tgl(a) + ' - ' + tgl(z) + ')' };
+}
+function isiContoh_(sh, p, pos) {
+  var n = pos.length, awal = 5, total = awal + n, kepala = total + 3, rupiah = '"Rp"#,##0;[Red]-"Rp"#,##0;"-"', i;
+  sh.setName(p.tab);
+  sh.getRange(1, 1).setValue(p.nama).setFontWeight('bold').setFontSize(14);
+  sh.getRange(2, 1).setValue('Anggaran diisi sendiri. Terpakai dan Sisa kehitung dari Catatan transaksi di bawah.');
+  sh.getRange(awal - 1, 1, 1, 4).setValues([['Pos', 'Anggaran', 'Terpakai', 'Sisa']]).setFontWeight('bold').setBackground('#cde6da');
+  sh.getRange(awal, 1, n, 2).setValues(pos.map(function (x) { return [bersih_(x[0], 60), Math.max(0, Math.round(+x[1]) || 0)]; }));
+  // Pemisah di rumus beda-beda tergantung setelan negara sheet-nya, jadi dicoba dulu mana yang jalan.
+  var pisah = ';', pakai = function (r) { return '=SUMIF(C$' + kepala + ':C' + pisah + 'A' + r + pisah + 'D$' + kepala + ':D)'; };
+  sh.getRange(awal, 3).setFormula(pakai(awal)); SpreadsheetApp.flush();
+  if (typeof sh.getRange(awal, 3).getValues()[0][0] !== 'number') pisah = ',';
+  for (i = awal; i < total; i++) { sh.getRange(i, 3).setFormula(pakai(i)); sh.getRange(i, 4).setFormula('=B' + i + '-C' + i); }
+  sh.getRange(total, 1).setValue('Total');
+  ['B', 'C', 'D'].forEach(function (k, j) { sh.getRange(total, j + 2).setFormula('=SUM(' + k + awal + ':' + k + (total - 1) + ')'); });
+  sh.getRange(total, 1, 1, 4).setFontWeight('bold'); sh.getRange(awal, 2, n + 1, 3).setNumberFormat(rupiah);
+  sh.getRange(kepala - 1, 1).setValue('Catatan transaksi').setFontWeight('bold');
+  sh.getRange(kepala, 1, 1, 5).setValues([KEPALA]).setFontWeight('bold').setBackground('#cde6da');
+  var sisa = sh.getMaxRows() - kepala;
+  sh.getRange(kepala + 1, 2, sisa, 1).setNumberFormat('d mmm yyyy'); sh.getRange(kepala + 1, 4, sisa, 1).setNumberFormat('"Rp"#,##0;-"Rp"#,##0;"-"');
+  [220, 120, 160, 120, 220].forEach(function (w, j) { sh.setColumnWidth(j + 1, w); });
+  SpreadsheetApp.flush();
 }
 
 function doGet() {
@@ -826,9 +870,10 @@ var Bahasa = {
     'Putusin': 'Disconnect', 'Putusin sambungan dari HP ini? Isi sheet gak berubah.': 'Disconnect this phone? The sheet stays as it is.', 'Udah diputus. Buat nyambungin lagi, jalankan resetKunci di skripnya dulu.': 'Disconnected. To connect again, run resetKunci in the script first.',
     'Sambungin ke Google Sheets': 'Connect to Google Sheets', 'Habis disambungin, pengeluaran bisa langsung masuk ke sheet keuanganmu. Sebelum itu, halaman ini gak ngirim apa-apa.': 'Once connected, spending can go straight into your budget sheet. Until then, this page sends nothing.', 'Sambungin': 'Connect', 'Lihat contoh': 'See example', 'Bentuknya di sheet': 'How it looks in the sheet', 'Kayak gini barisnya nanti di Catatan transaksi. Belum ada yang dikirim.': 'This is how the rows will look in Catatan transaksi. Nothing has been sent.',
     'Alamat skrip': 'Script address', '{0} disalin.': '{0} copied.', 'Gagal nyalin. Pakai file skripnya aja.': 'Couldn\'t copy. Use the script file instead.', 'Sambungin sheet': 'Connect sheet', '1. Pasang skripnya sekali': '1. Install the script once', 'Dari browser laptop, pakai akun Google yang punya sheet-nya. Nama tombolnya bisa beda dikit.': 'Use a laptop browser, signed in to the Google account that owns the sheet. Button names may differ slightly.',
+    'Belum punya sheet-nya? Pilih fungsi buatSheet, pencet Jalankan. Filenya jadi di Google Drive-mu, pos dan anggarannya ikut yang di HP ini.': 'No sheet yet? Select the buatSheet function and press Run. The file appears in your Google Drive, with the categories and budgets from this phone.',
     'Buka script.google.com, bikin proyek baru, ganti isi Code.gs dengan skrip.': 'Open script.google.com, create a new project, and replace the contents of Code.gs with the script.', 'Di Setelan proyek, centang tampilkan appsscript.json. Balik ke editor, ganti isi berkas itu dengan izin, lalu simpan.': 'In Project Settings, tick show appsscript.json. Back in the editor, replace that file\'s contents with the permissions, then save.', 'Pilih fungsi cekSheet, pencet Jalankan, dan baca izin yang diminta Google sebelum kamu setujuin.': 'Select the cekSheet function, press Run, and read the permissions Google asks for before you accept.', 'Pencet Deploy, Deployment baru, jenisnya Aplikasi web. Jalankan sebagai: Saya. Yang punya akses: Siapa saja.': 'Press Deploy, New deployment, type Web app. Execute as: Me. Who has access: Anyone.', 'Salin alamat yang diakhiri /exec, kirim ke HP ini.': 'Copy the address that ends in /exec and send it to this phone.',
     'Salin skrip': 'Copy script', 'Skrip': 'Script', 'Salin izin': 'Copy permissions', 'Izin': 'Permissions', '2. Tempel alamatnya di sini': '2. Paste the address here', 'Kunci acaknya dibikin di HP ini dan langsung dipasang ke skrip. Gak perlu diketik dan gak ikut ke cadangan.': 'A random key is made on this phone and set in the script. You don\'t need to type it, and it isn\'t included in backups.', 'Alamatnya diawali https://script.google.com dan diakhiri /exec.': 'The address starts with https://script.google.com and ends in /exec.', 'Nyambungin…': 'Connecting…', 'Udah nyambung.': 'Connected.',
-    'Belum ada baris.': 'No rows yet.', 'Tabel sheet': 'Sheet table', 'Buka di Google Sheets': 'Open in Google Sheets', 'Sheet kamu': 'Your sheet', 'File ini gak nyakup hari ini. Bikin file periode baru dengan pola nama yang sama, nanti ketemu sendiri.': 'This file doesn\'t cover today. Create a file for the new period with the same naming pattern and it will be found automatically.', 'Ringkasan sheet': 'Sheet summary', 'Angkanya dalam rupiah, dibaca barusan dari sheet.': 'Amounts are in rupiah, just read from the sheet.', 'Transaksi terakhir': 'Latest transactions', 'Buka sheet': 'Opening sheet',
+    'Belum ada baris.': 'No rows yet.', 'Tabel sheet': 'Sheet table', 'Buka di Google Sheets': 'Open in Google Sheets', 'Sheet kamu': 'Your sheet', 'File ini gak nyakup hari ini. Bikin file periode baru dengan pola nama yang sama, atau jalankan buatSheet di skripnya. Nanti ketemu sendiri.': 'This file doesn\'t cover today. Create a file for the new period with the same naming pattern and it will be found automatically.', 'Ringkasan sheet': 'Sheet summary', 'Angkanya dalam rupiah, dibaca barusan dari sheet.': 'Amounts are in rupiah, just read from the sheet.', 'Transaksi terakhir': 'Latest transactions', 'Buka sheet': 'Opening sheet',
     'Belum ada file buat tanggal ini': 'No file for this date yet', 'Ada dua file buat periode yang sama': 'Two files cover the same period', 'Posnya gak ada di sheet': 'This category isn\'t in the sheet', 'Datanya gak lengkap': 'Some details are missing', 'Pilih posnya dulu': 'Choose a category first',
     'Kirim ke sheet': 'Send to sheet', 'Nyocokin sama sheet': 'Comparing with the sheet', 'Ditambah di bawah baris terakhir, isi yang lama gak disentuh.': 'Added below the last row, existing rows aren\'t touched.', 'Mungkin udah ada di sheet': 'May already be in the sheet', 'Tanggal, pos, dan jumlahnya sama. Centang kalau emang belanja yang beda.': 'Same date, category, and amount. Tick it if it really is a different purchase.', '{0}, {1}. Di sheet baris {2}: {3}': '{0}, {1}. Sheet row {2}: {3}', 'tanpa keterangan': 'no description', 'Udah ada, jangan tanya lagi': 'Already there, don\'t ask again', 'Belum bisa dikirim': 'Can\'t be sent yet', 'Semua udah ada di sheet.': 'Everything is already in the sheet.',
     'Kirim': 'Send', 'Ngirim…': 'Sending…', '{0} baris masuk ke sheet.': '{0} {0:row|rows} added to the sheet.', ' {0} perlu dicek lagi.': ' {0} {0:needs|need} another look.', ' Aman dikirim ulang, gak bakal dobel.': ' It\'s safe to send again, nothing will be duplicated.', 'Kirim {0} baris': 'Send {0} {0:row|rows}', 'Gak ada yang dikirim': 'Nothing to send', '{0} baris perlu dicek dulu.': '{0} {0:row needs|rows need} checking first.', 'Belum kekirim ke sheet.': 'Not sent to the sheet yet.',
@@ -1506,7 +1551,7 @@ var Sheet = (function () {
   var POS = ['Sewa', 'Uang istri', 'Orang tua', 'Cicilan utang', 'BPJS', 'Internet', 'Listrik', 'Air', 'YouTube Premium', 'Dapur & makan', 'Kebutuhan bayi', 'Transportasi', 'Kebutuhan rumah', 'Laundry', 'Jasa bersih-bersih', 'Hiburan & pribadi'];
   var TABUNGAN = ['Dana darurat', 'Tabungan anak', 'Dana tahunan'];
   var BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'], HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-  var VERSI = '1.15 (27 Des 2026)';
+  var VERSI = '1.16 (27 Des 2026)';
   var KUNCI = 'catatan-pengeluaran-v1', TANPA = 'Belum ada pos', WARNA = { Hijau: 165, Biru: 255, Ungu: 300, Merah: 20, Kuning: 85, Laut: 210 };
   var $ = function (id) { return document.getElementById(id); };
   var berkas = $('berkas'), berkas2 = $('berkas2');
@@ -2149,7 +2194,7 @@ var Sheet = (function () {
   function bukaPerbarui() {
     lembar(tr('Perbarui skrip'), [el('p', { kelas: 'kecil petunjuk', teks: tr('Cukup sekali. Alamat dan kuncinya tetep, jadi gak perlu nyambungin ulang. Selama belum diganti, app-nya tetep jalan kayak biasa.') }), el('div', { kelas: 'blok' },
       el('ol', { kelas: 'langkah' }, [tr('Salin skripnya, terus buka script.google.com dan buka proyek yang dulu kamu bikin.'), tr('Ganti semua isi Code.gs dengan skrip yang baru, lalu simpan. Berkas izinnya gak perlu diganti. Kalau dulu kamu ngisi LINK_SHEET, isi lagi.'), tr('Pencet Deploy, Kelola deployment, terus ikon pensil.'), tr('Di Versi pilih Versi baru, terus pencet Deploy. Jangan bikin Deployment baru, nanti alamatnya ganti.')].map(function (x) { return el('li', { teks: x }); })),
-      tb(tr('Salin skrip'), 'nada', async function () { roti(await salinTeks($('d-skrip').textContent.trim()) ? tr('{0} disalin.', tr('Skrip')) : tr('Gagal nyalin. Pakai file skripnya aja.')); }))],
+      tb(tr('Salin skrip'), 'nada', async function () { roti(await salinTeks(skripKu()) ? tr('{0} disalin.', tr('Skrip')) : tr('Gagal nyalin. Pakai file skripnya aja.')); }))],
       tb(tr('Udah, cek sekarang'), 'utama besar', async function () {
         var b = this; b.disabled = true;
         try { await bacaSheet(); if (S.skrip < 2) { b.disabled = false; return roti(tr('Masih skrip yang lama. Pastiin versinya Versi baru, terus coba lagi.')); } tutup(true); gambar(); roti(tr('Skripnya udah baru. Hapus dan ubah sekarang nyampe ke sheet.')); if (antrean()) kirimOtomatis(); }
@@ -2196,11 +2241,16 @@ var Sheet = (function () {
     return r;
   }
   var kabarRapi = function (r) { return [r.hapus ? tr('{0} baris dihapus dari sheet.', r.hapus) : '', r.ganti ? tr('{0} keterangan diganti di sheet.', r.ganti) : '', r.macet ? tr('{0} baris gak kusentuh, cek sendiri di sheet.', r.macet) : ''].filter(Boolean).join(' '); };
+  // Skrip yang disalin udah bawa tanggal mulai, pos, dan anggaran di HP ini, biar sheet bikinan buatSheet langsung cocok.
+  function skripKu() {
+    var ada = {}, pos = posBelanja().concat(belanja(data.trx).map(function (t) { return t.pos; }).filter(Boolean)).map(function (p) { return [punya(data.nama, p) ? data.nama[p] : p, jatahPos(p)]; }).filter(function (x) { return !ada['_' + x[0]] && (ada['_' + x[0]] = true); });
+    return $('d-skrip').textContent.trim().replace(/^var CONTOH = .*$/m, function () { return 'var CONTOH = ' + JSON.stringify({ mulai: data.mulai, pos: pos }) + ';'; });
+  }
   function bukaPasang() {
     var i = el('input', { kelas: 'kotak', type: 'url', autocomplete: 'off', spellcheck: 'false', 'aria-label': tr('Alamat skrip'), placeholder: 'https://script.google.com/…/exec' });
-    var salin = function (id, nm) { return async function () { roti(await salinTeks($(id).textContent.trim()) ? tr('{0} disalin.', nm) : tr('Gagal nyalin. Pakai file skripnya aja.')); }; };
+    var salin = function (isi, nm) { return async function () { roti(await salinTeks(isi()) ? tr('{0} disalin.', nm) : tr('Gagal nyalin. Pakai file skripnya aja.')); }; };
     lembar(tr('Sambungin sheet'), [el('div', { kelas: 'blok' }, el('h2', { teks: tr('1. Pasang skripnya sekali') }), el('p', { kelas: 'kecil', teks: tr('Dari browser laptop, pakai akun Google yang punya sheet-nya. Nama tombolnya bisa beda dikit.') }),
-      el('ol', { kelas: 'langkah' }, [tr('Buka script.google.com, bikin proyek baru, ganti isi Code.gs dengan skrip.'), tr('Di Setelan proyek, centang tampilkan appsscript.json. Balik ke editor, ganti isi berkas itu dengan izin, lalu simpan.'), tr('Pilih fungsi cekSheet, pencet Jalankan, dan baca izin yang diminta Google sebelum kamu setujuin.'), tr('Pencet Deploy, Deployment baru, jenisnya Aplikasi web. Jalankan sebagai: Saya. Yang punya akses: Siapa saja.'), tr('Salin alamat yang diakhiri /exec, kirim ke HP ini.')].map(function (x) { return el('li', { teks: x }); })), el('div', { kelas: 'baris-tb' }, tb(tr('Salin skrip'), 'nada', salin('d-skrip', tr('Skrip'))), tb(tr('Salin izin'), 'nada', salin('d-izin', tr('Izin'))))),
+      el('ol', { kelas: 'langkah' }, [tr('Buka script.google.com, bikin proyek baru, ganti isi Code.gs dengan skrip.'), tr('Di Setelan proyek, centang tampilkan appsscript.json. Balik ke editor, ganti isi berkas itu dengan izin, lalu simpan.'), tr('Pilih fungsi cekSheet, pencet Jalankan, dan baca izin yang diminta Google sebelum kamu setujuin.'), tr('Belum punya sheet-nya? Pilih fungsi buatSheet, pencet Jalankan. Filenya jadi di Google Drive-mu, pos dan anggarannya ikut yang di HP ini.'), tr('Pencet Deploy, Deployment baru, jenisnya Aplikasi web. Jalankan sebagai: Saya. Yang punya akses: Siapa saja.'), tr('Salin alamat yang diakhiri /exec, kirim ke HP ini.')].map(function (x) { return el('li', { teks: x }); })), el('div', { kelas: 'baris-tb' }, tb(tr('Salin skrip'), 'nada', salin(skripKu, tr('Skrip'))), tb(tr('Salin izin'), 'nada', salin(function () { return $('d-izin').textContent.trim(); }, tr('Izin'))))),
       el('div', { kelas: 'blok' }, el('h2', { teks: tr('2. Tempel alamatnya di sini') }), el('p', { kelas: 'kecil', teks: tr('Kunci acaknya dibikin di HP ini dan langsung dipasang ke skrip. Gak perlu diketik dan gak ikut ke cadangan.') }), i)],
       tb(tr('Sambungin'), 'utama besar', async function () {
         var b = this, u = i.value.trim(); if (!Sheet.ALAMAT.test(u)) { i.classList.add('galat'); return roti(tr('Alamatnya diawali https://script.google.com dan diakhiri /exec.')); }
@@ -2221,7 +2271,7 @@ var Sheet = (function () {
   function tampilSheet(h) {
     var link = /^https:\/\/docs\.google\.com\/spreadsheets\//.test(h.link) ? el('a', { kelas: 'tb utama besar', href: h.link, target: '_blank', rel: 'noopener noreferrer', teks: tr('Buka di Google Sheets') }) : null;
     var tot = { a: 0, t: 0, s: 0 }; (h.pos || []).forEach(function (p) { tot.a += p.anggaran; tot.t += p.terpakai; tot.s += p.sisa; });
-    lembar(tr('Sheet kamu'), [el('h2', { teks: h.nama }), h.lewat ? el('p', { kelas: 'info', teks: tr('File ini gak nyakup hari ini. Bikin file periode baru dengan pola nama yang sama, nanti ketemu sendiri.') }) : '',
+    lembar(tr('Sheet kamu'), [el('h2', { teks: h.nama }), h.lewat ? el('p', { kelas: 'info', teks: tr('File ini gak nyakup hari ini. Bikin file periode baru dengan pola nama yang sama, atau jalankan buatSheet di skripnya. Nanti ketemu sendiri.') }) : '',
       el('div', { kelas: 'lembar-tabel', tabIndex: 0, role: 'region', 'aria-label': tr('Ringkasan sheet') }, el('table', {}, el('thead', {}, el('tr', {}, ['Pos', 'Anggaran', 'Terpakai', 'Sisa'].map(function (x) { return el('th', { teks: x }); }))),
         el('tbody', {}, (h.pos || []).map(function (p) { return el('tr', {}, el('td', { teks: p.pos }), el('td', { kelas: 'angka kanan', teks: rb(p.anggaran) }), el('td', { kelas: 'angka kanan', teks: rb(p.terpakai) }), el('td', { kelas: 'angka kanan' + (p.sisa < 0 ? ' lebih-t' : ''), teks: rb(p.sisa) })); })),
         el('tfoot', {}, el('tr', {}, el('td', { teks: 'Total' }), [tot.a, tot.t, tot.s].map(function (n) { return el('td', { kelas: 'angka kanan', teks: rb(n) }); }))))), el('p', { kelas: 'kecil jelas', teks: tr('Angkanya dalam rupiah, dibaca barusan dari sheet.') }),

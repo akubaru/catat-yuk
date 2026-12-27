@@ -5,11 +5,15 @@
  * Baris yang kamu ketik sendiri gak pernah disentuh. Baris kiriman juga dibiarin kalau isinya udah kamu ubah di
  * sheet, ada kembarannya, atau ada isi lain di baris yang sama.
  *
+ * Belum punya sheet-nya, atau periodenya udah ganti? Pilih fungsi buatSheet di atas, pencet Jalankan.
  * Ganti HP atau kuncinya bocor? Pilih fungsi resetKunci di atas, pencet Jalankan, lalu sambungin lagi dari halaman.
  */
 
 // Diisi cuma kalau sheet gak ketemu otomatis. Contoh: ['https://docs.google.com/spreadsheets/d/.../edit']
 var LINK_SHEET = [];
+
+// Isi sheet yang dibikin buatSheet: tanggal mulai periode, terus nama pos dan anggarannya. Diisi halaman waktu skripnya disalin.
+var CONTOH = { mulai: 1, pos: [['Sewa', 0], ['Keluarga', 0], ['Internet', 0], ['Listrik', 0], ['Air', 0], ['Langganan', 0], ['Dapur & makan', 0], ['Transportasi', 0], ['Kebutuhan rumah', 0], ['Laundry', 0], ['Hiburan & pribadi', 0]] };
 
 var VERSI = 2; // dibaca halaman, biar tau skripnya udah bisa ngerapiin baris atau belum
 var KEPALA = ['Keterangan', 'Tanggal', 'Pos', 'Jumlah', 'Catatan'];
@@ -22,7 +26,47 @@ function resetKunci() {
 // Jalankan sekali dari editor buat ngasih izin sekaligus mastiin sheet-nya ketemu.
 function cekSheet() {
   var s = daftarPeriode_();
-  Logger.log(s.length ? 'Ketemu:\n' + s.map(function (p) { return p.nama; }).join('\n') : 'Belum ada file yang namanya kayak "Keuangan Januari 2027 (25 Des - 24 Jan)".');
+  Logger.log(s.length ? 'Ketemu:\n' + s.map(function (p) { return p.nama; }).join('\n') : 'Belum ada file yang namanya kayak "Keuangan Januari 2027 (25 Des - 24 Jan)". Mau dibikinin? Jalankan buatSheet.');
+}
+
+// Bikin file baru buat periode hari ini. File yang udah ada gak disentuh. Pos dan anggarannya ikut file terakhir kalau ada.
+function buatSheet() {
+  var zona = Session.getScriptTimeZone(), p = periodeBaru_(Utilities.formatDate(new Date(), zona, 'yyyy-MM-dd'), CONTOH.mulai), d = daftarPeriode_();
+  var tabrak = d.filter(function (x) { return x.a <= p.z && p.a <= x.z; })[0];
+  if (tabrak) { Logger.log('Gak jadi dibikin, tanggalnya udah masuk di file ini: ' + tabrak.nama); return; }
+  var pos = CONTOH.pos;
+  if (d.length) try { var l = buka_(d[0]).pos.map(function (x) { return [x.pos, x.anggaran]; }); if (l.length) pos = l; } catch (g) {}
+  var ss = SpreadsheetApp.create(p.nama); ss.setSpreadsheetLocale('id_ID'); ss.setSpreadsheetTimeZone(zona);
+  isiContoh_(ss.getSheets()[0], p, pos);
+  Logger.log('Jadi: ' + p.nama + '\n' + ss.getUrl() + (LINK_SHEET.length ? '\nTambahin alamat itu ke LINK_SHEET di atas.' : ''));
+}
+function periodeBaru_(hari, mulai) {
+  var N = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'], t = hari.split('-').map(Number);
+  var m = Math.min(28, Math.max(1, Math.round(+mulai) || 1)), b = t[1] - 1 - (t[2] < m ? 1 : 0), a = new Date(Date.UTC(t[0], b, m)), z = new Date(Date.UTC(t[0], b + 1, m - 1));
+  var tgl = function (x) { return x.getUTCDate() + ' ' + N[x.getUTCMonth()].slice(0, 3); }, i = function (x) { return iso_(x.getUTCFullYear(), x.getUTCMonth() + 1, x.getUTCDate()); };
+  return { a: i(a), z: i(z), tab: tgl(a) + ' - ' + tgl(z), nama: 'Keuangan ' + N[z.getUTCMonth()] + ' ' + z.getUTCFullYear() + ' (' + tgl(a) + ' - ' + tgl(z) + ')' };
+}
+function isiContoh_(sh, p, pos) {
+  var n = pos.length, awal = 5, total = awal + n, kepala = total + 3, rupiah = '"Rp"#,##0;[Red]-"Rp"#,##0;"-"', i;
+  sh.setName(p.tab);
+  sh.getRange(1, 1).setValue(p.nama).setFontWeight('bold').setFontSize(14);
+  sh.getRange(2, 1).setValue('Anggaran diisi sendiri. Terpakai dan Sisa kehitung dari Catatan transaksi di bawah.');
+  sh.getRange(awal - 1, 1, 1, 4).setValues([['Pos', 'Anggaran', 'Terpakai', 'Sisa']]).setFontWeight('bold').setBackground('#cde6da');
+  sh.getRange(awal, 1, n, 2).setValues(pos.map(function (x) { return [bersih_(x[0], 60), Math.max(0, Math.round(+x[1]) || 0)]; }));
+  // Pemisah di rumus beda-beda tergantung setelan negara sheet-nya, jadi dicoba dulu mana yang jalan.
+  var pisah = ';', pakai = function (r) { return '=SUMIF(C$' + kepala + ':C' + pisah + 'A' + r + pisah + 'D$' + kepala + ':D)'; };
+  sh.getRange(awal, 3).setFormula(pakai(awal)); SpreadsheetApp.flush();
+  if (typeof sh.getRange(awal, 3).getValues()[0][0] !== 'number') pisah = ',';
+  for (i = awal; i < total; i++) { sh.getRange(i, 3).setFormula(pakai(i)); sh.getRange(i, 4).setFormula('=B' + i + '-C' + i); }
+  sh.getRange(total, 1).setValue('Total');
+  ['B', 'C', 'D'].forEach(function (k, j) { sh.getRange(total, j + 2).setFormula('=SUM(' + k + awal + ':' + k + (total - 1) + ')'); });
+  sh.getRange(total, 1, 1, 4).setFontWeight('bold'); sh.getRange(awal, 2, n + 1, 3).setNumberFormat(rupiah);
+  sh.getRange(kepala - 1, 1).setValue('Catatan transaksi').setFontWeight('bold');
+  sh.getRange(kepala, 1, 1, 5).setValues([KEPALA]).setFontWeight('bold').setBackground('#cde6da');
+  var sisa = sh.getMaxRows() - kepala;
+  sh.getRange(kepala + 1, 2, sisa, 1).setNumberFormat('d mmm yyyy'); sh.getRange(kepala + 1, 4, sisa, 1).setNumberFormat('"Rp"#,##0;-"Rp"#,##0;"-"');
+  [220, 120, 160, 120, 220].forEach(function (w, j) { sh.setColumnWidth(j + 1, w); });
+  SpreadsheetApp.flush();
 }
 
 function doGet() {

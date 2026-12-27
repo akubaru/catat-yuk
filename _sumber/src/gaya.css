@@ -188,6 +188,15 @@ section>.kartu:last-child,.lembar-isi>.kartu{border-bottom-left-radius:var(--sud
 textarea.kotak{min-height:160px;resize:vertical;margin:12px 0}
 .muat{display:grid;justify-items:center;gap:18px;padding:14vh 16px 0;text-align:center}
 .bentuk{width:112px;height:112px;background:var(--utama)}
+.pindai{--sorot:oklch(.85 .15 var(--h));position:relative;width:100%;height:min(44vh,420px);display:grid;place-items:center}
+.pindai-g{grid-area:1/1;position:relative;overflow:hidden;border-radius:var(--sudut-2)}
+.pindai-g img,.pindai-g svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pindai .redup{fill:rgb(0 0 0/.62)}
+.pindai .garis{fill:none;stroke:var(--sorot);stroke-width:3;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.pindai rect{fill:color-mix(in oklab,var(--sorot) 34%,transparent)}
+.sinar{position:absolute;inset:0;background:linear-gradient(transparent 55%,color-mix(in oklab,var(--sorot) 45%,transparent) 99%,var(--sorot));transform:translateY(-100%)}
+.beres .sinar{display:none}
+.sorot-j{position:absolute;left:2%;right:2%;border-radius:var(--sudut-1);box-shadow:0 0 0 3px var(--sorot),0 0 0 200vmax rgb(0 0 0/.35)}
 /*BENTUK*/
 .maju{height:8px;width:min(260px,80%);border-radius:var(--sudut-1);background:var(--wadah);overflow:hidden}
 .maju div{height:100%;background:var(--utama);border-radius:var(--sudut-1);transform:scaleX(0);transform-origin:0 50%}
@@ -234,7 +243,14 @@ body:has(.lembar:not([hidden])) .roti{bottom:calc(104px + env(safe-area-inset-bo
 .alat{position:absolute;left:50%;transform:translate(-50%,0);bottom:calc(20px + env(safe-area-inset-bottom));display:flex;gap:6px;padding:8px;border-radius:var(--sudut-6);background:var(--nada);color:var(--nada-t)}
 .alat .tb.bulat{background:none}
 @media (max-width:339px){.setel{gap:12px;padding-inline:14px}.isian{grid-template-columns:1fr}.sambung .tb{padding:10px 8px;gap:6px}}
+@keyframes sinar{from{transform:translateY(-100%)}to{transform:translateY(60%)}}
+@keyframes muncul{from{opacity:0}}
+@keyframes gambar-garis{from{stroke-dashoffset:1}}
 @media (prefers-reduced-motion:no-preference){
+.sinar{animation:sinar 1.5s cubic-bezier(.45,0,.4,1) infinite}
+.pindai .redup{animation:muncul .45s both}
+.pindai .garis{stroke-dasharray:1;animation:gambar-garis .7s cubic-bezier(.3,0,.2,1) both}
+.pindai rect{animation:muncul .25s both}
 .tb,.trx,.potong,.warna button{transition:border-radius var(--lama-cepat) var(--pegas-cepat),transform var(--lama-cepat) var(--pegas-cepat),flex-grow var(--lama-cepat) var(--pegas-cepat)}
 .tb:active{border-radius:var(--sudut-2)}
 .tb.besar:active{border-radius:var(--sudut-3);transform:scale(.985)}

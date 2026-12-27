@@ -85,20 +85,25 @@ var Pembaca = (function () {
   }
   // Foto struk: tiap kertas dipotong dan diluruskan, dibaca beberapa kali di ukuran yang beda, terus hasilnya diadu di Urai.gabungKasir().
   // Kalau kertasnya gak ketemu atau totalnya gak kebaca, balik ke cara lama: fotonya dibaca utuh.
-  async function struk(g, kabar) {
+  // lihat: dikabarin tiap tahap (foto, lurus, kata, hasil) buat animasinya. Tiap hasil bawa foto kertasnya yang udah lurus, tanpa latar.
+  async function struk(g, kabar, lihat) {
     if (g instanceof Blob) g = await muat(g);
-    clearTimeout(tidur);
+    clearTimeout(tidur); lihat = lihat || function () {}; var url = [];
     if (!siap) { siap = buka(); siap.catch(function () { siap = null; }); }
-    try { await siap; } catch (e) { throw e.message === 'batal' ? e : salah('mesin', e); }
     var bmp = await gambar(g), W = bmp.width, H = bmp.height, sb = bmp.sumber || bmp, kc = 240 / Math.max(W, H), kv = document.createElement('canvas'), cx, item = [], semua = [];
     kv.width = Math.max(1, Math.round(W * kc)); kv.height = Math.max(1, Math.round(H * kc)); cx = kv.getContext('2d', { willReadFrequently: true }); cx.imageSmoothingQuality = 'high'; cx.drawImage(sb, 0, 0, kv.width, kv.height);
     var kertas = cariKertas(cx.getImageData(0, 0, kv.width, kv.height).data, kv.width, kv.height).map(function (k) { return { x: k.x / kc, y: k.y / kc, w: k.w / kc * 1.05, h: k.h / kc * 1.02, sudut: k.sudut, garis: k.garis.map(function (p) { return [p[0] / kc, (p[1] + 0.5) / kc]; }), warna: 'rgb(' + k.warna + ')' }; });
-    var potret = async function (k, lebar, psm) {
-      var s = Math.min(3, lebar / k.w, 6000 / k.h), lw = Math.round(k.w * s), lh = Math.round(k.h * s), c = Math.cos(k.sudut), e = Math.sin(k.sudut);
+    lihat({ apa: 'foto', url: g.url, w: W, h: H, kertas: kertas });
+    try { await siap; } catch (e) { throw e.message === 'batal' ? e : salah('mesin', e); }
+    var gelar = function (k, lebar, tinggi) { // gambar satu kertas di kanvas: lurus, yang di luar kertas ditutup
+      var s = Math.min(3, lebar / k.w, tinggi / k.h), lw = Math.round(k.w * s), lh = Math.round(k.h * s);
       kv.width = lw; kv.height = lh; cx = kv.getContext('2d', { willReadFrequently: true }); cx.fillStyle = k.warna; cx.fillRect(0, 0, lw, lh); cx.imageSmoothingQuality = 'high';
-      cx.translate(lw / 2, lh / 2); cx.rotate(-k.sudut); cx.scale(s, s); cx.translate(-k.x, -k.y); cx.beginPath(); k.garis.forEach(function (p) { cx.lineTo(p[0], p[1]); }); cx.clip(); cx.drawImage(sb, 0, 0);
+      cx.translate(lw / 2, lh / 2); cx.rotate(-k.sudut); cx.scale(s, s); cx.translate(-k.x, -k.y); cx.beginPath(); k.garis.forEach(function (p) { cx.lineTo(p[0], p[1]); }); cx.clip(); cx.drawImage(sb, 0, 0); return s;
+    };
+    var potret = async function (k, lebar, psm) {
+      var s = gelar(k, lebar, 6000), lw = kv.width, lh = kv.height, c = Math.cos(k.sudut), e = Math.sin(k.sudut);
       var kata = await suruh({ apa: 'baca', abu: ratakan(cx.getImageData(0, 0, lw, lh).data, lw, lh, true), w: lw, h: lh, psm: psm });
-      kata.forEach(function (q) { var a = function (y) { return k.y + ((q.x0 + q.x1) / 2 - lw / 2) / s * e + (y - lh / 2) / s * c; }; q.ya = a(q.y0); q.yz = a(q.y1); });
+      kata.forEach(function (q) { var a = (q.x0 + q.x1 - lw) / 2 / s, b = (q.y0 + q.y1 - lh) / 2 / s; q.asal = [k.x + a * c - b * e, k.y + a * e + b * c, (q.y1 - q.y0) / 2 / s]; });
       return kata;
     };
     var jelas = function (kata) { return kata.filter(function (q) { return q.c > 70 && /[A-Za-z]{3}|\d{3}/.test(q.t); }).length; };
@@ -112,10 +117,20 @@ var Pembaca = (function () {
       if (jelas(kt) < 4) continue;
       baca.push(kt); maju(1);
       var m = Math.atan(Urai.miring(kt)); if (Math.abs(m) > 0.008 && Math.abs(m) < 0.35) k.sudut += m;
+      // Kertasnya disimpen sebentar buat ditunjukin. Letak tiap kata disamain ke gambar ini.
+      var gs = gelar(k, 900, 3600), rapi = { w: kv.width, h: kv.height }, bl = await new Promise(function (ok) { kv.toBlob(ok, 'image/jpeg', 0.85); }); rapi.url = URL.createObjectURL(bl); url.push(rapi.url);
+      var pasang = function (kata) { kata.forEach(function (q) { var y = rapi.h / 2 + ((q.asal[1] - k.y) * Math.cos(k.sudut) - (q.asal[0] - k.x) * Math.sin(k.sudut)) * gs, t = q.asal[2] * gs; q.ya = y - t; q.yz = y + t; }); return kata; };
+      pasang(kt); lihat({ apa: 'lurus', no: i, foto: rapi, kertas: k, w: W, h: H });
       var ulang = [1080, 740, 1240], u;
-      for (var n = 0; n < ulang.length; n++) { u = Urai.gabungKasir(baca); if (baca.length > 1 && u && u.mantap) break; baca.push(await potret(k, ulang[n], n === 1 ? 11 : 6)); maju(Math.min(3, n + 2)); }
-      u = Urai.gabungKasir(baca); if (window.UJI) UJI.push(baca);
-      if (u) { var sl = (k.w * Math.abs(Math.cos(k.sudut)) + k.h * Math.abs(Math.sin(k.sudut))) / 2; u.xa = Math.max(0, k.x - sl); u.xb = Math.min(W, k.x + sl); item.push(u); semua = semua.concat(baca[0]); }
+      for (var n = 0; n < ulang.length; n++) { u = Urai.gabungKasir(baca); if (baca.length > 1 && u && u.mantap) break; kt = pasang(await potret(k, ulang[n], n === 1 ? 11 : 6)); baca.push(kt); if (!n) lihat({ apa: 'kata', w: kv.width, h: kv.height, kata: kt.filter(function (q) { return q.c > 40 && /[A-Za-z0-9]{2}/.test(q.t); }) }); maju(Math.min(3, n + 2)); }
+      u = Urai.gabungKasir(baca);
+      // Belum meyakinkan: mungkin kertasnya kepotong bayangan. Fotonya dibaca utuh juga, terus ikut diadu.
+      if (kertas.length === 1 && (!u || !u.tanggal || u.yakin < 80)) {
+        var cs = Math.abs(Math.cos(k.sudut)), sn = Math.abs(Math.sin(k.sudut)), utuh = { x: W / 2, y: H / 2, w: W * cs + H * sn, h: H * cs + W * sn, sudut: k.sudut, garis: [[0, 0], [W, 0], [W, H], [0, H]], warna: '#888' };
+        baca.push(pasang(await potret(utuh, Math.min(2200, 900 * utuh.w / k.w), 6)), pasang(await potret(utuh, Math.min(2200, 900 * utuh.w / k.w), 11))); u = Urai.gabungKasir(baca);
+      }
+      if (window.UJI) UJI.push(baca);
+      if (u) { u.foto = rapi; await lihat({ apa: 'hasil', item: u }); item.push(u); semua = semua.concat(baca[0]); }
     }
     kv.width = kv.height = 0; if (bmp.close) bmp.close(); tidur = setTimeout(matikan, 90000);
     if (item.length) return { kata: semua, w: W, h: H, jenis: 'kasir', item: item };

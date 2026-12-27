@@ -262,7 +262,7 @@ var Urai = (function () {
     return '';
   }
   // Barang yang dibeli: baris di tengah yang ada harganya. Namanya bisa sebaris sama harga, atau di baris atasnya ("18,400 X 1   18,400").
-  var B_STOP = /^\W*(grand\s*|sub\s*)?(?:[tjlo]{0,3}|la)tal\b|\b(total|tal|[il1]?)\s*ite[mnh]\b|\bsub\s*total\b|\bharga jual\b|\btagihan\b/i, B_BUKAN = /\b(vou?cher|\w?is[ck]|dis[ck]\w*|diskon|potongan|hemat|npwp|telp?|sms|kasir|cashier|bon|store|rct|nota|order|meja|shift|harga|volume|pulau|operator|ppn|pb1|pajak|tax|service|tunai|cash|kembali\w*)\b/i;
+  var B_STOP = /^\W*(grand\s*|sub\s*)?(?:[tjlo]{0,3}|la)tal\b|\b(total|tal|[il1]?)\s*ite[mnh]\b|\bsub\s*total\b|\bharga jual\b|\btagihan\b/i, B_BUKAN = /\b(vou?cher|\w?is[ck]|dis[ck]\w*|diskon|potongan|hemat|npwp|telp?|sms|kasir|cashier|bon|store|rct|nota|order|meja|shift|harga|volume|pulau|operator|ppn|pb1|pajak|tax|service|tunai|cash|kembali\w*|paid|changes?|sold)\b/i;
   function barang(brs, kini) {
     var h = [], atas = null, H = /(?<![\d.,])\d{1,3}(?:[.,]\s?\d{3})+\W*$/;
     for (var i = 0; i < brs.length; i++) {

@@ -1222,16 +1222,48 @@
       el('div', { kelas: 'blok' }, el('h2', { teks: tr('Masih gak bisa?') }), el('p', { kelas: 'kecil', teks: tr('Pastiin halamannya kebuka di Chrome, bukan di pratinjau aplikasi lain. Cirinya, ada kolom alamat Chrome di atas.') }))], null, null, gambarJudul('gambar'));
   }
   addEventListener('paste', function (e) { var f = Array.from((e.clipboardData && e.clipboardData.files) || []).filter(function (x) { return /^image\//.test(x.type); }); if (f.length && !lapis.some(function (l) { return l.penting; })) { e.preventDefault(); bacaBerkas(f); } });
+  // Animasi baca struk: kertasnya digarisin, latarnya diredupin, kertasnya lepas jadi lurus, terus tulisan yang kebaca nyala satu-satu.
+  // Cuma tontonan, jadi gak pernah nahan bacaannya, kecuali jeda pendek di akhir biar totalnya sempat kelihatan.
+  function pindai(tulis) {
+    var N = 'http://www.w3.org/2000/svg', wadah = el('div', { kelas: 'pindai', 'aria-hidden': 'true' }), depan = null, banyak = 1;
+    var bentuk = function (n, a) { var s = document.createElementNS(N, n); for (var k in a) s.setAttribute(k, a[k]); return s; };
+    var bingkai = function (url, w, h) {
+      var s = bentuk('svg', { viewBox: '0 0 ' + w + ' ' + h }), b = el('div', { kelas: 'pindai-g' }, el('img', { src: url, alt: '' }), s, el('i', { kelas: 'sinar' })), k = Math.min(wadah.clientWidth / w, wadah.clientHeight / h);
+      b.style.width = w * k + 'px'; b.style.height = h * k + 'px'; b.svg = s; b.k = k; wadah.append(b); return b;
+    };
+    var ganti = function (b) { var lama = depan; depan = b; if (lama) gerak(lama, [{ opacity: 1 }, { opacity: 0 }], 'efek', { fill: 'forwards' }).then(function () { lama.remove(); }); };
+    var tahap = {
+      foto: function (x) {
+        var b = bingkai(x.url, x.w, x.h), g = x.kertas.map(function (k) { return 'M' + k.garis.map(function (p) { return Math.round(p[0]) + ' ' + Math.round(p[1]); }).join('L') + 'Z'; }); ganti(b); banyak = g.length;
+        if (g.length) b.svg.append(bentuk('path', { 'class': 'redup', 'fill-rule': 'evenodd', d: 'M0 0H' + x.w + 'V' + x.h + 'H0Z' + g.join('') })); g.forEach(function (d) { b.svg.append(bentuk('path', { 'class': 'garis', d: d, pathLength: 1 })); });
+        tulis(g.length ? tr('Kertasnya ketemu') : tr('Baca gambar'));
+      },
+      lurus: function (x) {
+        var asal = depan, b = bingkai(x.foto.url, x.foto.w, x.foto.h), k = x.kertas, w = x.foto.w * b.k, f = asal && asal.asli ? null : asal; b.asli = true; ganti(b);
+        if (f) gerak(b, [{ transform: 'translate(' + (k.x - x.w / 2) * f.k + 'px,' + (k.y - x.h / 2) * f.k + 'px) rotate(' + k.sudut + 'rad) scale(' + k.w * f.k / w + ')' }, { transform: 'none' }], 'pelan'); else gerak(b, [{ opacity: 0, transform: 'scale(.92)' }, { opacity: 1, transform: 'none' }], 'biasa');
+        tulis(banyak > 1 ? tr('Baca struk {0} dari {1}', x.no + 1, banyak) : tr('Baca tulisannya'));
+      },
+      kata: function (x) {
+        var s = bentuk('svg', { viewBox: '0 0 ' + x.w + ' ' + x.h }), a = x.h * 0.004; depan.svg.replaceWith(s); depan.svg = s;
+        x.kata.slice(0, 260).forEach(function (q) { var r = bentuk('rect', { x: q.x0 - a, y: q.y0 - a, width: q.x1 - q.x0 + 2 * a, height: q.y1 - q.y0 + 2 * a, rx: 2 * a }); r.style.animationDelay = Math.round(q.y0 / x.h * 700) + 'ms'; s.append(r); });
+      },
+      hasil: function (x) {
+        var u = x.item, f = u.foto, t = el('div', { kelas: 'sorot-j' }), tg = Math.max(0, u.y0); t.style.top = tg / f.h * 100 + '%'; t.style.height = (Math.min(f.h, u.y1) - tg) / f.h * 100 + '%'; depan.append(t); depan.classList.add('beres');
+        gerak(t, [{ opacity: 0, transform: 'scaleX(.7)' }, { opacity: 1, transform: 'none' }], 'biasa'); tulis([u.toko || u.nama, rp(u.jumlah)].filter(Boolean).join(', ')); return new Promise(function (ok) { setTimeout(ok, tenang.matches ? 250 : 800); });
+      }
+    };
+    return { el: wadah, kabar: function (x) { if (!wadah.isConnected) return; try { return tahap[x.apa](x); } catch (e) {} } };
+  }
   // foto: dari tombol Foto struk atau Struk dari galeri, jadi dibaca sebagai kertas kasir. Gambarnya gak disimpan di app.
   async function bacaBerkas(fs, foto) {
-    var batal = false, bar = el('div'), ket = el('p', { kelas: 'label', teks: tr('Nyiapin pembaca'), role: 'status' }), grup = [];
-    lembar(foto ? tr('Baca struk') : tr('Baca screenshot'), [el('div', { kelas: 'muat' }, el('div', { kelas: 'bentuk' }), ket, el('div', { kelas: 'maju' }, bar), el('p', { kelas: 'kecil', teks: tr('Dibaca di HP ini. Yang pertama agak lama.') }))], tb(tr('Batal'), 'nada besar', function () { tutup(); }), function () { batal = true; Pembaca.batal(); }, gambarJudul(foto ? 'catat' : 'gambar'), true);
+    var batal = false, bar = el('div'), ket = el('p', { kelas: 'label', teks: tr('Nyiapin pembaca'), role: 'status' }), grup = [], layar = foto ? pindai(function (t) { ket.textContent = t; }) : null;
+    lembar(foto ? tr('Baca struk') : tr('Baca screenshot'), [el('div', { kelas: 'muat' }, layar ? layar.el : el('div', { kelas: 'bentuk' }), ket, el('div', { kelas: 'maju' }, bar), el('p', { kelas: 'kecil', teks: tr('Dibaca di HP ini. Yang pertama agak lama.') }))], tb(tr('Batal'), 'nada besar', function () { tutup(); }), function () { batal = true; Pembaca.batal(); }, gambarJudul(foto ? 'catat' : 'gambar'), true);
     for (var i = 0; i < fs.length && !batal; i++) {
       var g = { url: '', no: i + 1, item: [] };
       try {
         var m = await Pembaca.muat(fs[i]); g.url = m.url;
-        var maju = function (x) { ket.textContent = fs.length > 1 ? tr('Baca gambar {0} dari {1}', i + 1, fs.length) : tr('Baca gambar'); bar.style.transform = 'scaleX(' + (i + 0.15 + x * 0.8) / fs.length + ')'; };
-        var h = foto ? await Pembaca.struk(m, maju) : await Pembaca.baca(m, maju), u = foto ? h : Urai.urai(h.kata); if (foto) g.kasir = h.item; g.kata = h.kata; g.w = h.w; g.h = h.h; g.jenis = u.jenis; g.item = u.item;
+        var maju = function (x) { if (!layar) ket.textContent = fs.length > 1 ? tr('Baca gambar {0} dari {1}', i + 1, fs.length) : tr('Baca gambar'); bar.style.transform = 'scaleX(' + (i + 0.15 + x * 0.8) / fs.length + ')'; };
+        var h = foto ? await Pembaca.struk(m, maju, layar.kabar) : await Pembaca.baca(m, maju), u = foto ? h : Urai.urai(h.kata); if (foto) g.kasir = h.item; g.kata = h.kata; g.w = h.w; g.h = h.h; g.jenis = u.jenis; g.item = u.item;
       } catch (e) { g.galat = e; }
       grup.push(g);
     }
@@ -1249,7 +1281,7 @@
     if (n) { history.replaceState(history.state, '', location.pathname); if (f.length) bacaBerkas(f); else roti(tr('Gambar yang dibagikan gagal diambil. Coba bagikan lagi, atau pilih dari sini.')); }
     try { await caches.delete('bagikan'); } catch (e) {}
   }
-  function lepasUrl(g) { if (g.url && g.url.slice(0, 5) === 'blob:') URL.revokeObjectURL(g.url); }
+  function lepasUrl(g) { (g.kasir || []).forEach(function (x) { if (x.foto) URL.revokeObjectURL(x.foto.url); }); if (g.url && g.url.slice(0, 5) === 'blob:') URL.revokeObjectURL(g.url); }
 
   // ---------- Cek hasil sebelum disimpan ----------
   // Tarikan yang udah dijawab diinget, soalnya di mutasi bisa kebaca lagi padahal gak ada catatan yang jumlahnya sama.
@@ -1326,9 +1358,10 @@
       k.cek = el('input', { type: 'checkbox', checked: ikut, on: { change: function () { k.el.classList.toggle('lewat', !k.cek.checked); if (k.tunai) k.tunai.balik(); hitung(); gerak(k.el, [{ transform: 'scale(.97)' }, { transform: 'none' }], 'cepat'); } } });
       f.jml.addEventListener('input', function () { segar(); hitung(); }); f.tgl.addEventListener('change', function () { segar(); if (k.anak) { k.anak.f.tgl.value = f.tgl.value; k.anak.segar(); } }); k.segar = segar; segar(); f.nama.addEventListener('input', function () { judul.textContent = f.nama.value || tr('Tanpa keterangan'); });
       var pot = '';
-      if (g.url && g.w && x.y1 > x.y0) {
-        var a = Math.max(0, x.y0 - 14), z = Math.min(g.h, x.y1 + 14), im = el('img', { src: g.url, alt: tr('Potongan screenshot') });
-        pot = el('button', { type: 'button', kelas: 'potong', 'aria-label': tr('Buka gambar'), on: { click: function () { lihat(g.url, [a / g.h, z / g.h], pot); } } }, im); var xa = x.xa || 0, lb = (x.xb || g.w) - xa; pot.style.aspectRatio = lb + ' / ' + (z - a); im.style.top = -(a / (z - a) * 100) + '%'; im.style.width = g.w / lb * 100 + '%'; im.style.left = -(xa / lb * 100) + '%';
+      var gb = x.foto || g; // struk: yang ditunjukin kertasnya aja, udah lurus
+      if (gb.url && gb.w && x.y1 > x.y0) {
+        var a = Math.max(0, x.y0 - 14), z = Math.min(gb.h, x.y1 + 14), im = el('img', { src: gb.url, alt: tr('Potongan screenshot') });
+        pot = el('button', { type: 'button', kelas: 'potong', 'aria-label': tr('Buka gambar'), on: { click: function () { lihat(gb.url, [a / gb.h, z / gb.h], pot); } } }, im); pot.style.aspectRatio = gb.w + ' / ' + (z - a); im.style.top = -(a / (z - a) * 100) + '%';
       }
       k.el = el('div', { kelas: 'kartu' + (ikut ? '' : ' lewat') + (ringkas ? ' ringkas' : '') }, pot, manual ? '' : el('label', { kelas: 'pilih' }, k.cek, judul, uang), x.manual ? '' : el('div', { kelas: 'bawah' }, tgl, ubah), tanda.map(function (s) { return el('p', { kelas: 'tanda', teks: s }); }), f.kotak);
       if (x.transfer && !x.masuk && !x.gagal) {

@@ -52,7 +52,7 @@ function cariCelah(abu, w, h) {
 // Cari kertas struk di foto: bagian yang terang dan gak berwarna. Boleh lebih dari satu. Hasilnya kotak miring dalam ukuran gambar yang dikasih.
 function cariKertas(px, w, h) {
   var n = w * h, v = new Uint8Array(n), hs = new Uint32Array(256), i, x, y;
-  for (i = 0; i < n; i++) { v[i] = Math.min(px[i * 4], px[i * 4 + 1], px[i * 4 + 2]); hs[v[i]]++; }
+  for (i = 0; i < n; i++) { var ro = px[i * 4], go = px[i * 4 + 1], bo = px[i * 4 + 2]; v[i] = Math.max(0, Math.min(ro, go, bo) - Math.max(0, ro - bo) * 1.5); hs[v[i]]++; } // kulit dan kayu: merahnya jauh di atas birunya
   var tot = 0, wb = 0, sb = 0, top = -1, batas = 128; for (i = 0; i < 256; i++) tot += i * hs[i];
   for (i = 0; i < 255; i++) { wb += hs[i]; sb += i * hs[i]; if (!wb || wb === n) continue; var d = sb / wb - (tot - sb) / (n - wb), q = wb * (n - wb) * d * d; if (q > top) { top = q; batas = i; } }
   var m = new Uint8Array(n); for (i = 0; i < n; i++) m[i] = v[i] > batas ? 1 : 0;
@@ -77,8 +77,33 @@ function cariKertas(px, w, h) {
     }
     // Garis pinggir kertasnya, biar yang di luar bisa ditutup sebelum dibaca.
     pas.garis = tepi.filter(function (p, j) { return j % 2 === 0; }).concat(tepi.filter(function (p, j) { return j % 2; }).map(function (p) { return [p[0] + 1, p[1]]; }).reverse()); pas.warna = rgb.map(function (c) { return Math.round(c / luas); });
-    if (luas / pas.L > 0.68) hasil.push(pas);
+    var sisi = empatSisi(tepi, pas); if (sisi) { pas.garis = sisi.garis; pas.sudut = sisi.sudut; pas.x = sisi.x; pas.y = sisi.y; pas.w = sisi.w; pas.h = sisi.h; }
+    if (sisi || luas / pas.L > 0.68) hasil.push(pas);
   }
   var besar = hasil.reduce(function (z, k) { return Math.max(z, k.luas); }, 0);
   return hasil.filter(function (k) { return k.luas > besar * 0.25; }).sort(function (p, q) { return p.x - q.x; }).slice(0, 6);
+}
+// Pinggir kertas dicocokin ke empat garis lurus, jadi jari atau lipatan yang nongol gak ikut. Kalau gak mirip segi empat: null.
+function empatSisi(tepi, k) {
+  var c = Math.cos(k.sudut), e = Math.sin(k.sudut), P = tepi.map(function (p) { return [(p[0] - k.x) * c + (p[1] - k.y) * e, (p[1] - k.y) * c - (p[0] - k.x) * e]; });
+  // Titik terluar di tiap lajur, terus dicari garis yang paling banyak dilewatin titik.
+  var garis = function (a, tanda, panjang) {
+    var t = {}, L = [], n = Math.round(panjang), b = 1 - a, i, j, top = null; P.forEach(function (p) { var l = Math.round(p[b]); if (Math.abs(l) > panjang * 0.46 || p[a] * tanda < 0) return; if (!(t[l] * tanda >= p[a] * tanda)) t[l] = p[a]; });
+    for (i in t) L.push([+i, t[i]]); if (L.length < Math.max(5, n * 0.3)) return null;
+    var lgk = Math.max(1, Math.floor(L.length / 45));
+    for (i = 0; i < L.length; i += lgk) for (j = i + lgk; j < L.length; j += lgk) {
+      if (Math.abs(L[j][0] - L[i][0]) < panjang * 0.2) continue; var m = (L[j][1] - L[i][1]) / (L[j][0] - L[i][0]); if (Math.abs(m) > 0.35) continue;
+      var d = L[i][1] - m * L[i][0], s = 0; L.forEach(function (q) { var r = Math.abs(q[1] - m * q[0] - d); if (r < 2) s += 2 - r; }); if (!top || s > top.s) top = { m: m, d: d, s: s };
+    }
+    return top && top.s > L.length * 0.45 ? top : null;
+  };
+  var ki = garis(0, -1, k.h), ka = garis(0, 1, k.h), at = garis(1, -1, k.w), ba = garis(1, 1, k.w); if (!ki || !ka) return null;
+  at = at || { m: 0, d: -k.h / 2 }; ba = ba || { m: 0, d: k.h / 2 };
+  var temu = function (s, r) { var y = (r.m * s.d + r.d) / (1 - r.m * s.m); return [s.m * y + s.d, y]; }, q = [temu(ki, at), temu(ka, at), temu(ka, ba), temu(ki, ba)], luas = 0, i;
+  for (i = 0; i < 4; i++) { var z = q[(i + 1) % 4]; luas += (q[i][0] * z[1] - z[0] * q[i][1]) / 2; }
+  if (luas < k.luas * 0.75 || luas > k.luas * 1.25) return null;
+  // Ditegakin menurut rata-rata pinggir kiri dan kanan, terus kotaknya dihitung ulang.
+  var s = k.sudut - Math.atan((ki.m + ka.m) / 2), G = q.map(function (p) { return [k.x + p[0] * c - p[1] * e, k.y + p[0] * e + p[1] * c]; }), cs = Math.cos(s), es = Math.sin(s), U = G.map(function (p) { return p[0] * cs + p[1] * es; }), T = G.map(function (p) { return p[1] * cs - p[0] * es; });
+  var u0 = Math.min.apply(0, U), u1 = Math.max.apply(0, U), t0 = Math.min.apply(0, T), t1 = Math.max.apply(0, T), u = (u0 + u1) / 2, t = (t0 + t1) / 2;
+  return { garis: G, sudut: s, x: u * cs - t * es, y: u * es + t * cs, w: u1 - u0, h: t1 - t0 };
 }

@@ -1,5 +1,5 @@
 // Cari dan saring di tab Catat: nama, pos, tanggal, dan angka di atasnya gak ikut berubah.
-import { HAL, S, CHROME } from './alat.mjs';
+import { HAL, S, CHROME, setel } from './alat.mjs';
 import { chromium, devices } from 'playwright';
 let g=0;const ok=(c,m)=>{if(!c)g++;console.log(c?'ok  ':'GAGAL',m)};
 const br=await chromium.launch({executablePath:CHROME,args:['--no-sandbox']}),c=await br.newContext({...devices['Pixel 7'],locale:'id-ID',timezoneId:'Asia/Jakarta'});await c.clock.setFixedTime(new Date('2026-12-26T13:10:00+07:00'));
@@ -35,5 +35,5 @@ await p.click('#tambah');await p.click('#menu >> text=Ketik cepat');await p.fill
 ok(!/saringan/.test(await simpanan())&&JSON.parse(await simpanan()).trx.length==JSON.parse(s0).trx.length+1,'saringannya gak ikut kesimpen');
 await p.click('[aria-label=Saring]');for(const w of [320,412]){await p.setViewportSize({width:w,height:640});ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&[...document.querySelectorAll('.cari>*,#saringan input')].every(e=>e.getBoundingClientRect().right<=innerWidth-15)),'gak melebar '+w);await p.locator('.cari').scrollIntoViewIfNeeded();await p.screenshot({path:S+'c3-'+w+'.png'})}
 // Inggris
-await p.click('nav >> text=Setelan');await p.click('#bahasa >> text=English');await p.click('nav >> text=Log');await p.fill('#cari','transport ojek');ok(await id()=='c'&&await hasil()=='1 entry found, Rp12.000','Inggris: '+await hasil());ok(await p.getAttribute('#cari','placeholder')=='Search entries','kolomnya Inggris');
+await p.click('nav >> text=Setelan');await setel(p,'bahasa');await p.click('#bahasa >> text=English');await p.click('nav >> text=Log');await p.fill('#cari','transport ojek');ok(await id()=='c'&&await hasil()=='1 entry found, Rp12.000','Inggris: '+await hasil());ok(await p.getAttribute('#cari','placeholder')=='Search entries','kolomnya Inggris');
 await br.close();console.log(g?g+' GAGAL':'semua lolos');

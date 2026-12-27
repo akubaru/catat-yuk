@@ -1,4 +1,4 @@
-import { HAL, S, TMP, CHROME } from './alat.mjs';
+import { HAL, S, TMP, CHROME, setel } from './alat.mjs';
 import { chromium, devices } from 'playwright'; import fs from 'fs';
 const F=HAL;let g=0;const ok=(c,m)=>{if(!c)g++;console.log(c?'ok  ':'GAGAL',m)};
 const br=await chromium.launch({executablePath:CHROME,args:['--no-sandbox']});
@@ -21,7 +21,7 @@ await Promise.all([(async()=>{ // penampil gambar
  await p.locator('.potong').first().tap();await p.waitForTimeout(500);await p.locator('.alat >> text=Tutup').tap();await p.waitForSelector('#lihat',{state:'hidden'});ok(await p.locator('#lembar').isVisible(),'tombol Tutup juga');
  await p.waitForTimeout(200);await p.click('.kaki button');await p.waitForSelector('#lembar',{state:'hidden'});await p.waitForTimeout(900);ok(await p.locator('.trx').count()==8,'tersimpan 8');await p.screenshot({path:S+'n6.png'});ok(p.url()==F,'gak pindah halaman');
  await p.click('nav >> text=Ringkasan');await p.waitForTimeout(700);await p.screenshot({path:S+'n7.png'});await p.click('nav >> text=Setelan');await p.waitForTimeout(600);
- await p.click('[aria-label=Ungu]');ok(await p.evaluate(()=>document.documentElement.style.getPropertyValue('--h'))=='300','ganti warna');
+ await setel(p,'warna');await p.click('[aria-label=Ungu]');ok(await p.evaluate(()=>document.documentElement.style.getPropertyValue('--h'))=='300','ganti warna');
  fs.writeFileSync(TMP+'wp.png',await (async()=>{const q=await br.newPage({viewport:{width:200,height:300}});await q.setContent('<body style="margin:0;background:linear-gradient(#e07a20,#f0b060)">');const b=await q.screenshot();await q.close();return b})());
  await p.setInputFiles('#wallpaper',TMP+'wp.png');await p.waitForTimeout(500);const h=+await p.evaluate(()=>document.documentElement.style.getPropertyValue('--h'));ok(h>=40&&h<=80,'warna dari wallpaper oranye: '+h);await p.screenshot({path:S+'n8.png',fullPage:true});await p.reload();ok(await p.evaluate(()=>document.documentElement.style.getPropertyValue('--h'))==String(h),'warna kesimpen');
 })(),(async()=>{ // versi lama ke baru

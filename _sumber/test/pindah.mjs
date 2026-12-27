@@ -1,5 +1,5 @@
 // Pindah dari alamat skrip lama ke yang baru: yang belum kekirim gak ilang, yang udah gak dobel, dan alamat lama mati.
-import { HAL, S, CHROME } from './alat.mjs';import fs from 'fs';
+import { HAL, S, CHROME, setel } from './alat.mjs';import fs from 'fs';
 import { chromium, devices } from 'playwright';import {createRequire} from 'module';const G=createRequire(import.meta.url)('./palsu/google.cjs');
 let g=0;const ok=(c,m)=>{if(!c)g++;console.log(c?'ok  ':'GAGAL',m)};
 const PORT=8479,al=x=>`https://script.google.com/macros/s/AKfycb${x.repeat(40)}/exec`,LAMA=al('l'),BARU=al('b'),N='catatan-pengeluaran-v1';
@@ -14,8 +14,8 @@ const p=await c.newPage();p.setDefaultTimeout(9000);p.on('pageerror',e=>ok(false
 const jeda=n=>p.waitForTimeout(n),tun=()=>p.waitForSelector('#lembar',{state:'hidden'}),tab=async t=>{await p.click('nav >> text='+t);await jeda(300)},isi=(k='')=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),N+k);
 const catat=async t=>{await tab('Catat');await p.click('#tambah');await p.click('#menu >> text=Ketik cepat');await p.fill('#lembar textarea',t);await p.click('text=Lanjut cek');await p.click('.kaki button');await tun();await jeda(700)};
 const brs=()=>jan.s.g.slice(34).filter(r=>r[0]!=='').map(r=>r[0]+' '+r[3]).join(', '),sisa=async()=>(await isi()).trx.filter(t=>!t.kirim).map(t=>t.nama).sort().join();
-const buka=async t=>{await tab('Setelan');await p.locator('.tab.aktif button',{hasText:RegExp('^'+t+'$')}).click();await p.waitForSelector('[aria-label="Kode sambung"]');await jeda(300)},kode=k=>p.fill('[aria-label="Kode sambung"]',k),alamat=u=>p.fill('#lembar input[type=url]',u),sambung=()=>p.click('.kaki button'),beres=async()=>{await p.waitForSelector('text=Transaksi terakhir');await p.goBack();await tun();await jeda(900)};
-await p.goto(HAL);await buka('Sambungin');await alamat(LAMA);await sambung();await beres();await tab('Setelan');await p.locator('text=Kirim otomatis').click();await catat('kopi 40rb');ok(brs().includes('Kopi 40000'),'alamat lama jalan: '+brs());
+const buka=async t=>{await tab('Setelan');await setel(p,'sheet');await p.locator('.tab.aktif button',{hasText:RegExp('^'+t+'$')}).click();await p.waitForSelector('[aria-label="Kode sambung"]');await jeda(300)},kode=k=>p.fill('[aria-label="Kode sambung"]',k),alamat=u=>p.fill('#lembar input[type=url]',u),sambung=()=>p.click('.kaki button'),beres=async()=>{await p.waitForSelector('text=Transaksi terakhir');await p.goBack();await tun();await jeda(900)};
+await p.goto(HAL);await buka('Sambungin');await alamat(LAMA);await sambung();await beres();await tab('Setelan');await setel(p,'sheet');await p.locator('text=Kirim otomatis').click();await catat('kopi 40rb');ok(brs().includes('Kopi 40000'),'alamat lama jalan: '+brs());
 // Yang ketinggalan: satu udah ketulis tapi jawabannya putus, dua belum kekirim sama sekali
 srv.o.rusak=true;await catat('sate 60rb');ok(brs().includes('Sate 60000')&&await sisa()==='Sate','ketulis di sheet, tapi HP belum tau');
 const asli=lama.post;lama.post=()=>({ok:false,kode:'sibuk',pesan:'x'});await catat('teh 10rb, bensin 70rb');
@@ -33,7 +33,7 @@ const n=srv.cat.length;await catat('roti 15rb');ok(brs().includes('Roti 15000')&
 baru.box.resetKunci();await catat('jus 7rb');ok(!brs().includes('Jus')&&await sisa()==='Jus','diputus: gak bisa nulis, catatannya aman di HP');
 await buka('Sambungin ulang');await kode(baru.kode());await sambung();await beres();ok(brs().split('Jus 7000').length===2&&await sisa()==='','disambungin lagi, alamat dikosongin: kekirim sekali');
 // Putusin dari HP, nyatet, terus nyambung lagi
-await tab('Setelan');await p.locator('.tab.aktif button:has-text("Putusin")').click();await jeda(300);await catat('sabun 12rb');ok(await sisa()==='Sabun','lagi putus: kesimpen di HP');await buka('Sambungin');await alamat(BARU);await kode(baru.kode());await sambung();await beres();await tab('Setelan');await p.locator('text=Kirim otomatis').click();await jeda(1000);
+await tab('Setelan');await setel(p,'sheet');await p.locator('.tab.aktif button:has-text("Putusin")').click();await jeda(300);await catat('sabun 12rb');ok(await sisa()==='Sabun','lagi putus: kesimpen di HP');await buka('Sambungin');await alamat(BARU);await kode(baru.kode());await sambung();await beres();await tab('Setelan');await setel(p,'sheet');await p.locator('text=Kirim otomatis').click();await jeda(1000);
 const h=brs();ok(['Kopi','Sate','Teh','Bensin','Roti','Jus','Sabun'].every(x=>h.split(x+' ').length===2),'semua tetep sekali: '+h);
 // Telanjur bikin proyek baru, jadi skripnya gak punya ingatan: yang kembar ditanyain, bukan didobelin
 srv.o.rusak=true;await catat('es teh 3rb');for(const q of Object.keys(prop))delete prop[q];await buka('Sambungin ulang');await alamat(BARU);await kode(baru.kode());await sambung();await beres();ok(brs().split('Es teh 3000').length===2&&await sisa()==='Es teh','proyek baru: yang udah ketulis nunggu dicek, gak ditulis dua kali');

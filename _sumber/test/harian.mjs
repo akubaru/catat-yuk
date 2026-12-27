@@ -1,4 +1,4 @@
-import { HAL, S, CHROME } from './alat.mjs';
+import { HAL, S, CHROME, setel } from './alat.mjs';
 import { chromium, devices } from 'playwright';import {createRequire} from 'module';const G=createRequire(import.meta.url)('./palsu/google.cjs');
 const F=HAL;let g=0;const ok=(c,m)=>{if(!c)g++;console.log(c?'ok  ':'GAGAL',m)};
 const PORT=8461,U=`https://script.google.com/macros/s/AKfycb${'x'.repeat(40)}/exec`;
@@ -10,7 +10,7 @@ const p=await c.newPage();p.setDefaultTimeout(12000);p.on('pageerror',e=>ok(fals
 const catat=async t=>{await p.click('#tambah');await p.click('#menu >> text=Ketik cepat');await p.fill('#lembar textarea',t);await p.click('text=Lanjut cek');await p.click('.kaki button');await p.waitForSelector('#lembar',{state:'hidden'})},T=async s=>(await p.locator(s).first().textContent());
 await p.goto(F);ok(await p.locator('#jatah').count()==0,'tanpa anggaran gak ada jatah');
 await p.click('nav >> text=Ringkasan');await p.locator('.tab.aktif select.kotak').selectOption('25');
-await p.click('nav >> text=Setelan');await p.click('button:has-text("Sambungin")');await p.fill('#lembar input[type=url]',U);await p.fill('[aria-label="Kode sambung"]',d.kode());await p.click('.kaki button');await p.waitForSelector('text=Udah nyambung');await p.goBack();await p.waitForSelector('#lembar',{state:'hidden'});
+await p.click('nav >> text=Setelan');await setel(p,'sheet');await p.click('button:has-text("Sambungin")');await p.fill('#lembar input[type=url]',U);await p.fill('[aria-label="Kode sambung"]',d.kode());await p.click('.kaki button');await p.waitForSelector('text=Udah nyambung');await p.goBack();await p.waitForSelector('#lembar',{state:'hidden'});
 // harian tiruan: Dapur 550rb, bayi 600, transport 650, rumah 700, laundry 750, bersih 800, hiburan 850 = 4.900.000, kepakai 30.000. hari ke-2 dari 31, sisa 30 hari
 await p.click('nav >> text=Catat');const j=await T('#jatah');const jatah=Math.floor(4870000/30);ok(j.includes(jatah.toLocaleString('id-ID')),'jatah harian '+j);
 await catat('bakso 100rb');ok((await T('#roti')).includes('Dapur & makan kecepetan'),'kabar: '+await T('#roti'));
@@ -24,7 +24,7 @@ await p.click('nav >> text=Ringkasan');ok(await T('.tab.aktif .gede')=='Rp630.00
 await p.reload();await p.waitForTimeout(800);await p.click('nav >> text=Ringkasan');ok(await T('.tab.aktif .gede')=='Rp630.000','buka lagi tetep '+await T('.tab.aktif .gede'));
 await p.clock.fastForward(7e5);await p.reload();await p.waitForTimeout(1200);await p.click('nav >> text=Ringkasan');ok(await T('.tab.aktif .gede')=='Rp630.000','habis baca ulang sheet '+await T('.tab.aktif .gede'));
 // otomatis
-await p.click('nav >> text=Setelan');await p.locator('text=Kirim otomatis').click();await p.click('nav >> text=Catat');await catat('parkir 5rb');await p.waitForTimeout(1200);ok(jan.s.getLastRow()-34==5,'otomatis masuk');await p.click('nav >> text=Ringkasan');ok(await T('.tab.aktif .gede')=='Rp635.000','otomatis gak dobel '+await T('.tab.aktif .gede'));
+await p.click('nav >> text=Setelan');await setel(p,'sheet');await p.locator('text=Kirim otomatis').click();await p.click('nav >> text=Catat');await catat('parkir 5rb');await p.waitForTimeout(1200);ok(jan.s.getLastRow()-34==5,'otomatis masuk');await p.click('nav >> text=Ringkasan');ok(await T('.tab.aktif .gede')=='Rp635.000','otomatis gak dobel '+await T('.tab.aktif .gede'));
 // tujuan tabungan
 await p.click('text=Atur target tabungan');await p.fill('[aria-label="Target Dana darurat"]','100000');await p.fill('[aria-label="Target akhir Dana darurat"]','3500000');await p.fill('[aria-label="Saldo sekarang Dana darurat"]','500000');await p.click('text=Per periode >> nth=0');await p.screenshot({path:S+'h2.png',fullPage:true});await p.click('button:has-text("Selesai")');
 const tb=await T('#tabungan');ok(tb.includes('Terkumpul Rp500.000 dari Rp3.500.000')&&tb.includes('2 tahun 6 bulan'),tb);await p.reload();await p.waitForTimeout(500);await p.click('nav >> text=Ringkasan');ok((await T('#tabungan')).includes('Terkumpul Rp500.000'),'target akhir kesimpen');

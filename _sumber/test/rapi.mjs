@@ -1,5 +1,5 @@
 // Hapus dan ubah nyampe ke sheet lewat skrip versi 2: otomatis, manual, offline, diurungkan, dan yang ragu dibiarin.
-import { HAL, S, CHROME } from './alat.mjs';
+import { HAL, S, CHROME, setel } from './alat.mjs';
 import { chromium, devices } from 'playwright';import {createRequire} from 'module';const G=createRequire(import.meta.url)('./palsu/google.cjs');
 let g=0;const ok=(c,m)=>{if(!c)g++;console.log(c?'ok  ':'GAGAL',m)};
 const PORT=8476,U=`https://script.google.com/macros/s/AKfycb${'x'.repeat(40)}/exec`;
@@ -17,14 +17,14 @@ const jml=v=>()=>p.locator('#lembar .jml').fill(v),nm=v=>()=>p.locator('.isian i
 const tot=async(n,m)=>{await tab('Ringkasan');const t=await p.locator('.tab.aktif .gede').textContent();ok(+t.replace(/\D/g,'')===n,m+' '+t);await tab('Catat')};
 const lewat=async()=>{await p.clock.fastForward(9000);await jeda(1300)},muat=async()=>{await p.clock.fastForward(7e5);await p.reload();await p.waitForSelector('text=Pilih screenshot');await jeda(1500)};
 // nyambung ke skrip lama, catatannya udah kekirim
-await p.goto(HAL);await tab('Ringkasan');await p.locator('.tab.aktif select.kotak').selectOption('25');await tab('Setelan');await p.locator('.tab.aktif button:has-text("Sambungin")').click();await p.fill('#lembar input[type=url]',U);await p.click('.kaki button');await p.waitForSelector('text=Udah nyambung');await p.goBack();await tun();
-await p.locator('text=Kirim otomatis').click();await jeda(500);ok(await p.locator('#skrip-lama').count()==1,'skrip lama: ditawarin perbarui');
+await p.goto(HAL);await tab('Ringkasan');await p.locator('.tab.aktif select.kotak').selectOption('25');await tab('Setelan');await setel(p,'sheet');await p.locator('.tab.aktif button:has-text("Sambungin")').click();await p.fill('#lembar input[type=url]',U);await p.click('.kaki button');await p.waitForSelector('text=Udah nyambung');await p.goBack();await tun();
+await setel(p,'sheet');await p.locator('text=Kirim otomatis').click();await jeda(500);await setel(p,'sheet');ok(await p.locator('#skrip-lama').count()==1,'skrip lama: ditawarin perbarui');
 await tab('Catat');await catat('kopi 40rb, sate 60rb, bensin 70rb, teh 10rb');ok(brs().includes('Kopi 40000')&&brs().includes('Teh 10000'),'kekirim: '+brs());
 await hapus('Sate');await lewat();ok(brs().includes('Sate 60000')&&!srv.cat.some(x=>/"aksi":"(hapus|ubah)"/.test(x.b)),'skrip lama: baris dibiarin, gak ada perintah hapus');await tab('Ringkasan');await p.screenshot({path:S+'y1.png'});
 await p.click('text=Biar kehapus sendiri');await p.waitForSelector('text=Kelola deployment');await jeda(400);await p.screenshot({path:S+'y2.png'});ok(await p.locator('[aria-label="Kode sambung"]').isVisible(),'petunjuk ganti skrip kebuka');
 // ganti skrip: properti (kunci dan id kiriman) tetep, sama kayak deployment yang sama di Google
 Object.assign(baru.prop,lama.prop);dunia.kini=baru;await p.fill('[aria-label="Kode sambung"]',baru.kode());await p.click('.kaki button');await p.waitForSelector('text=Transaksi terakhir');await p.goBack();await tun();await jeda(1500);ok(!brs().includes('Sate'),'habis diganti, yang nunggu langsung kehapus: '+brs());ok(brs().startsWith('Ketikan sendiri 30000'),'ketikan sendiri utuh');
-await tot(150000,'totalnya bener');await tab('Setelan');ok(await p.locator('#skrip-lama').count()==0,'tawarannya hilang');await tab('Catat');await muat();await tot(150000,'dibaca ulang');ok((await simp()).hapusan.length==0,'antreannya bersih');
+await tot(150000,'totalnya bener');await tab('Setelan');await setel(p,'sheet');ok(await p.locator('#skrip-lama').count()==0,'tawarannya hilang');await tab('Catat');await muat();await tot(150000,'dibaca ulang');ok((await simp()).hapusan.length==0,'antreannya bersih');
 // urungkan sebelum dan sesudah barisnya kehapus
 await hapus('Bensin');ok((await roti()).includes('sebentar lagi'),await roti());ok(brs().includes('Bensin'),'nunggu Urungkan dulu');await p.locator('#roti >> text=Urungkan').click();await lewat();ok(brs().includes('Bensin 70000')&&(await simp()).hapusan.length==0,'diurungkan: baris di sheet gak disentuh');
 await hapus('Bensin');await lewat();ok(!brs().includes('Bensin'),'dihapus: '+brs());await tot(80000,'totalnya turun sekali');await muat();await tot(80000,'dibaca ulang');
@@ -45,7 +45,7 @@ await tab('Catat');const kopi=await simp();await hapus('Kopi');await lewat();awa
 {const t=(await simp()).trx.find(x=>x.nama=='Kopi');ok(t&&!t.kirim&&t.kid,'balik dari cadangan: ditandai belum kekirim')}
 await tab('Catat');
 // tanpa otomatis: lewat lembar Kirim
-await tab('Setelan');await p.locator('text=Kirim otomatis').click();await tab('Catat');await catat('bakso 9rb');await p.locator('button',{hasText:/Kirim \d+ ke sheet/}).click();await p.locator('.kaki button',{hasText:/Kirim \d+ baris/}).click();await tun();await jeda(1200);ok(brs().includes('Bakso 9000')&&brs().includes('Kopi 40000'),'kirim manual: '+brs());
+await tab('Setelan');await setel(p,'sheet');await p.locator('text=Kirim otomatis').click();await tab('Catat');await catat('bakso 9rb');await p.locator('button',{hasText:/Kirim \d+ ke sheet/}).click();await p.locator('.kaki button',{hasText:/Kirim \d+ baris/}).click();await tun();await jeda(1200);ok(brs().includes('Bakso 9000')&&brs().includes('Kopi 40000'),'kirim manual: '+brs());
 await hapus('Bakso');await ubah('Kopi',nm('Kopi susu'));await lewat();ok(brs().includes('Bakso')&&brs().includes('Kopi 40000'),'tanpa otomatis: nunggu dipencet');
 await p.locator('button',{hasText:/Kirim 2 ke sheet/}).click();await p.waitForSelector('#bakal-hapus');ok((await p.locator('#bakal-hapus').textContent()).includes('Bakso')&&(await p.locator('#bakal-ganti').textContent()).includes('Sebelumnya: Kopi'),'ditunjukin dulu apa yang berubah');await jeda(400);await p.screenshot({path:S+'y4.png'});
 await p.click('text=Kirim 2 perubahan');await tun();await jeda(1300);ok(!brs().includes('Bakso')&&brs().includes('Kopi susu 40000'),'dua-duanya kejadian: '+brs());await muat();await tot(70000,'akhirnya');

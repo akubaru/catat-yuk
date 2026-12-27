@@ -1,5 +1,5 @@
 // Atur pos (ganti nama, urutan, sembunyiin, jenis) dan pilihan bank. Data lama harus tetep persis.
-import { HAL, S, TMP, CHROME } from './alat.mjs';
+import { HAL, S, TMP, CHROME, setel } from './alat.mjs';
 import { chromium, devices } from 'playwright';import fs from 'fs';import {createRequire} from 'module';const G=createRequire(import.meta.url)('./palsu/google.cjs');
 let g=0;const ok=(c,m)=>{if(!c)g++;console.log(c?'ok  ':'GAGAL',m)};
 const PORT=8467,U=`https://script.google.com/macros/s/AKfycb${'y'.repeat(40)}/exec`,K='catatan-pengeluaran-v1';
@@ -9,16 +9,16 @@ const br=await chromium.launch({env,executablePath:CHROME,args:['--no-sandbox','
 const baru=async v=>{const c=await br.newContext({...devices['Pixel 7'],locale:'id-ID',timezoneId:'Asia/Jakarta',ignoreHTTPSErrors:true,acceptDownloads:true});await c.clock.install({time:new Date('2026-12-26T09:00:00+07:00')});const p=await c.newPage();p.setDefaultTimeout(12000);p.on('pageerror',e=>ok(false,'error '+e.message));p.on('dialog',x=>x.accept());await p.goto(HAL);if(v){await p.evaluate(([k,v])=>localStorage.setItem(k,JSON.stringify(v)),[K,v]);await p.reload()}return p};
 let p;const tab=async t=>{await p.click('nav >> text='+t);await p.waitForTimeout(400)},tutup=async()=>{await p.click('#lembar [aria-label=Tutup]');await p.waitForSelector('#lembar',{state:'hidden'})},isi=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),K);
 const ketik=async t=>{await p.click('#tambah');await p.click('#menu >> text=Ketik cepat');await p.fill('#lembar textarea',t);await p.click('text=Lanjut cek');await p.waitForTimeout(400)},catat=async t=>{await ketik(t);await p.click('.kaki button');await p.waitForSelector('#lembar',{state:'hidden'})};
-const pos=n=>p.locator('#lembar [data-pos="'+n+'"]'),atur=async()=>{await tab('Setelan');await p.click('.tab.aktif button:has-text("Atur pos")');await p.waitForSelector('#lembar [data-pos]')},pencet=n=>pos(n).locator('.nama-pos').click(),nama=async(n,v)=>{await pencet(n);const i=pos(n).locator('input[type=text]');await i.fill(v);await i.blur();await p.waitForTimeout(150)};
+const pos=n=>p.locator('#lembar [data-pos="'+n+'"]'),atur=async()=>{await tab('Setelan');await p.click('[data-setel=pos]');await p.waitForSelector('#lembar [data-pos]')},pencet=n=>pos(n).locator('.nama-pos').click(),nama=async(n,v)=>{await pencet(n);const i=pos(n).locator('input[type=text]');await i.fill(v);await i.blur();await p.waitForTimeout(150)};
 const pilihan=async()=>{await tab('Catat');await p.click('#tambah');await p.click('#menu >> text=Isi manual');const a=await p.locator('.l-pos option').allTextContents();await tutup();return a};
 // HP baru
 p=await baru();let a=await pilihan();ok(a.includes('Keluarga')&&a.includes('Langganan')&&!a.includes('Uang istri'),'HP baru: nama posnya umum');
 const T=(b,n)=>['Transfer Berhasil','24 Des 2026 10:00','Nama Penerima',n||'RINA CONTOH','Bank Tujuan',b,'Nominal','Rp 150.000'].join('\n'),by=()=>p.locator('.kartu',{hasText:'Biaya admin transfer'});
 await ketik(T('BANK BRI'));ok(await by().count()==0&&await p.locator('text=Tambah biaya admin Rp2.500').count()==1&&await p.locator('text=Pilih bankmu di Setelan').count()==1,'bank belum dipilih: gak nebak, tombolnya ada');await tutup();
-await tab('Setelan');await p.locator('#bank').scrollIntoViewIfNeeded();await p.selectOption('#bank select','BRI');await p.fill('#bank input','6500');await p.locator('#bank input').blur();await p.screenshot({path:S+'atur-bank.png'});await p.reload();
+await tab('Setelan');await setel(p,'bank');await p.locator('#bank').scrollIntoViewIfNeeded();await setel(p,'bank');await p.selectOption('#bank select','BRI');await setel(p,'bank');await p.fill('#bank input','6500');await setel(p,'bank');await p.locator('#bank input').blur();await p.screenshot({path:S+'atur-bank.png'});await p.reload();
 await ketik(T('BANK BRI'));ok(await by().count()==0&&await p.locator('text=Tambah biaya admin').count()==0,'bankku BRI, ke BRI: gak ada biaya');await tutup();
 await ketik(T('BCA'));ok(await by().count()==1&&await by().locator('.jml').inputValue()=='6.500'&&(await by().textContent()).includes('ke BCA'),'bankku BRI, ke BCA: biaya 6.500 otomatis');await tutup();
-await tab('Setelan');await p.fill('#bank input','');await p.locator('#bank input').blur();await tab('Catat');await ketik(T('BCA'));ok(await by().count()==0&&await p.locator('text=Tambah biaya admin').count()==0,'biaya dikosongin: gratis');await tutup();
+await tab('Setelan');await setel(p,'bank');await p.fill('#bank input','');await setel(p,'bank');await p.locator('#bank input').blur();await tab('Catat');await ketik(T('BCA'));ok(await by().count()==0&&await p.locator('text=Tambah biaya admin').count()==0,'biaya dikosongin: gratis');await tutup();
 // cadangan lama masuk ke HP kosong: namanya ikut yang lama
 const lama=JSON.parse(JSON.parse(fs.readFileSync('test/data-lama.json')).v3);fs.writeFileSync(TMP+'l.json',JSON.stringify({aplikasi:'catatan-pengeluaran',...lama}));
 await p.setInputFiles('#pulih',TMP+'l.json');await p.waitForSelector('text=balik dari cadangan');a=await pilihan();ok(a.includes('Uang istri')&&!a.includes('Keluarga')&&(await isi()).bank=='BCA'&&(await isi()).admin==2500,'cadangan lama: nama pos dan bank kayak dulu');await p.context().close();
@@ -40,7 +40,7 @@ await catat('bakso 30rb');ok((await p.locator('.trx',{hasText:'Bakso'}).first().
 await ketik('laundry 45rb');ok(await p.locator('.kartu select').inputValue()=='','pos yang disembunyiin gak ditebak');await tutup();
 await tab('Ringkasan');const rk=await p.locator('.tab.aktif').textContent();ok(rk.includes('Makan')&&rk.includes('anggaran Rp500.000')&&!rk.includes('Laundry'),'Ringkasan pakai nama baru, anggaran yang disembunyiin gak dihitung');await p.screenshot({path:S+'atur4.png',fullPage:true});
 // nyambung ke sheet yang masih pakai nama lama
-await tab('Setelan');await p.click('button:has-text("Sambungin")');await p.fill('#lembar input[type=url]',U);await p.fill('[aria-label="Kode sambung"]',dunia.kode());await p.click('.kaki button');await p.waitForSelector('text=Udah nyambung');await p.goBack();await p.waitForSelector('#lembar',{state:'hidden'});await tab('Setelan');await p.click('text=Kirim otomatis');await p.waitForTimeout(1200);
+await tab('Setelan');await setel(p,'sheet');await p.click('button:has-text("Sambungin")');await p.fill('#lembar input[type=url]',U);await p.fill('[aria-label="Kode sambung"]',dunia.kode());await p.click('.kaki button');await p.waitForSelector('text=Udah nyambung');await p.goBack();await p.waitForSelector('#lembar',{state:'hidden'});await tab('Setelan');await setel(p,'sheet');await p.click('text=Kirim otomatis');await p.waitForTimeout(1200);
 const brs=()=>jan.s.g.slice(34).filter(r=>r[0]).map(r=>r[0]+':'+r[2]+':'+r[3]);await tab('Catat');await catat('soto 21rb');await p.waitForTimeout(1200);ok(brs().includes('Soto:Dapur & makan:21000'),'ke sheet tetep nama yang ada di sheet: '+brs());
 await tab('Ringkasan');ok(await p.locator('.tab.aktif .pos b',{hasText:/^Makan$/}).count()==1&&await p.locator('.tab.aktif .pos b',{hasText:'Dapur & makan'}).count()==0,'angka sheet masuk ke pos yang diganti nama');
 // di sheet ikut diganti namanya
@@ -48,9 +48,9 @@ for(const r of jan.s.g)for(let i=0;i<r.length;i++)if(r[i]==='Dapur & makan')r[i]
 await catat('sate 22rb');await p.waitForTimeout(1200);ok(brs().includes('Sate:Makan:22000'),'sheet udah ganti nama: kirimannya ikut: '+brs().at(-1));
 await tab('Ringkasan');ok(await p.locator('.tab.aktif .pos b',{hasText:/^Makan$/}).count()==1,'tetep satu baris');
 // Hapus semua: pengaturan pos tetep
-await tab('Setelan');await p.click('text=Hapus semua catatan');const z=await isi();ok(!z.trx.length&&z.nama.Air=='PDAM'&&z.tambahan.includes('Olahraga')&&z.sembunyi.includes('Laundry'),'hapus semua gak ngapus pengaturan pos');
+await tab('Setelan');await setel(p,'hapus');await p.click('text=Hapus semua catatan');const z=await isi();ok(!z.trx.length&&z.nama.Air=='PDAM'&&z.tambahan.includes('Olahraga')&&z.sembunyi.includes('Laundry'),'hapus semua gak ngapus pengaturan pos');
 await p.context().close();
 // HP baru langsung nyambung ke sheet: nama di sheet yang menang
 for(const r of jan.s.g)for(let i=0;i<r.length;i++)if(r[i]==='Makan')r[i]='Dapur & makan';
-p=await baru();await tab('Setelan');await p.click('button:has-text("Sambungin")');await p.fill('#lembar input[type=url]',U);await p.fill('[aria-label="Kode sambung"]',dunia.kode());await p.click('.kaki button');await p.waitForSelector('text=Udah nyambung');await p.goBack();await p.waitForSelector('#lembar',{state:'hidden'});a=await pilihan();ok(a.includes('Uang istri')&&!a.includes('Keluarga'),'HP baru nyambung ke sheet: ikut nama di sheet');
+p=await baru();await tab('Setelan');await setel(p,'sheet');await p.click('button:has-text("Sambungin")');await p.fill('#lembar input[type=url]',U);await p.fill('[aria-label="Kode sambung"]',dunia.kode());await p.click('.kaki button');await p.waitForSelector('text=Udah nyambung');await p.goBack();await p.waitForSelector('#lembar',{state:'hidden'});a=await pilihan();ok(a.includes('Uang istri')&&!a.includes('Keluarga'),'HP baru nyambung ke sheet: ikut nama di sheet');
 await br.close();srv.s.close();console.log(g?g+' GAGAL':'semua lolos');

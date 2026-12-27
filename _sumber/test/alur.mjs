@@ -1,4 +1,4 @@
-import { HAL, S, TMP, CHROME } from './alat.mjs';
+import { HAL, S, TMP, CHROME, setel } from './alat.mjs';
 import { chromium, devices } from 'playwright'; import fs from 'fs';
 const F=HAL; fs.mkdirSync(S,{recursive:true});
 let n=0,g=0;const ok=(c,m)=>{n++;if(!c)g++;console.log(c?'ok  ':'GAGAL',m)};
@@ -32,10 +32,10 @@ await p.locator('.tab.aktif select.kotak').selectOption('25');ok((await p.locato
 await p.click('[aria-label="Periode sebelumnya"]');ok((await p.locator('.geser h2').textContent())=='25 Nov sampai 24 Des 2026','periode lalu '+await p.locator('.geser h2').textContent());
 // cadangan
 await p.click('nav >> text=Setelan');await p.screenshot({path:S+'8-data.png',fullPage:true});
-let [d]=await Promise.all([p.waitForEvent('download'),p.click('text=Unduh CSV')]);const csv=fs.readFileSync(await d.path(),'utf8');ok(csv.split('\r\n').length==13&&csv.startsWith('\ufeffKeterangan,Tanggal,Pos,Jumlah,Catatan'),'CSV 12 baris + judul');console.log(csv.split('\r\n').slice(0,4).join('\n'));
-[d]=await Promise.all([p.waitForEvent('download'),p.click('button:has-text("Simpan cadangan")')]);await d.saveAs(TMP+'cad.json');ok(JSON.parse(fs.readFileSync(TMP+'cad.json')).trx.length==12,'cadangan JSON 12, '+d.suggestedFilename());
-await cx.grantPermissions(['clipboard-read','clipboard-write']);await p.click('text=Salin baris');await p.waitForSelector('text=catatan disalin');const cb=await p.evaluate(()=>navigator.clipboard.readText()).catch(e=>'X'+e.message);ok(cb.split('\n').length==12&&cb.split('\n')[0].split('\t').length==5,'salin 12 baris x 5 kolom');ok((await p.locator('.tab.aktif select.kotak option').first().textContent()).includes('(0)'),'ditandai udah disalin');
-await p.click('text=Hapus semua catatan');await p.click('nav >> text=Catat');ok(await p.locator('.trx').count()==0,'hapus semua');
+await setel(p,'salin');let [d]=await Promise.all([p.waitForEvent('download'),p.click('text=Unduh CSV')]);const csv=fs.readFileSync(await d.path(),'utf8');ok(csv.split('\r\n').length==13&&csv.startsWith('\ufeffKeterangan,Tanggal,Pos,Jumlah,Catatan'),'CSV 12 baris + judul');console.log(csv.split('\r\n').slice(0,4).join('\n'));
+await setel(p,'cadangan');[d]=await Promise.all([p.waitForEvent('download'),p.click('button:has-text("Simpan cadangan")')]);await d.saveAs(TMP+'cad.json');ok(JSON.parse(fs.readFileSync(TMP+'cad.json')).trx.length==12,'cadangan JSON 12, '+d.suggestedFilename());
+await cx.grantPermissions(['clipboard-read','clipboard-write']);await setel(p,'salin');await p.click('text=Salin baris');await p.waitForSelector('text=catatan disalin');const cb=await p.evaluate(()=>navigator.clipboard.readText()).catch(e=>'X'+e.message);ok(cb.split('\n').length==12&&cb.split('\n')[0].split('\t').length==5,'salin 12 baris x 5 kolom');ok((await p.locator('.tab.aktif select.kotak option').first().textContent()).includes('(0)'),'ditandai udah disalin');
+await setel(p,'hapus');await p.click('text=Hapus semua catatan');await p.click('nav >> text=Catat');ok(await p.locator('.trx').count()==0,'hapus semua');
 await p.setInputFiles('#pulih',TMP+'cad.json');await p.waitForSelector('text=balik dari cadangan');ok(await p.locator('.trx').count()==12,'balik 12 dari cadangan');
 await p.locator('.trx').first().click();await p.click('text=Hapus catatan ini');ok(await p.locator('.trx').count()==11,'hapus satu');await p.click('text=Urungkan');ok(await p.locator('.trx').count()==12,'urungkan');
 fs.writeFileSync(TMP+'jahat.json',JSON.stringify({trx:[{id:'x',nama:'<img src=x onerror=alert(1)>',tgl:'2026-12-25',jml:5,pos:'<b>',cat:'=HYPERLINK("http://a")'},{nama:1,tgl:'zz',jml:-1}],anggaran:JSON.parse('{"__proto__":5}'),mulai:99}));await p.setInputFiles('#pulih',TMP+'jahat.json');await p.waitForSelector('text=1 catatan balik');ok(await p.locator('main img, main b b').count()==0,'isi aneh gak jadi HTML');

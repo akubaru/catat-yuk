@@ -1,6 +1,6 @@
 // Skrip versi lama (Kode-1.gs) yang belum diganti orangnya harus tetep jalan. Skrip versi 2 dites di rapi.mjs.
 // Hapus catatan: Ringkasan langsung ikut walau catatannya udah kekirim ke sheet, dan bisa digeser dari tab Catat.
-import { HAL, S, CHROME } from './alat.mjs';
+import { HAL, S, CHROME, setel } from './alat.mjs';
 import { chromium, devices } from 'playwright';import {createRequire} from 'module';const G=createRequire(import.meta.url)('./palsu/google.cjs');
 let g=0;const ok=(c,m)=>{if(!c)g++;console.log(c?'ok  ':'GAGAL',m)};
 const PORT=8471,U=`https://script.google.com/macros/s/AKfycb${'x'.repeat(40)}/exec`;
@@ -17,8 +17,8 @@ const geser=async(n,dx,dy=0,pelan=30,lepas=true)=>{const l=p.locator('.trx',{has
 await p.goto(HAL);
 // belum nyambung sheet
 await catat('bakso 20rb, parkir 5rb');await tab('Ringkasan');ok(await tot()=='Rp25.000','awal '+await tot());await tab('Catat');await hapus('Parkir');await tab('Ringkasan');ok(await tot()=='Rp20.000','tanpa sheet: Ringkasan ikut turun '+await tot());
-await p.locator('.tab.aktif select.kotak').selectOption('25');await tab('Setelan');await p.locator('.tab.aktif button:has-text("Sambungin")').click();await p.fill('#lembar input[type=url]',U);await p.click('.kaki button');await p.waitForSelector('text=Udah nyambung');await p.goBack();await tun();
-await p.locator('text=Kirim otomatis').click();await jeda(800);await tab('Catat');await catat('kopi 40rb, sate 60rb, bensin 70rb');await jeda(900);ok(jan.s.getLastRow()==39,'kekirim ke sheet');
+await p.locator('.tab.aktif select.kotak').selectOption('25');await tab('Setelan');await setel(p,'sheet');await p.locator('.tab.aktif button:has-text("Sambungin")').click();await p.fill('#lembar input[type=url]',U);await p.click('.kaki button');await p.waitForSelector('text=Udah nyambung');await p.goBack();await tun();
+await setel(p,'sheet');await p.locator('text=Kirim otomatis').click();await jeda(800);await tab('Catat');await catat('kopi 40rb, sate 60rb, bensin 70rb');await jeda(900);ok(jan.s.getLastRow()==39,'kekirim ke sheet');
 const muat=async()=>{await p.clock.fastForward(7e5);await p.reload();await p.waitForSelector('text=Pilih screenshot');await jeda(1200)};await muat();
 await tab('Ringkasan');ok(await tot()=='Rp220.000','sheet dan HP '+await tot());
 await tab('Catat');await hapus('Sate');await tab('Ringkasan');ok(await tot()=='Rp160.000','udah kekirim terus dihapus: Ringkasan langsung turun '+await tot());
@@ -52,7 +52,7 @@ const b0=brs();await ubah('Roti',pos('Dapur & makan'));ok(brs()==b0,'diubah bali
 {const i=jan.s.g.findIndex(r=>r[0]=='Roti'&&r[2]=='Transportasi');jan.s.g.splice(i,1)}await muat();await mau(2000,'habis dirapiin di sheet');
 const b1=brs();await ubah('Roti',()=>p.locator('.isian input').first().fill('Roti tawar'));ok(brs()==b1&&(await simpanan()).hapusan.length==0,'cuma ganti nama: gak ngirim ulang');
 await ubah('Roti tawar',pos('Dana darurat'));await mau(-13000,'dipindah ke tabungan: gak kehitung belanja');ok(brs()==b1,'tabungan gak dikirim');buang('Roti',15000);await muat();await mau(-13000,'barisnya dihapus di sheet');
-await tab('Setelan');await p.locator('text=Kirim otomatis').click();await tab('Catat');await ubah('Teh',jml('22000'));await mau(-3000,'tanpa otomatis');ok(await p.locator('text=Kirim 1 ke sheet').count()==1&&!brs().includes('Teh 22000'),'nunggu dikirim sendiri');
+await tab('Setelan');await setel(p,'sheet');await p.locator('text=Kirim otomatis').click();await tab('Catat');await ubah('Teh',jml('22000'));await mau(-3000,'tanpa otomatis');ok(await p.locator('text=Kirim 1 ke sheet').count()==1&&!brs().includes('Teh 22000'),'nunggu dikirim sendiri');
 await p.click('text=Kirim 1 ke sheet');await p.click('text=Kirim 1 baris');await tun();await jeda(900);await muat();await mau(-3000,'habis dikirim manual');
 await tab('Catat');await hapus('Teh');await mau(-25000,'yang udah diubah terus dihapus');buang('Teh',12000);buang('Teh',22000);await muat();await mau(-25000,'dua-duanya dihapus di sheet');ok((await simpanan()).hapusan.length==0,'bersih lagi');
 await br.close();srv.s.close();console.log(g?g+' GAGAL':'semua lolos');process.exit(0)

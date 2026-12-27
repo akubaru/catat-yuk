@@ -15,3 +15,5 @@ export const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'catat-')) + '/';
 export const VERSI = fs.readFileSync(AKAR + 'versi.txt', 'utf8').trim().split(' ')[0];
 // Urutannya: CHROMIUM=/alamat/chrome kalau diisi, lalu Chromium dari paket npm (gak perlu unduhan Playwright).
 export const CHROME = process.env.CHROMIUM || await (await import('@sparticuz/chromium')).default.executablePath();
+// Buka satu baris di Setelan kalau belum kebuka.
+export const setel = async (p, k) => { const b = p.locator('[data-setel=' + k + ']'); await b.waitFor(); if (await b.getAttribute('aria-expanded') !== 'true') { await b.click(); await p.waitForTimeout(400); } };

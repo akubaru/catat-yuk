@@ -217,6 +217,8 @@ var Urai = (function () {
     for (i = 0; i < n; i++) if (/\bbiaya\b/i.test(brs[i].s)) { adaBiaya = true; var ub = brs[i].uang[0] || (brs[i + 1] && brs[i + 1].huruf < 4 && brs[i + 1].uang[0]); if (ub) { biaya = ub.n; break; } }
     var teksTotal = pilih.r.s + ' ' + ((brs[brs.indexOf(pilih.r) - 1] || {}).s || '');
     var kt = kotak(pilih.r, pilih.u), semua = brs.map(function (r) { return r.s; }).join(' ');
+    // Struk tarik tunai gak punya nama toko, jadi judulnya yang dipakai.
+    if ((!nama || /^\W*biaya/i.test(nama) || /^\W*total/i.test(nama)) && brs.some(function (r) { return r.s.length < 45 && /^[\W\d]*(tar[il1]k|penarikan)/i.test(r.s) && tunai(r.s); })) nama = 'Tarik tunai';
     return [catatBank({ nama: bersihNama(nama.replace(/\s{2,}.*/, '')), adaBiaya: adaBiaya, tanggal: tgl, jumlah: pilih.u.n, berita: berita.slice(0, 80), biaya: biaya && !/\btotal\b/i.test(teksTotal) && biaya < pilih.u.n ? biaya : 0, masuk: /\b(dana masuk|uang masuk|transfer masuk|kamu menerima|diterima dari)\b/i.test(semua), transfer: /\btransfer (ke|berhasil|sukses)|\b(nama penerima|rekening tujuan|bi-?\s?fast)\b/i.test(semua), isi: /\btop\s?-?up\b|\bisi saldo\b/i.test(semua), yakin: kt ? kt.c : 90, y0: Math.max(0, pilih.r.y0 - 20), y1: pilih.r.y1 + 20 }, bt)];
   }
   function jenis(brs) {
@@ -327,6 +329,8 @@ var Urai = (function () {
     if (!h.length && !opsi.jenis) { j = j === 'daftar' ? 'struk' : 'daftar'; h = j === 'daftar' ? daftar(brs, kini) : struk(brs, kini); }
     return { jenis: j, item: h };
   }
+  // Tarik tunai: uangnya pindah ke dompet, belum tentu udah dibelanjain. Setoran dan biayanya bukan.
+  function tunai(nama) { return /\b(tar[il1]k(an)?|penarikan)\s*(uang\s*)?(tuna[il1]|atm|cash)\b|\b(cash\s*)?withdrawal\b/i.test(nama || '') && !/\b(biaya|adm(in)?|fee)\b/i.test(nama); }
   function cepat(teks, kini) {
     kini = kini || new Date(); var h = [];
     teks.split(/\n|;|,(?!\d)/).forEach(function (s) {
@@ -342,6 +346,6 @@ var Urai = (function () {
     });
     return h;
   }
-  return { urai: urai, bacaUlang: bacaUlang, cepat: cepat, cariUang: cariUang, cariTanggal: cariTanggal, bersihNama: bersihNama, bankTujuan: bankTujuan, luar: luar, BANK: ['BCA'].concat(BANK.map(function (w) { return SINGKAT.indexOf(w) >= 0 ? w : w.charAt(0) + w.slice(1).toLowerCase(); })), angka: angka };
+  return { urai: urai, bacaUlang: bacaUlang, cepat: cepat, tunai: tunai, cariUang: cariUang, cariTanggal: cariTanggal, bersihNama: bersihNama, bankTujuan: bankTujuan, luar: luar, BANK: ['BCA'].concat(BANK.map(function (w) { return SINGKAT.indexOf(w) >= 0 ? w : w.charAt(0) + w.slice(1).toLowerCase(); })), angka: angka };
 })();
 if (typeof module !== 'undefined') module.exports = Urai;

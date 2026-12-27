@@ -222,3 +222,11 @@ a.tb{text-decoration:none}
 .turun-t{color:var(--utama)}
 #banding .jatah{margin-top:6px;font-size:clamp(24px,8vw,var(--tulis-7));white-space:normal}
 h2+.beda{border-top:0}
+
+/* Tarik tunai: kolom pos baru muncul habis dijawab dipakai buat satu pos. */
+.tanya{margin:4px 0 12px}
+.tanya .kecil{margin:10px 0}
+.tanya textarea.kotak{min-height:88px}
+.kartu.tunai:not(.pilih-pos) .isian>.l-pos,.kartu.tunai:not(.pilih-pos) .isian>.cip,.kartu.tunai:not(.pilih-pos).ringkas .isian{display:none}
+.kartu.tunai.lewat .tanya .label{display:none}
+.cip .tb[aria-pressed=true]{background:var(--utama);color:var(--utama-t)}

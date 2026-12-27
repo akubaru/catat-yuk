@@ -59,14 +59,22 @@ var Pembaca = (function () {
       }
     }
     if (putar) kata.forEach(function (q) { var d = ((q.x0 + q.x1) / 2 - lw / 2) * Math.sin(putar), a = function (v) { return lh / 2 + d + (v - lh / 2) * Math.cos(putar); }; q.ya = a(q.y0); q.yz = a(q.y1); });
+    if (!foto) Urai.hariTujuh(kata);
     var ul = foto ? [] : Urai.bacaUlang(kata);
     for (var n = 0; n < ul.length; n++) { // bagian kecil yang kelewat, dibaca lagi dari dekat
       if (kabar) kabar(1);
       var q = ul[n], x0 = Math.max(0, q.x0), y0 = Math.max(0, q.y0), lb = Math.min(lw, q.x1) - x0, tg = Math.min(lh, q.y1) - y0; if (lb < 12 || tg < 12) continue;
       var bs = 110 / tg; kv.width = Math.round(lb * bs) + 40; kv.height = Math.round(tg * bs) + 40; cx = kv.getContext('2d', { willReadFrequently: true });
       cx.imageSmoothingQuality = 'high'; cx.drawImage(bmp.sumber || bmp, x0 / skala, y0 / skala, lb / skala, tg / skala, 20, 20, kv.width - 40, kv.height - 40);
-      var kecil = await suruh({ apa: 'baca', abu: tajamkan(cx.getImageData(0, 0, kv.width, kv.height).data, kv.width, kv.height), w: kv.width, h: kv.height, psm: q.apa === 'hari' ? 10 : 7 });
+      var pk = cx.getImageData(0, 0, kv.width, kv.height); if (q.apa === 'uang') sewarna(pk.data, kv.width, kv.height, (q.u.x1 - x0) * bs + 20);
+      var kecil = await suruh({ apa: 'baca', abu: tajamkan(pk.data, kv.width, kv.height), w: kv.width, h: kv.height, psm: q.apa === 'hari' ? 10 : 7 });
       var tk = kecil.map(function (a) { return a.t; }).join(' ').replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, ''); if (window.UJI) UJI.push([q.apa, tk]);
+      if (q.apa === 'uang') {
+        var mu = /(\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{2})?)$/.exec(tk.replace(/\s+(?=[\d.,])/g, '')), yk = Math.min.apply(0, kecil.map(function (a) { return a.c; })); if (!mu) continue;
+        // Sisa bacaan yang rusak di baris itu dibuang, gantinya sebaris sama IDR-nya.
+        kata = kata.filter(function (a) { return a === q.u || !(a.x0 >= q.u.x1 && a.x0 < q.x1 && a.y0 < q.u.y1 && a.y1 > q.u.y0); }); var tu = q.u.y1 - q.u.y0;
+        kata.push({ t: mu[1], c: yk, l: q.u.l, rgb: q.u.rgb, x0: q.u.x1 + tu * 0.4, x1: q.u.x1 + tu * (0.4 + mu[1].length * 0.68), y0: q.u.y0, y1: q.u.y1 }); continue;
+      }
       if (q.apa === 'hari' ? !/^\d{1,2}$/.test(tk) : !/^(berhasil|sukses|gagal|ditolak|batal|dibatalkan|pending|diproses|(dalam|sedang) proses|menunggu.*)$/i.test(tk)) continue;
       kata.push({ t: tk, c: 85, l: 'u' + n, x0: x0 + lb * 0.3, x1: x0 + lb * 0.7, y0: y0 + tg * 0.2, y1: y0 + tg * 0.8 });
     }
@@ -152,6 +160,13 @@ var Pembaca = (function () {
     var T = bw - at + 1; if (z < 0 || T < 40) return false;
     var lebar = function (d, k) { var m = 0; for (var y = Math.round(at + T * d); y < at + T * k; y++) { var n = 0; for (var x = a; x <= z; x++) if (gelap(x, y)) n++; m = Math.max(m, n); } return m / T; };
     return lebar(0.02, 0.14) > 0.42 && lebar(0.02, 0.14) < 0.9 && lebar(0.7, 1) < 0.3;
+  }
+  // Yang disisain cuma warna tulisannya. Contoh warnanya dari kiri (tulisan IDR), latarnya dari pojok.
+  function sewarna(px, w, h, batas) {
+    var p = (24 * w + 24) * 4, l = [px[p], px[p + 1], px[p + 2]], jauh = 0, t = l, i, k, x, y;
+    for (y = 24; y < h - 24; y++) for (x = 24; x < batas; x++) { i = (y * w + x) * 4; var d = Math.abs(px[i] - l[0]) + Math.abs(px[i + 1] - l[1]) + Math.abs(px[i + 2] - l[2]); if (d > jauh) { jauh = d; t = [px[i], px[i + 1], px[i + 2]]; } }
+    var v = [t[0] - l[0], t[1] - l[1], t[2] - l[2]], pj = v[0] * v[0] + v[1] * v[1] + v[2] * v[2] || 1;
+    for (i = 0; i < px.length; i += 4) { var a = [px[i] - l[0], px[i + 1] - l[1], px[i + 2] - l[2]], f = (a[0] * v[0] + a[1] * v[1] + a[2] * v[2]) / pj, s = 0; for (k = 0; k < 3; k++) s += Math.abs(a[k] - f * v[k]); if (s > 70) { px[i] = l[0]; px[i + 1] = l[1]; px[i + 2] = l[2]; } }
   }
   function tajamkan(px, w, h) { // tulisan gelap di atas putih, latar pil warna muda ikut jadi putih
     var L = new Uint8Array(w * h), hs = new Uint32Array(256), n = 0, i, x, y;

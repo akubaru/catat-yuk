@@ -234,11 +234,24 @@ textarea.kotak{min-height:160px;resize:vertical;margin:12px 0}
 .rinci-t .ikon{color:var(--redup)}
 .rinci-t>.ikon:last-child{width:20px;height:20px}
 .rinci-t[aria-expanded=true]>.ikon:last-child{rotate:180deg}
-.barang>button{padding-left:50px}
+.barang{border-top:1px solid var(--garis)}
 .barang b{font-weight:500}
+.barang .angka{white-space:nowrap}
+.barang .beda-j{color:var(--awas)}
+.barang>button[aria-expanded=true] b{font-weight:650}
 .barang .isian{padding:4px 14px 14px}
-.barang .isian input{background:var(--kertas)}
-.rinci-isi>.tb{margin:0 0 8px 34px}
+.barang .isian input,.rinci-pot input{background:var(--kertas)}
+.barang .jadi{display:flex;align-items:center;min-height:52px;margin-top:4px;font-size:var(--tulis-3);font-weight:650;color:var(--tinta);font-variant-numeric:tabular-nums}
+.barang-k{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.barang-k .merah{padding-left:0}
+.barang-k .tb{white-space:nowrap}
+.rinci-isi{padding-bottom:8px}
+.rinci-isi>.tb{margin:4px 0}
+.rinci-pot{display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid var(--garis)}
+.rinci-pot>span{flex:1;min-width:0}
+.rinci-pot b{font-weight:500}
+.rinci-pot input{width:118px;min-height:48px;border:2px solid transparent;border-radius:var(--sudut-2);padding:8px 12px;font-size:var(--tulis-3);color:var(--tinta);text-align:right;font-variant-numeric:tabular-nums}
+.rinci-pot input:focus{outline:0;border-color:var(--utama)}
 .kartu.lewat .rinci{display:none}
 .saran{font-size:var(--tulis-2);color:var(--awas);background:var(--awas-l);border-radius:var(--sudut-2);padding:12px 14px;margin:6px 0 12px;display:grid;gap:8px;justify-items:start}
 .saran p{margin:0}
@@ -368,3 +381,5 @@ h2+.beda{border-top:0}
 .kartu.tunai:not(.pilih-pos) .isian>.l-pos,.kartu.tunai:not(.pilih-pos) .isian>.cip,.kartu.tunai:not(.pilih-pos).ringkas .isian{display:none}
 .kartu.tunai.lewat .tanya .label{display:none}
 .cip .tb[aria-pressed=true]{background:var(--utama);color:var(--utama-t)}
+
+@media (max-width:339px){.barang .isian{grid-template-columns:1fr 1fr}.barang-k .tb{padding-inline:0 }.barang-k .nada{padding-inline:14px}}

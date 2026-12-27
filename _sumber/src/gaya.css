@@ -291,6 +291,7 @@ body:has(.lembar:not([hidden])) .roti{bottom:calc(104px + env(safe-area-inset-bo
 .tb.besar:active{border-radius:var(--sudut-3);transform:scale(.985)}
 .tb.bulat:active{transform:scale(.9)}
 .sambung .tb:active{flex-grow:1.16;border-radius:var(--sudut-4)}
+.trx.seret{transition:border-radius var(--lama-cepat) var(--pegas-cepat);border-radius:var(--sudut-4)}
 .trx:active{border-radius:var(--sudut-4);transform:scale(.98)}
 .potong:active{border-radius:var(--sudut-5);transform:scale(.97)}
 .warna button:active{transform:scale(.88)}

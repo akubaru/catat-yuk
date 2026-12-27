@@ -9,7 +9,7 @@
 :root{--sudut-1:6px;--sudut-2:14px;--sudut-3:20px;--sudut-4:24px;--sudut-5:30px;--sudut-6:38px;
 --tulis-1:13px;--tulis-2:14px;--tulis-3:16px;--tulis-4:17px;--tulis-5:19px;--tulis-6:22px;--tulis-7:36px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;background:var(--latar)}
 body{margin:0;background:var(--latar);color:var(--tinta);font:16px/1.45 system-ui,Roboto,sans-serif;padding-bottom:calc(172px + env(safe-area-inset-bottom))}
 main,.lembar-isi{max-width:600px;margin:0 auto;padding:16px}
 main{overflow-x:clip;display:grid}
@@ -28,7 +28,7 @@ h2{font-size:var(--tulis-4);font-weight:600}
 /* Ringkasan kecil di pinggir atas. Geraknya dari pantau() di app.js, ikut gulirannya. */
 .atasan{position:fixed;inset:0 0 auto;z-index:4;padding:calc(8px + env(safe-area-inset-top)) 24px 8px;pointer-events:none}
 .atasan.ada{pointer-events:auto}
-.atasan>i{position:absolute;inset:0;background:var(--latar);box-shadow:0 1px 0 var(--garis),0 -24px 0 var(--latar)}
+.atasan>i{position:absolute;inset:-24px 0 -22px;background:linear-gradient(var(--latar) 74%,transparent)}
 .atasan>i,.atasan p:nth-child(2),.atasan p:first-child>*{opacity:0}
 .atasan>div{position:relative;display:flex;justify-content:space-between;gap:16px;max-width:552px;margin:0 auto}
 .atasan p:nth-child(2){text-align:right}
@@ -137,8 +137,20 @@ section.hari{content-visibility:auto;contain-intrinsic-size:auto 260px}
 .ngetik{scroll-padding:76px 0 calc(24px + var(--papan,0px))}
 .ngetik body{padding-bottom:calc(172px + env(safe-area-inset-bottom) + var(--papan,0px))}
 .ngetik .kaki{padding:16px 16px 11px;margin-bottom:-1px}
-.ngetik .kaki .tb{min-height:56px}
+/* Lembar yang cuma setinggi isinya, naik dari bawah. */
+.lembar.sebagian{background:none;overflow:hidden;display:flex;align-items:flex-end}
+.tirai{position:absolute;inset:0;background:#0009}
+.laci{position:relative;width:100%;max-width:600px;max-height:calc(100% - 40px - env(safe-area-inset-top));margin:0 auto;overflow-y:auto;overscroll-behavior:contain;background:var(--latar);border-radius:var(--sudut-6) var(--sudut-6) 0 0;box-shadow:0 80px 0 var(--latar);will-change:transform}
+.laci .lembar-k{padding:26px 16px 10px;touch-action:none}
+.laci .lembar-k::before{content:'';position:absolute;top:10px;left:calc(50% - 18px);width:36px;height:4px;border-radius:var(--sudut-1);background:var(--garis)}
+.laci h1{flex:1}
+.laci .lembar-isi{padding:6px 16px 0}
+.laci .lembar-isi .baris-tb{margin-top:0;gap:4px}
+.laci .baris-tb .tb{font-size:var(--tulis-2);gap:6px;padding-inline:4px;white-space:nowrap}
+.laci .baris-tb .ikon{width:20px;height:20px}
+.laci .kaki{position:sticky;bottom:-1px;margin:0;padding-top:14px}
 .kaki{position:fixed;inset:auto 0 var(--papan,0px);padding:28px 16px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--latar) 34%);pointer-events:none}
+.kaki .tb.besar{min-height:56px;font-size:var(--tulis-4);border-radius:var(--sudut-5)}
 .kaki>div{max-width:568px;margin:0 auto;pointer-events:auto}
 .grup{margin:20px 4px 10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .grup select{min-height:48px;border-radius:var(--sudut-4);border:0;background:var(--nada);color:var(--nada-t);padding:4px 14px;font-size:var(--tulis-2);font-weight:600}

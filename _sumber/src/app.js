@@ -1024,13 +1024,39 @@
   addEventListener('keydown', function (e) { if (e.key === 'Escape' && lapis.length) tutup(); });
   addEventListener('beforeunload', function (e) { if (lapis.some(function (l) { return l.penting; }) || (!Simpanan.cara && belumDisimpan)) { e.preventDefault(); e.returnValue = ''; } });
   var giliran = 0;
-  function lembar(judul, isi, kaki, saatTutup) {
+  // gambarnya diisi: lembarnya cuma setinggi isinya, naik dari bawah, dan bisa ditarik turun buat nutup.
+  function lembar(judul, isi, kaki, saatTutup, gambarnya) {
     var L = $('lembar'), l = lapis.filter(function (x) { return x.e === L; })[0]; $('roti').hidden = true; giliran++;
-    L.getAnimations().forEach(function (a) { a.cancel(); });
-    L.replaceChildren(el('div', { kelas: 'lembar-k' }, tb('', 'bulat nada', function () { tutup(); }, { 'aria-label': tr('Tutup') }, 'tutup'), el('h1', { teks: judul })), el('div', { kelas: 'lembar-isi' }, isi), kaki ? el('div', { kelas: 'kaki' }, el('div', {}, kaki)) : '');
-    if (!l) { l = tumpuk(L, null, function () { gambar(); var g = giliran; L.inert = true; gerak(L, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(12%)', opacity: 0 }], 'efek', { fill: 'forwards' }).then(function () { if (g !== giliran) return; L.hidden = true; L.replaceChildren(); L.getAnimations().forEach(function (a) { a.cancel(); }); }); }); gerak(L, [{ transform: 'translateY(18%) scale(.96)', opacity: 0 }, { transform: 'none', opacity: 1 }], 'biasa'); }
+    var tadinya = L.classList.contains('sebagian'), x = tb('', 'bulat nada', function () { tutup(); }, { 'aria-label': tr('Tutup') }, 'tutup'), j = el('h1', { teks: judul });
+    L.getAnimations({ subtree: true }).forEach(function (a) { a.cancel(); }); L.classList.toggle('sebagian', !!gambarnya);
+    var bagian = [el('div', { kelas: 'lembar-k' }, gambarnya ? [gambarnya, j, x] : [x, j]), el('div', { kelas: 'lembar-isi' }, isi), kaki ? el('div', { kelas: 'kaki' }, el('div', {}, kaki)) : ''];
+    if (gambarnya) L.replaceChildren(el('i', { kelas: 'tirai', on: { click: function () { tutup(); } } }), el('div', { kelas: 'laci' }, bagian)); else L.replaceChildren.apply(L, bagian);
+    if (l && tadinya && !gambarnya) gerak(L, [{ transform: 'translateY(18%) scale(.96)', opacity: 0 }, { transform: 'none', opacity: 1 }], 'biasa');
+    if (!l) { l = tumpuk(L, null, function () {
+      gambar(); var g = giliran, c = L.querySelector('.laci'); L.inert = true;
+      if (c) gerak(L.firstChild, [{ opacity: getComputedStyle(L.firstChild).opacity }, { opacity: 0 }], 'efek', { fill: 'forwards' });
+      (c ? gerak(c, [{ transform: c.style.transform || 'none' }, { transform: 'translateY(100%)' }], 'efek', { fill: 'forwards' }) : gerak(L, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(12%)', opacity: 0 }], 'efek', { fill: 'forwards' })).then(function () { if (g !== giliran) return; L.hidden = true; L.getAnimations({ subtree: true }).forEach(function (a) { a.cancel(); }); L.replaceChildren(); L.classList.remove('sebagian'); });
+    });
+      if (gambarnya) { gerak(L.firstChild, [{ opacity: 0 }, { opacity: 1 }], 'efek'); gerak(L.lastChild, [{ transform: 'translateY(100%)' }, { transform: 'none' }], 'biasa'); } else gerak(L, [{ transform: 'translateY(18%) scale(.96)', opacity: 0 }, { transform: 'none', opacity: 1 }], 'biasa'); }
     l.jaga = saatTutup || null; l.penting = !!saatTutup; L.scrollTop = 0;
   }
+  // Laci ditarik turun: dari kepalanya kapan aja, dari isinya cuma kalau lagi di paling atas.
+  (function () {
+    var L = $('lembar'), g = null;
+    function lepas(e) {
+      if (!g) return; var q = g; g = null; if (!q.jalan) return; var c = q.c, j = q.jejak[0], laju = e.timeStamp > j[0] ? (q.dy - j[1]) / (e.timeStamp - j[0]) : 0;
+      if (e.type === 'touchend' && (q.dy > c.offsetHeight * 0.3 || (q.dy > 40 && laju > 0.5)) && tutup()) return;
+      gerak(c, [{ transform: 'translateY(' + q.dy + 'px)' }, { transform: 'none' }], 'biasa'); c.style.transform = ''; L.firstChild.style.opacity = '';
+    }
+    L.addEventListener('touchstart', function (e) { var c = e.target.closest('.laci'); if (g) return lepas({ type: 'batal', timeStamp: e.timeStamp }); if (c && e.touches.length === 1) g = { c: c, x: e.touches[0].clientX, y: e.touches[0].clientY, dy: 0, jejak: [], bisa: c.scrollTop <= 0 || !!e.target.closest('.lembar-k') }; }, { passive: true });
+    L.addEventListener('touchmove', function (e) {
+      if (!g) return; var dx = e.touches[0].clientX - g.x, dy = e.touches[0].clientY - g.y;
+      if (!g.jalan) { if (!g.bisa || dy < 0 || Math.abs(dx) > Math.abs(dy)) { if (Math.hypot(dx, dy) > 6) g = null; return; } if (e.cancelable) e.preventDefault(); if (dy < 8) return; g.jalan = true; g.y += 8; dy -= 8; g.c.getAnimations().forEach(function (a) { a.cancel(); }); }
+      if (e.cancelable) e.preventDefault(); g.dy = Math.max(0, dy); g.jejak.push([e.timeStamp, g.dy]); while (g.jejak.length > 2 && e.timeStamp - g.jejak[0][0] > 100) g.jejak.shift();
+      g.c.style.transform = 'translateY(' + g.dy + 'px)'; L.firstChild.style.opacity = Math.max(0, 1 - g.dy / g.c.offsetHeight);
+    }, { passive: false });
+    ['touchend', 'touchcancel'].forEach(function (n) { L.addEventListener(n, lepas); });
+  })();
 
   // ---------- Penampil gambar ----------
   function lihat(url, daerah, asal) { // daerah: bagian tinggi gambar yang disorot, 0 sampai 1
@@ -1140,12 +1166,12 @@
   }
 
   function sunting(t) {
-    var f = isian(Object.assign({ kunciPos: true }, t)), asal = JSON.stringify(f.ambil()), cip = el('div', { kelas: 'cip' });
-    var segar = function () { cip.replaceChildren(); if (nabung(f.pos.value)) return; cip.append(el('p', { kelas: 'kecil', teks: tr('Ini nabung? Pindahin ke:') })); posTabungan().forEach(function (p) { cip.append(tb(namaPos(p), 'cip-b isi-t', function () { f.pos.value = p; f.disentuh = true; segar(); })); }); };
+    var f = isian(Object.assign({ kunciPos: true }, t)), asal = JSON.stringify(f.ambil()), cip = el('div', { kelas: 'cip' }), gbr = el('span', { kelas: 'lambang-k' });
+    var segar = function () { gbr.replaceChildren(lambang(f.pos.value)); cip.replaceChildren(); if (nabung(f.pos.value)) return; cip.append(el('p', { kelas: 'kecil', teks: tr('Ini nabung? Pindahin ke:') })); posTabungan().forEach(function (p) { cip.append(tb(namaPos(p), 'cip-b isi-t', function () { f.pos.value = p; f.disentuh = true; segar(); })); }); };
     f.pos.addEventListener('change', segar); segar();
-    lembar(tr('Ubah catatan'), [el('div', { kelas: 'kartu' }, f.kotak, cip),
-      data.rutin.some(function (r) { return r.jml === t.jml && namaSama(r.nama, t.nama); }) ? '' : tb(tr('Ulangi tiap bulan'), 'teks', function () { if (JSON.stringify(f.ambil()) !== asal) return roti(tr('Simpan dulu perubahannya.')); isiRutin(null, t); }),
-      tb(tr('Hapus catatan ini'), 'teks merah', function () { hapusCatatan(t.id); })],
+    lembar(tr('Ubah catatan'), [el('div', { kelas: 'kartu' }, f.kotak, cip), el('div', { kelas: 'baris-tb' },
+      data.rutin.some(function (r) { return r.jml === t.jml && namaSama(r.nama, t.nama); }) ? '' : tb(tr('Ulangi tiap bulan'), 'teks', function () { if (JSON.stringify(f.ambil()) !== asal) return roti(tr('Simpan dulu perubahannya.')); isiRutin(null, t); }, null, 'rutin'),
+      tb(tr('Hapus catatan ini'), 'teks merah', function () { hapusCatatan(t.id); }, null, 'hapus'))],
       tb(tr('Simpan perubahan'), 'utama besar', function () {
         if (!f.sah()) return; getar('jadi'); var b = f.ambil(), pindah = nabung(b.pos) !== nabung(t.pos), kirimDulu = t.kirim, pernah = t.salin && pindah, ganti = b.pos && b.pos !== t.pos, x0 = data.trx.filter(function (x) { return x.id === t.id; })[0], lepas = x0 && ubahTrx(x0, b); ingatPos(b); simpan(); tutup(true);
         var k = kunciNama(b.nama), lain = ganti && k && !Urai.tunai(b.nama) ? data.trx.filter(function (x) { return x.id !== t.id && kunciNama(x.nama) === k && x.pos !== b.pos; }) : [];
@@ -1159,7 +1185,7 @@
         else if (lain.length) roti(tr('{0} catatan lain namanya sama.', lain.length), tr('Samain posnya'), function () { var n = lain.filter(function (x) { return ubahTrx(x, { pos: b.pos }); }).length; simpan(); gambar(); if (n) kirimOtomatis(); });
         else roti(tr('Perubahan disimpan.'));
       }),
-      function () { return JSON.stringify(f.ambil()) === asal || confirm(tr('Perubahannya belum disimpan. Tutup aja?')); });
+      function () { return JSON.stringify(f.ambil()) === asal || confirm(tr('Perubahannya belum disimpan. Tutup aja?')); }, gbr);
   }
 
   // ---------- Ambil dan baca screenshot ----------
@@ -1438,14 +1464,13 @@
   pasangAplikasi();
 
   // ---------- Keyboard: tombol di bawah lembar naik ke atasnya, dan menu utama minggir dulu ----------
-  // Keyboard-nya dibikin numpang di atas halaman. Kalau halamannya yang dikecilin, Chrome nampilin latar putih di bekasnya sampai keyboard-nya sampai.
+  // Selama keyboard-nya naik, bekas halamannya diisi Android pakai background_color di manifest. CSS gak bisa ngatur itu.
   (function () {
-    var penuh = 0, lebar = 0, v = window.visualViewport, kb = navigator.virtualKeyboard, akar = document.documentElement; if (kb) kb.overlaysContent = true;
+    var penuh = 0, lebar = 0, v = window.visualViewport, akar = document.documentElement;
     function ukur() {
       var putar = innerWidth !== lebar; if (putar) { lebar = innerWidth; penuh = 0; } penuh = Math.max(penuh, innerHeight);
       // Browser yang gak ngecilin halamannya: tinggi keyboard dihitung dari bagian yang masih kelihatan.
-      var tutupan = v && v.scale < 1.05 ? Math.max(0, Math.round(innerHeight - v.height - v.offsetTop)) : 0, a = document.activeElement; if (kb) tutupan = Math.max(tutupan, Math.round(kb.boundingRect.height - (penuh - innerHeight)));
-      var f = a && /^(INPUT|TEXTAREA)$/.test(a.tagName);
+      var tutupan = v && v.scale < 1.05 ? Math.max(0, Math.round(innerHeight - v.height - v.offsetTop)) : 0, a = document.activeElement, f = a && /^(INPUT|TEXTAREA)$/.test(a.tagName);
       var ngetik = !!f && penuh - innerHeight + tutupan > 140, tadi = akar.classList.contains('ngetik'), baru = ngetik && !tadi, dulu = baru && a === cepat && $('ketik').getBoundingClientRect().bottom;
       akar.style.setProperty('--papan', (ngetik ? tutupan : 0) + 'px'); akar.classList.toggle('ngetik', ngetik);
       if (tadi && !ngetik && !putar && a === cepat) cepat.blur(); // keyboard-nya ditutup: petunjuknya ikut pergi
@@ -1455,7 +1480,7 @@
     }
     function kelihatan(a) { if (a !== cepat) a.scrollIntoView({ block: 'nearest' }); }
     document.addEventListener('focusin', function (e) { if (akar.classList.contains('ngetik') && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) kelihatan(e.target); });
-    ukur(); if (kb) kb.addEventListener('geometrychange', ukur); addEventListener('resize', ukur); if (v) { v.addEventListener('resize', ukur); v.addEventListener('scroll', ukur); }
+    ukur(); addEventListener('resize', ukur); if (v) { v.addEventListener('resize', ukur); v.addEventListener('scroll', ukur); }
   })();
   // ---------- Mulai ----------
   jagaPemilih(berkas); jagaPemilih(berkas2); jagaPemilih(kamera); jagaPemilih(galeri); pasangGeser(panel.catat);

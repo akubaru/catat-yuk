@@ -13,13 +13,16 @@ self.addEventListener('activate', function (e) {
 });
 // Screenshot dari menu Bagikan di HP. Dititipin sebentar di HP ini, terus diambil dan dihapus sama ambilBagikan() di app.js. Gak ada yang ke internet.
 // Nama titipannya jangan diawali "catatan-", nanti ikut kehapus waktu ganti versi.
+// Situs lain juga bisa ngirim ke sini dan gak bisa dibedain dari menu Bagikan, jadi jumlah, ukuran, dan jenisnya dibatasi.
+var MAKS = 10, BERAT = 15 * 1048576;
+function gambar(x) { return x.size <= BERAT && (!x.type || (/^image\//.test(x.type) && !/svg/.test(x.type))); }
 async function titip(r) {
   var ke = './';
   try {
-    var f = (await r.formData()).getAll('gambar').filter(function (x) { return typeof x !== 'string' && x.size; });
+    var f = (await r.formData()).getAll('gambar').filter(function (x) { return typeof x !== 'string' && x.size; }), semua = f.length; f = f.filter(gambar).slice(0, MAKS);
     await caches.delete('bagikan'); var c = await caches.open('bagikan');
     for (var i = 0; i < f.length; i++) await c.put('./bagikan/' + i, new Response(f[i], { headers: { 'content-type': f[i].type || 'image/png' } }));
-    if (f.length) ke = './?bagikan=' + f.length;
+    if (semua) ke = './?bagikan=' + f.length + (semua > f.length ? '&lewat=' + (semua - f.length) : '');
   } catch (e) { ke = './?bagikan=gagal'; }
   return Response.redirect(new URL(ke, self.registration.scope).href, 303);
 }

@@ -825,7 +825,7 @@
           unduh('pengeluaran-' + iso(new Date()) + '.csv', '\ufeff' + [['Keterangan', 'Tanggal', 'Pos', 'Jumlah', 'Catatan']].concat(a.map(kolom)).map(function (b) { return b.map(function (s) { s = String(s); return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(','); }).join('\r\n'), 'text/csv');
         }))]; },
       cadangan: function () { return [el('p', { kelas: 'kecil', teks: tr('Catatan ini cuma ada di Chrome HP ini. Kalau data Chrome dihapus atau HP ganti, balikinnya dari berkas cadangan. ') }),
-        el('div', { kelas: 'baris-tb' }, tb(tr('Simpan cadangan'), 'utama', simpanCadangan), tb(tr('Buka cadangan'), 'nada', function () { $('pulih').click(); })),
+        el('div', { kelas: 'baris-tb' }, tb(tr('Simpan cadangan'), 'utama', simpanCadangan), tb(tr('Buka cadangan'), 'nada', function () { $('pulih').click(); })), tb(tr('Simpan yang terkunci'), 'teks', cadanganTerkunci),
         salinan.length ? el('div', { kelas: 'info', id: 'salinan-rusak' }, el('span', { teks: tr('Ada salinan data lama yang rusak. Hapus kalau udah gak perlu.') }), el('div', { kelas: 'baris-tb' }, tb(tr('Unduh salinannya'), 'teks', function () { salinan.forEach(function (x) { unduhMentah(x.mentah); }); }), rusak ? '' : tb(tr('Hapus salinannya'), 'teks merah', async function () { if (!confirm(tr('Hapus salinan data lama dari HP ini?'))) return; for (var i = 0; i < salinan.length; i++) try { await Simpanan.buang(salinan[i].kunci); } catch (e) {} await bacaSalinan(); gambar(); }))) : '',
         el('details', {}, el('summary', { teks: tr('Tombolnya gak jalan?') }), el('p', { kelas: 'kecil', teks: tr('Salin isi cadangan lalu simpan di catatan HP. Buat balikin, tempel di kotak ini.') }), tb(tr('Salin isi cadangan'), 'nada', async function () { teks.value = isiCadangan(); roti(await salinTeks(teks.value) ? tr('Isi cadangan disalin.') : tr('Isi cadangan ada di kotak, salin manual ya.')); }), teks, el('div', { kelas: 'baris-tb' }, tb(tr('Balikin dari teks ini'), 'nada', function () { pulihkan(teks.value); })))]; },
       bank: blokBank,
@@ -877,7 +877,38 @@
   }
   function isiCadangan() { return JSON.stringify(Object.assign({ aplikasi: 'catatan-pengeluaran' }, data)); }
   function simpanCadangan() { data.cadangan = Date.now(); unduh('cadangan-pengeluaran-' + iso(new Date()) + '.json', isiCadangan(), 'application/json'); simpan(); if (!Simpanan.cara) belumDisimpan = false; gambar(); roti(tr('Cadangan diunduh. Cek di folder Download.')); }
+  // ---------- Cadangan terkunci ----------
+  function kolomSandi(label, baru) { var i = el('input', { type: 'password', autocomplete: baru ? 'new-password' : 'current-password', autocapitalize: 'none', spellcheck: 'false', maxLength: 200 }); i.addEventListener('input', function () { i.classList.remove('galat'); }); return { i: i, el: el('label', { kelas: 'penuh' }, label, i) }; }
+  function lihatSandi(a) { return el('label', { kelas: 'pilih' }, el('input', { type: 'checkbox', on: { change: function () { var c = this.checked; a.forEach(function (k) { k.i.type = c ? 'text' : 'password'; }); } } }), el('span', { teks: tr('Lihat passphrase') })); }
+  function cadanganTerkunci() {
+    var a = kolomSandi(tr('Passphrase, minimal {0} karakter', Sandi.MIN), true), b = kolomSandi(tr('Ketik sekali lagi'), true), paham = el('input', { type: 'checkbox' });
+    var salah = function (k, t) { if (k) { k.i.classList.add('galat'); k.i.focus(); } getar('salah'); roti(t); };
+    lembar(tr('Cadangan terkunci'), [el('div', { kelas: 'info', teks: tr('Kalau passphrase-nya lupa, cadangan ini gak bisa dibuka siapa pun, dan gak ada cara resetnya. Catat di tempat yang aman, jangan cuma di HP ini.') }),
+      el('div', { kelas: 'kartu' }, el('div', { kelas: 'isian' }, a.el, b.el), lihatSandi([a, b])), el('label', { kelas: 'pilih' }, paham, el('span', { teks: tr('Aku paham, lupa passphrase berarti cadangannya hilang') })), el('p', { kelas: 'kecil', teks: tr('Yang dikunci cuma berkasnya, catatan di HP ini tetep kayak biasa. Paling aman pakai beberapa kata acak.') })],
+      tb(tr('Kunci dan simpan'), 'utama besar', async function () {
+        var tbl = this, p = a.i.value, L = $('lembar');
+        if (!Sandi.bisa()) return salah(null, tr('Browser ini gak bisa ngunci cadangan.'));
+        if (Sandi.panjang(p) < Sandi.MIN) return salah(a, tr('Passphrase-nya kependekan, minimal {0} karakter.', Sandi.MIN)); if (!Sandi.sama(p, b.i.value)) return salah(b, tr('Dua-duanya belum sama.')); if (!paham.checked) return salah(null, tr('Centang dulu kalau udah paham risikonya.'));
+        tbl.disabled = true; tbl.lastChild.textContent = tr('Lagi dikunci…');
+        try {
+          var isi = JSON.stringify(Object.assign(JSON.parse(isiCadangan()), { cadangan: Date.now() })), t = await Sandi.tutup(isi, p);
+          // Dibuka lagi dulu, biar gak ada cadangan yang ternyata gak bisa dibuka.
+          if (await Sandi.buka(JSON.parse(t), p) !== isi) throw 0; if (!tbl.isConnected || L.hidden) return;
+          unduh('cadangan-terkunci-' + iso(new Date()) + '.json', t, 'application/json'); data.cadangan = Date.now(); a.i.value = b.i.value = ''; await simpan(); if (!Simpanan.cara) belumDisimpan = false; tutup(true); gambar(); roti(tr('Cadangan terkunci diunduh. Cek di folder Download.'));
+        } catch (e) { tbl.disabled = false; tbl.lastChild.textContent = tr('Kunci dan simpan'); salah(null, tr('Gagal ngunci cadangannya. Belum ada yang diunduh.')); }
+      }), null, gambarJudul('cadangan'), true);
+  }
+  function bukaTerkunci(o) {
+    var a = kolomSandi(tr('Passphrase'), false), maju = async function () {
+      if (!a.i.value || tbl.disabled) return a.i.focus(); tbl.disabled = true; tbl.lastChild.textContent = tr('Lagi dibuka…'); var isi = null;
+      try { isi = await Sandi.buka(o, a.i.value); } catch (e) { if (!tbl.isConnected) return; tbl.disabled = false; tbl.lastChild.textContent = tr('Buka'); getar('salah'); a.i.classList.add('galat'); roti(e.kode === 'sandi' ? tr('Passphrase-nya salah, atau berkasnya rusak.') : tr('Berkas ini gak bisa dibuka di versi ini.')); return; }
+      if (!tbl.isConnected || $('lembar').hidden) return; a.i.value = ''; tutup(true); pulihkan(isi);
+    }, tbl = tb(tr('Buka'), 'utama besar', maju);
+    a.i.addEventListener('keydown', function (e) { if (e.key === 'Enter') maju(); });
+    lembar(tr('Buka cadangan terkunci'), [el('p', { kelas: 'kecil', teks: tr('Masukin passphrase yang kamu pakai waktu ngunci cadangan ini.') }), el('div', { kelas: 'kartu' }, el('div', { kelas: 'isian' }, a.el), lihatSandi([a]))], tbl, null, gambarJudul('cadangan')); a.i.focus({ preventScroll: true });
+  }
   async function pulihkan(s) {
+    var kunci = null; try { kunci = JSON.parse(s); } catch (e) {} if (Sandi.terkunci(kunci)) { bukaTerkunci(kunci); return false; }
     var o; try { o = saring(JSON.parse(s)); } catch (e) {} if (!o) { roti(tr('Itu bukan berkas cadangan dari halaman ini.')); return false; }
     if (!await lepasRusak()) return false;
     var pertama = !data.trx.length, ada = {}, masuk = 0; data.trx.forEach(function (t) { ada[t.id] = t; });
@@ -1400,12 +1431,13 @@
   // Screenshot dari menu Bagikan, dititipin sw.js. Titipannya selalu dihapus begitu halaman kebuka, kepakai atau nggak.
   async function ambilBagikan() {
     if (!('caches' in window) || !/^https?:$/.test(location.protocol)) return;
-    var n = new URLSearchParams(location.search).get('bagikan'), f = [];
+    // Angka di alamat bisa diisi siapa aja lewat link, jadi dibatasi lagi di sini.
+    var q = new URLSearchParams(location.search), n = q.get('bagikan'), lewat = Math.min(999, Math.floor(+q.get('lewat')) || 0), f = [];
     try {
-      if (n) { var c = await caches.open('bagikan'); for (var i = 0; i < +n; i++) { var r = await c.match('./bagikan/' + i); if (r) f.push(new Blob([await r.arrayBuffer()], { type: r.headers.get('content-type') })); } }
+      if (n) { var c = await caches.open('bagikan'); for (var i = 0; i < Math.min(+n || 0, 10); i++) { var r = await c.match('./bagikan/' + i); if (r) f.push(new Blob([await r.arrayBuffer()], { type: r.headers.get('content-type') })); } }
     } catch (e) {}
     // Alamatnya dibersihin dan lembarnya dibuka barengan, biar gak kebaca dua kali dan gak kepotong ganti versi.
-    if (n) { history.replaceState(history.state, '', location.pathname); if (f.length) bacaBerkas(f); else roti(tr('Gambar yang dibagikan gagal diambil. Coba bagikan lagi, atau pilih dari sini.')); }
+    if (n) { history.replaceState(history.state, '', location.pathname); if (f.length) bacaBerkas(f); if (lewat > 0) roti(tr('{0} gambar dilewat. Sekali bagikan maksimal 10 gambar, masing-masing 15 MB.', lewat)); else if (!f.length) roti(tr('Gambar yang dibagikan gagal diambil. Coba bagikan lagi, atau pilih dari sini.')); }
     try { await caches.delete('bagikan'); } catch (e) {}
   }
   // Bacaannya gak meyakinkan: dikasih tau sebabnya, dan bisa langsung foto ulang.

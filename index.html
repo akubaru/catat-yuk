@@ -2,13 +2,13 @@
 <html lang="id" translate="no">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5I4vAt2uNxbI3SS/Qc0pDU76loktaJzcQBPCVF1j9Gk=' 'sha256-GR6jQcE8Hc8/R9Sk6MVNq73F3wacWzU4dWfSl6GK59M=' 'sha256-1XsnlbFpfJsRgZ8/FuK0SZIqm+97900JNtriFKyWW0Y=' 'wasm-unsafe-eval'; worker-src blob: 'self'; manifest-src 'self'; style-src 'sha256-D+Cf/JhfbA77JLy81fJEll4aBTqYxqoPMThh4swn1Ew='; img-src blob: data: 'self'; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5I4vAt2uNxbI3SS/Qc0pDU76loktaJzcQBPCVF1j9Gk=' 'sha256-GR6jQcE8Hc8/R9Sk6MVNq73F3wacWzU4dWfSl6GK59M=' 'sha256-7wkcv5dKycfTTe8lOzSsYjGZEjSqCRHK+MWavoS/98Y=' 'wasm-unsafe-eval'; worker-src blob: 'self'; manifest-src 'self'; style-src 'sha256-D+Cf/JhfbA77JLy81fJEll4aBTqYxqoPMThh4swn1Ew='; img-src blob: data: 'self'; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="google" content="notranslate">
 <meta name="theme-color" content="#eef3f1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<meta name="rilis" content="4deedc7f201a">
+<meta name="rilis" content="23abc3237c18">
 <title>Catat Yuk</title>
 <style>:root{color-scheme:light dark;--h:165;--pegas-cepat:linear(0,0.038,0.133,0.262,0.405,0.549,0.682,0.799,0.895,0.971,1.026,1.063,1.085,1.094,1.094,1.087,1.076,1.063,1.049,1.036,1.024,1.014,1.006,1,0.995,0.993,0.991,0.991,0.991,0.992,0.993,0.995,1);--lama-cepat:330ms;--pegas-biasa:linear(0,0.025,0.087,0.173,0.27,0.37,0.469,0.56,0.644,0.718,0.781,0.835,0.879,0.915,0.944,0.966,0.983,0.995,1.004,1.009,1.013,1.015,1.015,1.015,1.014,1.013,1.011,1.01,1.008,1.007,1.005,1.004,1);--lama-biasa:390ms;--pegas-pelan:linear(0,0.023,0.082,0.165,0.261,0.364,0.466,0.564,0.655,0.735,0.806,0.866,0.915,0.955,0.986,1.009,1.025,1.036,1.043,1.046,1.046,1.044,1.04,1.036,1.032,1.027,1.022,1.018,1.014,1.011,1.008,1.005,1);--lama-pelan:510ms;--pegas-efek:linear(0,0.026,0.09,0.173,0.264,0.355,0.442,0.522,0.594,0.657,0.713,0.76,0.801,0.835,0.864,0.888,0.908,0.925,0.939,0.95,0.96,0.967,0.973,0.979,0.983,0.986,0.989,0.991,0.993,0.994,0.995,0.996,1);--lama-efek:200ms;
 --latar:oklch(.955 .012 var(--h));--kertas:oklch(.995 .003 var(--h));--isian:oklch(.94 .017 var(--h));--tinta:oklch(.23 .02 var(--h));--redup:oklch(.45 .028 var(--h));--garis:oklch(.82 .02 var(--h));
@@ -443,7 +443,7 @@ var LINK_SHEET = [];
 // Isi sheet yang dibikin buatSheet: tanggal mulai periode, terus nama pos dan anggarannya. Diisi halaman waktu skripnya disalin.
 var CONTOH = { mulai: 1, pos: [['Sewa', 0], ['Keluarga', 0], ['Internet', 0], ['Listrik', 0], ['Air', 0], ['Langganan', 0], ['Dapur & makan', 0], ['Transportasi', 0], ['Kebutuhan rumah', 0], ['Laundry', 0], ['Hiburan & pribadi', 0]] };
 
-var VERSI = 3; // dibaca halaman, biar tau skripnya udah bisa ngerapiin baris atau belum
+var VERSI = 4; // dibaca halaman, biar tau skripnya udah bisa ngerapiin baris atau belum
 var KEPALA = ['Keterangan', 'Tanggal', 'Pos', 'Jumlah', 'Catatan'];
 var BULAN = { jan: 1, feb: 2, mar: 3, apr: 4, mei: 5, may: 5, jun: 6, jul: 7, agu: 8, agt: 8, ags: 8, aug: 8, sep: 9, okt: 10, oct: 10, nov: 11, des: 12, dec: 12 };
 
@@ -476,10 +476,17 @@ function sidik_(s) {
 // Sidiknya kosong berarti terkunci. Kunci dari skrip versi 1 dan 2 sengaja gak diterima, jadi semua HP lewat kode sambung.
 function cocok_(P, kunci) { return P.getProperty('sidik') === sidik_(kunci); }
 // Batas salahnya cuma buat kode sambung, jadi orang iseng gak bisa bikin HP yang udah nyambung ikut kekunci.
-function sambung_(P, kunci, kode) {
-  var k = String(kode || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 20), j = JSON.parse(P.getProperty('sambung') || 'null');
+// Dicek dua kali: sebelum ngantre biar kiriman orang asing gak bikin antrean, dan sekali lagi di dalam antrean.
+// Di sini gak ada yang ditulis atau dihapus, soalnya di luar antrean bisa nabrak kode yang baru dibikin.
+function kodeAktif_(P, k) {
+  var j = JSON.parse(P.getProperty('sambung') || 'null');
   if (!k) throw galat_('sambung', 'Isi dulu kode sambungnya. Kodenya didapat dari fungsi kodeSambung di skrip.');
-  if (!j || Date.now() > j.habis) { P.deleteProperty('sambung'); throw galat_('sambung', 'Kode sambungnya udah gak berlaku. Jalankan kodeSambung lagi.'); }
+  if (!j || Date.now() > j.habis) throw galat_('sambung', 'Kode sambungnya udah gak berlaku. Jalankan kodeSambung lagi.');
+  return j;
+}
+function rapiKode_(kode) { return String(kode || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 20); }
+function sambung_(P, kunci, kode) {
+  var k = rapiKode_(kode), j = kodeAktif_(P, k);
   if (j.sidik !== sidik_(k)) {
     if (++j.salah >= 5) P.deleteProperty('sambung'); else P.setProperty('sambung', JSON.stringify(j));
     throw galat_('sambung', 'Kode sambungnya salah. Habis 5 kali salah, kodenya hangus.');
@@ -554,7 +561,7 @@ function layani_(d) {
   var P = PropertiesService.getScriptProperties(), L = LockService.getScriptLock();
   // Kunci dicek sebelum ngantre, jadi kiriman asal-asalan gak bikin antrean macet.
   if (typeof d.kunci !== 'string' || !/^[0-9a-f]{64}$/.test(d.kunci)) throw galat_('kunci', 'Kuncinya gak cocok.');
-  if (d.aksi !== 'pasang' && !cocok_(P, d.kunci)) throw galat_('kunci', 'Sambungannya udah gak berlaku. Sambungin ulang pakai kode sambung.');
+  if (!cocok_(P, d.kunci)) { if (d.aksi !== 'pasang') throw galat_('kunci', 'Sambungannya udah gak berlaku. Sambungin ulang pakai kode sambung.'); kodeAktif_(P, rapiKode_(d.kode)); }
   if (!L.tryLock(25000)) throw galat_('sibuk', 'Sheet-nya lagi dipakai kiriman lain. Coba lagi sebentar.');
   try {
     // Dicek sekali lagi, siapa tau kuncinya diputus atau diganti waktu kiriman ini masih ngantre.
@@ -1128,6 +1135,31 @@ var Bahasa = {
     // Jawaban dari skrip di Google. Skripnya gak ikut diubah biar gak perlu dipasang ulang.
     'Sheet-nya lagi dipakai kiriman lain. Coba lagi sebentar.': 'The sheet is busy with another send. Try again in a moment.', 'Kuncinya gak cocok.': 'The key doesn\'t match.', 'Skrip ini udah terpasang ke HP atau Chrome lain.': 'This script is already connected to another phone or Chrome.', 'Isi dulu kode sambungnya. Kodenya didapat dari fungsi kodeSambung di skrip.': 'Enter the connection code first. Get it by running kodeSambung in the script.', 'Kode sambungnya udah gak berlaku. Jalankan kodeSambung lagi.': 'That connection code is no longer valid. Run kodeSambung again.', 'Kode sambungnya salah. Habis 5 kali salah, kodenya hangus.': 'Wrong connection code. After 5 wrong tries the code stops working.', 'Sambungannya udah gak berlaku. Sambungin ulang pakai kode sambung.': 'This connection is no longer valid. Reconnect with a connection code.', 'Permintaannya gak dikenal.': 'Unknown request.', 'Jumlah barisnya gak wajar.': 'The number of rows looks wrong.', 'Baris tujuannya ternyata udah ada isinya, jadi gak ada yang ditulis.': 'The target rows already have content, so nothing was written.', 'Belum ada file yang namanya kayak "Keuangan Januari 2027 (25 Des - 24 Jan)".': 'No file found with a name like "Keuangan Januari 2027 (25 Des - 24 Jan)".',
     'Udah ada dari bank: "{0}", barangnya juga udah diisi.': 'Already logged from the bank: "{0}", with its items filled in.', 'Udah ada dari bank: "{0}". Kalau dicocokin, barangnya ditempel ke catatan itu.': 'Already logged from the bank: "{0}". Matching adds the items to that entry.', 'Cocok sama struk "{0}" tanggal {1}.': 'Matches the receipt "{0}" from {1}.', 'Jumlahnya sama kayak struk "{0}" tanggal {1}. Belanjaan yang sama?': 'Same amount as the receipt "{0}" from {1}. Same purchase?', 'Cocokin': 'Match', 'Belanja lain': 'Different purchase',
+    // Cadangan terkunci dan batas Bagikan
+    '{0} gambar dilewat. Sekali bagikan maksimal 10 gambar, masing-masing 15 MB.': '{0} {0:image|images} skipped. You can share up to 10 images at a time, 15 MB each.',
+    'Lihat passphrase': 'Show passphrase',
+    'Passphrase, minimal {0} karakter': 'Passphrase, at least {0} characters',
+    'Ketik sekali lagi': 'Type it again',
+    'Cadangan terkunci': 'Locked backup',
+    'Kalau passphrase-nya lupa, cadangan ini gak bisa dibuka siapa pun, dan gak ada cara resetnya. Catat di tempat yang aman, jangan cuma di HP ini.': 'If you forget the passphrase, nobody can open this backup and there is no way to reset it. Write it down somewhere safe, not only on this phone.',
+    'Aku paham, lupa passphrase berarti cadangannya hilang': 'I understand that forgetting the passphrase means losing the backup',
+    'Yang dikunci cuma berkasnya, catatan di HP ini tetep kayak biasa. Paling aman pakai beberapa kata acak.': 'Only the file is locked, the entries on this phone stay as they are. A few random words work best.',
+    'Kunci dan simpan': 'Lock and save',
+    'Browser ini gak bisa ngunci cadangan.': 'This browser can\'t lock backups.',
+    'Passphrase-nya kependekan, minimal {0} karakter.': 'The passphrase is too short, use at least {0} characters.',
+    'Dua-duanya belum sama.': 'The two don\'t match.',
+    'Centang dulu kalau udah paham risikonya.': 'Tick the box once you understand the risk.',
+    'Lagi dikunci…': 'Locking…',
+    'Cadangan terkunci diunduh. Cek di folder Download.': 'Locked backup downloaded. Check your Download folder.',
+    'Gagal ngunci cadangannya. Belum ada yang diunduh.': 'Couldn\'t lock the backup. Nothing was downloaded.',
+    'Passphrase': 'Passphrase',
+    'Lagi dibuka…': 'Opening…',
+    'Buka': 'Open',
+    'Passphrase-nya salah, atau berkasnya rusak.': 'Wrong passphrase, or the file is damaged.',
+    'Berkas ini gak bisa dibuka di versi ini.': 'This version can\'t open this file.',
+    'Buka cadangan terkunci': 'Open locked backup',
+    'Masukin passphrase yang kamu pakai waktu ngunci cadangan ini.': 'Enter the passphrase you used to lock this backup.',
+    'Simpan yang terkunci': 'Save a locked one',
     // Data rusak, simpanan penuh, skrip lama
     'Data lamanya masih gak kebaca, jadi gak bisa disalin. Tetep lanjut dan timpa?': 'The old data still can\'t be read, so it can\'t be copied. Continue and overwrite it anyway?',
     'Salinannya gak muat di HP, jadi diunduh. Pastiin berkas data-lama udah ada di folder Download. Lanjut dan timpa?': 'There\'s no room for a copy on this phone, so it was downloaded. Make sure the data-lama file is in your Download folder. Continue and overwrite?',
@@ -2136,12 +2168,43 @@ var Sheet = (function () {
   return { minta: minta, kunciBaru: kunciBaru, ALAMAT: ALAMAT };
 })();
 
+// Cadangan terkunci: isinya dienkripsi pakai AES-GCM, kuncinya diturunin dari passphrase lewat PBKDF2. Semuanya bawaan browser dan jalan tanpa internet.
+// Passphrase-nya gak pernah disimpan. Kalau lupa, berkasnya gak bisa dibuka siapa pun.
+var Sandi = (function () {
+  var PUTARAN = 600000, JENIS = 'PBKDF2-SHA256/AES-256-GCM', MIN = 12;
+  function keB64(a) { var s = ''; for (var i = 0; i < a.length; i += 32768) s += String.fromCharCode.apply(null, a.subarray(i, i + 32768)); return btoa(s); }
+  function dariB64(s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); }
+  // Keyboard HP suka nambah spasi di ujung, dan huruf yang sama bisa ditulis dua cara.
+  function rapi(p) { return String(p).normalize('NFKC').trim(); }
+  // Pengaturan enkripsinya ikut dijaga, jadi gak bisa diubah diam-diam di berkasnya.
+  function kepala(o) { return new TextEncoder().encode([o.aplikasi, o.terkunci, o.jenis, o.putaran, o.garam].join('|')); }
+  async function kunci(p, garam, putaran, buat) {
+    var k = await crypto.subtle.importKey('raw', new TextEncoder().encode(rapi(p)), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: garam, iterations: putaran }, k, { name: 'AES-GCM', length: 256 }, false, [buat]);
+  }
+  function terkunci(o) { return !!o && typeof o === 'object' && o.aplikasi === 'catatan-pengeluaran' && o.terkunci !== undefined; }
+  function salah(kode) { var e = new Error(kode); e.kode = kode; return e; }
+  async function tutup(isi, p) {
+    var garam = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), o = { aplikasi: 'catatan-pengeluaran', terkunci: 1, jenis: JENIS, putaran: PUTARAN, garam: keB64(garam), iv: keB64(iv) };
+    o.isi = keB64(new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv, additionalData: kepala(o) }, await kunci(p, garam, PUTARAN, 'encrypt'), new TextEncoder().encode(isi))));
+    return JSON.stringify(o);
+  }
+  // Gagalnya dua macam: 'asing' berarti berkasnya bukan buatan versi ini, 'sandi' berarti passphrase salah atau isinya berubah.
+  async function buka(o, p) {
+    var garam, iv, isi;
+    try { if (o.terkunci !== 1 || o.jenis !== JENIS || !(o.putaran >= 100000 && o.putaran <= 5000000)) throw 0; garam = dariB64(o.garam); iv = dariB64(o.iv); isi = dariB64(o.isi); if (garam.length !== 16 || iv.length !== 12) throw 0; } catch (e) { throw salah('asing'); }
+    var k = await kunci(p, garam, o.putaran, 'decrypt');
+    try { return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv, additionalData: kepala(o) }, k, isi)); } catch (e) { throw salah('sandi'); }
+  }
+  return { tutup: tutup, buka: buka, terkunci: terkunci, MIN: MIN, panjang: function (p) { return Array.from(rapi(p)).length; }, sama: function (a, b) { return rapi(a) === rapi(b); }, bisa: function () { return !!(window.crypto && crypto.subtle); } };
+})();
+
 (function () {
   'use strict';
   var POS = ['Sewa', 'Uang istri', 'Orang tua', 'Cicilan utang', 'BPJS', 'Internet', 'Listrik', 'Air', 'YouTube Premium', 'Dapur & makan', 'Kebutuhan bayi', 'Transportasi', 'Kebutuhan rumah', 'Laundry', 'Jasa bersih-bersih', 'Hiburan & pribadi'];
   var TABUNGAN = ['Dana darurat', 'Tabungan anak', 'Dana tahunan'];
   var BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'], HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-  var VERSI = '1.37 (27 Des 2026)';
+  var VERSI = '1.38 (27 Des 2026)';
   var KUNCI = 'catatan-pengeluaran-v1', TANPA = 'Belum ada pos', WARNA = { Hijau: 165, Biru: 255, Ungu: 300, Merah: 20, Kuning: 85, Laut: 210 };
   var $ = function (id) { return document.getElementById(id); };
   var berkas = $('berkas'), berkas2 = $('berkas2'), kamera = $('kamera'), galeri = $('galeri');
@@ -2963,7 +3026,7 @@ var Sheet = (function () {
           unduh('pengeluaran-' + iso(new Date()) + '.csv', '\ufeff' + [['Keterangan', 'Tanggal', 'Pos', 'Jumlah', 'Catatan']].concat(a.map(kolom)).map(function (b) { return b.map(function (s) { s = String(s); return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(','); }).join('\r\n'), 'text/csv');
         }))]; },
       cadangan: function () { return [el('p', { kelas: 'kecil', teks: tr('Catatan ini cuma ada di Chrome HP ini. Kalau data Chrome dihapus atau HP ganti, balikinnya dari berkas cadangan. ') }),
-        el('div', { kelas: 'baris-tb' }, tb(tr('Simpan cadangan'), 'utama', simpanCadangan), tb(tr('Buka cadangan'), 'nada', function () { $('pulih').click(); })),
+        el('div', { kelas: 'baris-tb' }, tb(tr('Simpan cadangan'), 'utama', simpanCadangan), tb(tr('Buka cadangan'), 'nada', function () { $('pulih').click(); })), tb(tr('Simpan yang terkunci'), 'teks', cadanganTerkunci),
         salinan.length ? el('div', { kelas: 'info', id: 'salinan-rusak' }, el('span', { teks: tr('Ada salinan data lama yang rusak. Hapus kalau udah gak perlu.') }), el('div', { kelas: 'baris-tb' }, tb(tr('Unduh salinannya'), 'teks', function () { salinan.forEach(function (x) { unduhMentah(x.mentah); }); }), rusak ? '' : tb(tr('Hapus salinannya'), 'teks merah', async function () { if (!confirm(tr('Hapus salinan data lama dari HP ini?'))) return; for (var i = 0; i < salinan.length; i++) try { await Simpanan.buang(salinan[i].kunci); } catch (e) {} await bacaSalinan(); gambar(); }))) : '',
         el('details', {}, el('summary', { teks: tr('Tombolnya gak jalan?') }), el('p', { kelas: 'kecil', teks: tr('Salin isi cadangan lalu simpan di catatan HP. Buat balikin, tempel di kotak ini.') }), tb(tr('Salin isi cadangan'), 'nada', async function () { teks.value = isiCadangan(); roti(await salinTeks(teks.value) ? tr('Isi cadangan disalin.') : tr('Isi cadangan ada di kotak, salin manual ya.')); }), teks, el('div', { kelas: 'baris-tb' }, tb(tr('Balikin dari teks ini'), 'nada', function () { pulihkan(teks.value); })))]; },
       bank: blokBank,
@@ -3015,7 +3078,38 @@ var Sheet = (function () {
   }
   function isiCadangan() { return JSON.stringify(Object.assign({ aplikasi: 'catatan-pengeluaran' }, data)); }
   function simpanCadangan() { data.cadangan = Date.now(); unduh('cadangan-pengeluaran-' + iso(new Date()) + '.json', isiCadangan(), 'application/json'); simpan(); if (!Simpanan.cara) belumDisimpan = false; gambar(); roti(tr('Cadangan diunduh. Cek di folder Download.')); }
+  // ---------- Cadangan terkunci ----------
+  function kolomSandi(label, baru) { var i = el('input', { type: 'password', autocomplete: baru ? 'new-password' : 'current-password', autocapitalize: 'none', spellcheck: 'false', maxLength: 200 }); i.addEventListener('input', function () { i.classList.remove('galat'); }); return { i: i, el: el('label', { kelas: 'penuh' }, label, i) }; }
+  function lihatSandi(a) { return el('label', { kelas: 'pilih' }, el('input', { type: 'checkbox', on: { change: function () { var c = this.checked; a.forEach(function (k) { k.i.type = c ? 'text' : 'password'; }); } } }), el('span', { teks: tr('Lihat passphrase') })); }
+  function cadanganTerkunci() {
+    var a = kolomSandi(tr('Passphrase, minimal {0} karakter', Sandi.MIN), true), b = kolomSandi(tr('Ketik sekali lagi'), true), paham = el('input', { type: 'checkbox' });
+    var salah = function (k, t) { if (k) { k.i.classList.add('galat'); k.i.focus(); } getar('salah'); roti(t); };
+    lembar(tr('Cadangan terkunci'), [el('div', { kelas: 'info', teks: tr('Kalau passphrase-nya lupa, cadangan ini gak bisa dibuka siapa pun, dan gak ada cara resetnya. Catat di tempat yang aman, jangan cuma di HP ini.') }),
+      el('div', { kelas: 'kartu' }, el('div', { kelas: 'isian' }, a.el, b.el), lihatSandi([a, b])), el('label', { kelas: 'pilih' }, paham, el('span', { teks: tr('Aku paham, lupa passphrase berarti cadangannya hilang') })), el('p', { kelas: 'kecil', teks: tr('Yang dikunci cuma berkasnya, catatan di HP ini tetep kayak biasa. Paling aman pakai beberapa kata acak.') })],
+      tb(tr('Kunci dan simpan'), 'utama besar', async function () {
+        var tbl = this, p = a.i.value, L = $('lembar');
+        if (!Sandi.bisa()) return salah(null, tr('Browser ini gak bisa ngunci cadangan.'));
+        if (Sandi.panjang(p) < Sandi.MIN) return salah(a, tr('Passphrase-nya kependekan, minimal {0} karakter.', Sandi.MIN)); if (!Sandi.sama(p, b.i.value)) return salah(b, tr('Dua-duanya belum sama.')); if (!paham.checked) return salah(null, tr('Centang dulu kalau udah paham risikonya.'));
+        tbl.disabled = true; tbl.lastChild.textContent = tr('Lagi dikunci…');
+        try {
+          var isi = JSON.stringify(Object.assign(JSON.parse(isiCadangan()), { cadangan: Date.now() })), t = await Sandi.tutup(isi, p);
+          // Dibuka lagi dulu, biar gak ada cadangan yang ternyata gak bisa dibuka.
+          if (await Sandi.buka(JSON.parse(t), p) !== isi) throw 0; if (!tbl.isConnected || L.hidden) return;
+          unduh('cadangan-terkunci-' + iso(new Date()) + '.json', t, 'application/json'); data.cadangan = Date.now(); a.i.value = b.i.value = ''; await simpan(); if (!Simpanan.cara) belumDisimpan = false; tutup(true); gambar(); roti(tr('Cadangan terkunci diunduh. Cek di folder Download.'));
+        } catch (e) { tbl.disabled = false; tbl.lastChild.textContent = tr('Kunci dan simpan'); salah(null, tr('Gagal ngunci cadangannya. Belum ada yang diunduh.')); }
+      }), null, gambarJudul('cadangan'), true);
+  }
+  function bukaTerkunci(o) {
+    var a = kolomSandi(tr('Passphrase'), false), maju = async function () {
+      if (!a.i.value || tbl.disabled) return a.i.focus(); tbl.disabled = true; tbl.lastChild.textContent = tr('Lagi dibuka…'); var isi = null;
+      try { isi = await Sandi.buka(o, a.i.value); } catch (e) { if (!tbl.isConnected) return; tbl.disabled = false; tbl.lastChild.textContent = tr('Buka'); getar('salah'); a.i.classList.add('galat'); roti(e.kode === 'sandi' ? tr('Passphrase-nya salah, atau berkasnya rusak.') : tr('Berkas ini gak bisa dibuka di versi ini.')); return; }
+      if (!tbl.isConnected || $('lembar').hidden) return; a.i.value = ''; tutup(true); pulihkan(isi);
+    }, tbl = tb(tr('Buka'), 'utama besar', maju);
+    a.i.addEventListener('keydown', function (e) { if (e.key === 'Enter') maju(); });
+    lembar(tr('Buka cadangan terkunci'), [el('p', { kelas: 'kecil', teks: tr('Masukin passphrase yang kamu pakai waktu ngunci cadangan ini.') }), el('div', { kelas: 'kartu' }, el('div', { kelas: 'isian' }, a.el), lihatSandi([a]))], tbl, null, gambarJudul('cadangan')); a.i.focus({ preventScroll: true });
+  }
   async function pulihkan(s) {
+    var kunci = null; try { kunci = JSON.parse(s); } catch (e) {} if (Sandi.terkunci(kunci)) { bukaTerkunci(kunci); return false; }
     var o; try { o = saring(JSON.parse(s)); } catch (e) {} if (!o) { roti(tr('Itu bukan berkas cadangan dari halaman ini.')); return false; }
     if (!await lepasRusak()) return false;
     var pertama = !data.trx.length, ada = {}, masuk = 0; data.trx.forEach(function (t) { ada[t.id] = t; });
@@ -3538,12 +3632,13 @@ var Sheet = (function () {
   // Screenshot dari menu Bagikan, dititipin sw.js. Titipannya selalu dihapus begitu halaman kebuka, kepakai atau nggak.
   async function ambilBagikan() {
     if (!('caches' in window) || !/^https?:$/.test(location.protocol)) return;
-    var n = new URLSearchParams(location.search).get('bagikan'), f = [];
+    // Angka di alamat bisa diisi siapa aja lewat link, jadi dibatasi lagi di sini.
+    var q = new URLSearchParams(location.search), n = q.get('bagikan'), lewat = Math.min(999, Math.floor(+q.get('lewat')) || 0), f = [];
     try {
-      if (n) { var c = await caches.open('bagikan'); for (var i = 0; i < +n; i++) { var r = await c.match('./bagikan/' + i); if (r) f.push(new Blob([await r.arrayBuffer()], { type: r.headers.get('content-type') })); } }
+      if (n) { var c = await caches.open('bagikan'); for (var i = 0; i < Math.min(+n || 0, 10); i++) { var r = await c.match('./bagikan/' + i); if (r) f.push(new Blob([await r.arrayBuffer()], { type: r.headers.get('content-type') })); } }
     } catch (e) {}
     // Alamatnya dibersihin dan lembarnya dibuka barengan, biar gak kebaca dua kali dan gak kepotong ganti versi.
-    if (n) { history.replaceState(history.state, '', location.pathname); if (f.length) bacaBerkas(f); else roti(tr('Gambar yang dibagikan gagal diambil. Coba bagikan lagi, atau pilih dari sini.')); }
+    if (n) { history.replaceState(history.state, '', location.pathname); if (f.length) bacaBerkas(f); if (lewat > 0) roti(tr('{0} gambar dilewat. Sekali bagikan maksimal 10 gambar, masing-masing 15 MB.', lewat)); else if (!f.length) roti(tr('Gambar yang dibagikan gagal diambil. Coba bagikan lagi, atau pilih dari sini.')); }
     try { await caches.delete('bagikan'); } catch (e) {}
   }
   // Bacaannya gak meyakinkan: dikasih tau sebabnya, dan bisa langsung foto ulang.

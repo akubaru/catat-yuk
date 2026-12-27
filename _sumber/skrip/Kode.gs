@@ -16,7 +16,7 @@ var LINK_SHEET = [];
 // Isi sheet yang dibikin buatSheet: tanggal mulai periode, terus nama pos dan anggarannya. Diisi halaman waktu skripnya disalin.
 var CONTOH = { mulai: 1, pos: [['Sewa', 0], ['Keluarga', 0], ['Internet', 0], ['Listrik', 0], ['Air', 0], ['Langganan', 0], ['Dapur & makan', 0], ['Transportasi', 0], ['Kebutuhan rumah', 0], ['Laundry', 0], ['Hiburan & pribadi', 0]] };
 
-var VERSI = 3; // dibaca halaman, biar tau skripnya udah bisa ngerapiin baris atau belum
+var VERSI = 4; // dibaca halaman, biar tau skripnya udah bisa ngerapiin baris atau belum
 var KEPALA = ['Keterangan', 'Tanggal', 'Pos', 'Jumlah', 'Catatan'];
 var BULAN = { jan: 1, feb: 2, mar: 3, apr: 4, mei: 5, may: 5, jun: 6, jul: 7, agu: 8, agt: 8, ags: 8, aug: 8, sep: 9, okt: 10, oct: 10, nov: 11, des: 12, dec: 12 };
 
@@ -49,10 +49,17 @@ function sidik_(s) {
 // Sidiknya kosong berarti terkunci. Kunci dari skrip versi 1 dan 2 sengaja gak diterima, jadi semua HP lewat kode sambung.
 function cocok_(P, kunci) { return P.getProperty('sidik') === sidik_(kunci); }
 // Batas salahnya cuma buat kode sambung, jadi orang iseng gak bisa bikin HP yang udah nyambung ikut kekunci.
-function sambung_(P, kunci, kode) {
-  var k = String(kode || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 20), j = JSON.parse(P.getProperty('sambung') || 'null');
+// Dicek dua kali: sebelum ngantre biar kiriman orang asing gak bikin antrean, dan sekali lagi di dalam antrean.
+// Di sini gak ada yang ditulis atau dihapus, soalnya di luar antrean bisa nabrak kode yang baru dibikin.
+function kodeAktif_(P, k) {
+  var j = JSON.parse(P.getProperty('sambung') || 'null');
   if (!k) throw galat_('sambung', 'Isi dulu kode sambungnya. Kodenya didapat dari fungsi kodeSambung di skrip.');
-  if (!j || Date.now() > j.habis) { P.deleteProperty('sambung'); throw galat_('sambung', 'Kode sambungnya udah gak berlaku. Jalankan kodeSambung lagi.'); }
+  if (!j || Date.now() > j.habis) throw galat_('sambung', 'Kode sambungnya udah gak berlaku. Jalankan kodeSambung lagi.');
+  return j;
+}
+function rapiKode_(kode) { return String(kode || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 20); }
+function sambung_(P, kunci, kode) {
+  var k = rapiKode_(kode), j = kodeAktif_(P, k);
   if (j.sidik !== sidik_(k)) {
     if (++j.salah >= 5) P.deleteProperty('sambung'); else P.setProperty('sambung', JSON.stringify(j));
     throw galat_('sambung', 'Kode sambungnya salah. Habis 5 kali salah, kodenya hangus.');
@@ -127,7 +134,7 @@ function layani_(d) {
   var P = PropertiesService.getScriptProperties(), L = LockService.getScriptLock();
   // Kunci dicek sebelum ngantre, jadi kiriman asal-asalan gak bikin antrean macet.
   if (typeof d.kunci !== 'string' || !/^[0-9a-f]{64}$/.test(d.kunci)) throw galat_('kunci', 'Kuncinya gak cocok.');
-  if (d.aksi !== 'pasang' && !cocok_(P, d.kunci)) throw galat_('kunci', 'Sambungannya udah gak berlaku. Sambungin ulang pakai kode sambung.');
+  if (!cocok_(P, d.kunci)) { if (d.aksi !== 'pasang') throw galat_('kunci', 'Sambungannya udah gak berlaku. Sambungin ulang pakai kode sambung.'); kodeAktif_(P, rapiKode_(d.kode)); }
   if (!L.tryLock(25000)) throw galat_('sibuk', 'Sheet-nya lagi dipakai kiriman lain. Coba lagi sebentar.');
   try {
     // Dicek sekali lagi, siapa tau kuncinya diputus atau diganti waktu kiriman ini masih ngantre.

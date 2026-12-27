@@ -21,4 +21,15 @@ await bagi([]);await p.waitForSelector('text=Pilih screenshot');await p.waitForT
 await p.goto(HAL+'?bagikan=gagal');await p.waitForSelector('#roti:has-text("gagal diambil")');ok(p.url()==HAL,'gagal nitip: dikasih tau');
 await p.evaluate(()=>caches.open('bagikan').then(c=>c.put('./bagikan/0',new Response('x'))));await p.goto(HAL);await p.waitForSelector('.trx');await bersih('sisa titipan lama');
 ok(await p.evaluate(()=>JSON.parse(localStorage.getItem('catatan-pengeluaran-v1')).trx.length)==n,'catatan lain gak keganggu');
+// Situs lain juga bisa ngirim ke ./bagikan, jadi jumlah, ukuran, dan jenisnya dibatasi, dan gak pernah kesimpen sendiri.
+const isiC=()=>p.evaluate(()=>localStorage.getItem('catatan-pengeluaran-v1')),kabar=()=>p.locator('#roti').textContent(),png=fs.readFileSync('test/contoh/06-qrisB.png'),lama=await isiC();
+await p.route('**/never',r=>r.abort());
+const terima=async()=>{await p.waitForSelector('text=Pilih screenshot');await p.waitForFunction(()=>caches.has('bagikan').then(x=>!x))};
+await p.addInitScript(()=>{if(!window.Cache)return;const a=Cache.prototype.match;window.ambil=0;Cache.prototype.match=function(x){if(/bagikan\//.test(String(x.url||x)))window.ambil++;return a.apply(this,arguments)}});
+await bagi(Array.from({length:14},(_,i)=>({name:i+'.png',mimeType:'image/png',buffer:png})));await terima();ok(await p.evaluate(()=>window.ambil)===10,'14 gambar: yang diambil 10, kebaca '+await p.evaluate(()=>window.ambil));ok(/4 gambar dilewat/.test(await kabar()),'yang dilewat dikasih tau: '+await kabar());
+await p.goBack().catch(()=>{});await p.goto(HAL);await p.waitForSelector('.trx');
+await bagi([{name:'gede.png',mimeType:'image/png',buffer:Buffer.concat([png,Buffer.alloc(15*1048576+1)])}]);await terima();await p.waitForTimeout(500);ok(await p.locator('#lembar').isHidden()&&/dilewat/.test(await kabar()),'lebih dari 15 MB: ditolak');
+await bagi([{name:'a.html',mimeType:'text/html',buffer:Buffer.from('<b>x')},{name:'b.svg',mimeType:'image/svg+xml',buffer:Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>')}]);await terima();await p.waitForTimeout(500);ok(await p.locator('#lembar').isHidden()&&/2 gambar dilewat/.test(await kabar()),'bukan gambar: ditolak '+await kabar());
+await p.goto(HAL+'?bagikan=300000&lewat=99999');await terima();ok(await p.evaluate(()=>window.ambil)<=10,'angka di alamat gak dipercaya: '+await p.evaluate(()=>window.ambil));await p.waitForTimeout(300);
+await bagi(['test/contoh/06-qrisB.png']);await cek();await p.waitForTimeout(1500);ok(await isiC()===lama,'kiriman gak pernah kesimpen sebelum dipencet simpan');
 await br.close();console.log(g?g+' GAGAL':'semua lolos');

@@ -29,12 +29,12 @@ var Pembaca = (function () {
     var a = await Promise.all([bongkar('d-wasm'), bongkar('d-ind')]);
     return { apa: 'mulai', wasm: a[0], bahasa: [{ kode: 'ind', isi: a[1] }] };
   }
-  async function baca(g, kabar, foto) {
+  async function baca(g, kabar, foto, lihat) {
     if (g instanceof Blob) g = await muat(g);
     clearTimeout(tidur);
     if (!siap) { siap = buka(); siap.catch(function () { siap = null; }); }
     try { await siap; } catch (e) { throw e.message === 'batal' ? e : salah('mesin', e); }
-    var bmp = await gambar(g), W = bmp.width, H = bmp.height;
+    var bmp = await gambar(g), W = bmp.width, H = bmp.height; if (lihat) lihat({ apa: 'foto', url: g.url, w: W, h: H, kertas: [] });
     var skala = W < 900 ? Math.min(2, 1080 / W) : W > 1600 ? 1440 / W : 1;
     var lw = Math.round(W * skala), lh = Math.round(H * skala), POT = 2600, y = 0, kata = [];
     var kv = document.createElement('canvas'), cx, putar = 0;

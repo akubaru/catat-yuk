@@ -190,10 +190,12 @@ textarea.kotak{min-height:160px;resize:vertical;margin:12px 0}
 .bentuk{width:112px;height:112px;background:var(--utama)}
 .pindai{--sorot:oklch(.85 .15 var(--h));position:relative;width:100%;height:min(44vh,420px);display:grid;place-items:center}
 .pindai-g{grid-area:1/1;position:relative;overflow:hidden;border-radius:var(--sudut-2)}
-.pindai-g img,.pindai-g svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pindai-d{position:absolute;inset:0 0 auto;transition:transform .8s cubic-bezier(.4,0,.2,1)}
+.pindai-d img,.pindai-d svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .pindai .redup{fill:rgb(0 0 0/.62)}
 .pindai .garis{fill:none;stroke:var(--sorot);stroke-width:3;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .pindai rect{fill:color-mix(in oklab,var(--sorot) 34%,transparent)}
+.pindai .baris-k{fill:none;stroke:var(--sorot);stroke-width:2.5;vector-effect:non-scaling-stroke}
 .sinar{position:absolute;inset:0;background:linear-gradient(transparent 55%,color-mix(in oklab,var(--sorot) 45%,transparent) 99%,var(--sorot));transform:translateY(-100%)}
 .beres .sinar{display:none}
 .sorot-j{position:absolute;left:2%;right:2%;border-radius:var(--sudut-1);box-shadow:0 0 0 3px var(--sorot),0 0 0 200vmax rgb(0 0 0/.35)}
@@ -378,6 +380,13 @@ h2+.beda{border-top:0}
 .tanya{margin:4px 0 12px}
 .tanya .kecil{margin:10px 0}
 .tanya textarea.kotak{min-height:88px}
+.sisa-t{margin:0 0 12px}
+.bayar-t{min-height:52px;border-radius:var(--sudut-2);background:var(--isian);font-size:var(--tulis-2);justify-content:flex-start;text-align:left;padding:6px 14px}
+.bayar-t[aria-pressed=true]{background:var(--wadah);color:var(--wadah-t)}
+#dompet{margin:12px 0}
+#dompet .setel{background:var(--kertas);border-radius:var(--sudut-4)}
+#dompet .angka{flex:none;font-weight:600}
+.dompet-tb{margin:14px 0 18px}
 .kartu.tunai:not(.pilih-pos) .isian>.l-pos,.kartu.tunai:not(.pilih-pos) .isian>.cip,.kartu.tunai:not(.pilih-pos).ringkas .isian{display:none}
 .kartu.tunai.lewat .tanya .label{display:none}
 .cip .tb[aria-pressed=true]{background:var(--utama);color:var(--utama-t)}

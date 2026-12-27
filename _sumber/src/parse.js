@@ -244,7 +244,7 @@ var Urai = (function () {
   }
   var K_KALI = /\b(kasir|cashier|kembali(an)?|change|npwp|sub\s*total|harga jual|ppn|pb1|total (item|qty|belanja|disc)|tunai|cash|grand total|harga\/liter|pertalite|pertamax)\b/gi;
   var K_BUKAN = /\b(total\s*(item|qty|disc\w*|diskon|hemat|poin|barang)|dis[ck]\w*|hemat|voucher|poin|point|dpp|ppn|pb1|pajak|tax|service|npwp|telp|harga\/\w+)\b/i;
-  var K_BAYAR = /\b(tunai|cash|bayar|dibayar|payment)\b/i, K_KEMBALI = /\b(kembali(an)?|change|kemb)\b/i, K_NON = /\b(non\s*tunai|qris|debit|debet|kredit|credit|gopay|ovo|dana|shopeepay|linkaja|kartu)\b/i;
+  var K_BAYAR = /\b(tunai|cash|bayar|dibayar|payment)\b/i, K_KEMBALI = /\b(kembali(an)?|change|kemb)\b/i, K_NON = /\b(non\s*tunai|[qo0]?ris|debit|debet|kredit|credit|gopay|ovo|dana|shopeepay|linkaja|kartu)\b/i;
   // Dikenali sendiri cuma kalau ada kata khas kertas kasir, soalnya struk di layar HP juga nulis subtotal dan total.
   function strukKasir(s) { var beda = {}; (s.match(K_KALI) || []).forEach(function (k) { beda[k.toLowerCase().replace(/\s+/g, '')] = 1; }); return Object.keys(beda).length > 1 && /\b(kasir|cashier|kembalian|kembali\s*:?\s*(rp)?\s*[\d.,]+|change|npwp|harga jual|harga\/liter|total item)\b/i.test(s) && !/\b(berhasil|sukses|mutasi|transfer)\b/i.test(s); }
   // Nominal di ujung baris. Titiknya kadang ilang di foto, jadi "45 500" dan "45500" juga diterima.
@@ -253,6 +253,69 @@ var Urai = (function () {
     if (u && u.n >= 1000 && r.s.slice(u.z).replace(/[^\dA-Za-z]/g, '').length < 2) return { n: u.n, c: r.k ? (kotak(r, u) || { c: 50 }).c : 99 };
     if ((m = /(?:^|[^\d.,])(\d{1,3}(?:[ .,]{1,2}\d{3})+|\d{4,7}|0)$/.exec(s))) return { n: +m[1].replace(/\D/g, ''), c: Math.min(75, r.k && r.k.length ? r.k[r.k.length - 1].c : 75) };
     return u ? { n: u.n, c: 40 } : null;
+  }
+  // Huruf printer kasir yang suka ketuker, disamain dulu sebelum dibandingin: M kebaca H, N, atau K.
+  function rangka(s) { return s.toUpperCase().replace(/[HNKW]/g, 'M').replace(/[1LJ|]/g, 'I').replace(/[0Q]/g, 'O').replace(/[^A-Z]/g, ''); }
+  var MERK = [['Alfamart', 'ALFAMART', 'SUMBERALFARIA'], ['Alfamidi', 'ALFAMIDI'], ['Indomaret', 'INDOMARET', 'INDOMARCO'], ['FamilyMart', 'FAMILYMART', 'FAJARMITRAINDAH'], ['Lawson', 'LAWSONSTATION'], ['Circle K', 'CIRCLEK'], ['Superindo', 'SUPERINDO'], ['Hypermart', 'HYPERMART'], ['Transmart', 'TRANSMART'], ['Guardian', 'GUARDIAN'], ['Watsons', 'WATSONS']].map(function (m) { return [m[0], m.slice(1).map(rangka)]; });
+  function merk(brs) {
+    for (var i = 0; i < brs.length; i++) { var r = rangka(brs[i].s); for (var j = 0; j < MERK.length; j++) if (MERK[j][1].some(function (m) { return r.indexOf(m) >= 0; })) return MERK[j][0]; }
+    return '';
+  }
+  // Barang yang dibeli: baris di tengah yang ada harganya. Namanya bisa sebaris sama harga, atau di baris atasnya ("18,400 X 1   18,400").
+  var B_STOP = /^\W*(grand\s*|sub\s*)?(?:[tjlo]{0,3}|la)tal\b|\b(total|tal|[il1]?)\s*ite[mnh]\b|\bsub\s*total\b|\bharga jual\b|\btagihan\b/i, B_BUKAN = /\b(vou?cher|\w?is[ck]|dis[ck]\w*|diskon|potongan|hemat|npwp|telp?|sms|kasir|cashier|bon|store|rct|nota|order|meja|shift|harga|volume|pulau|operator|ppn|pb1|pajak|tax|service|tunai|cash|kembali\w*)\b/i;
+  function barang(brs, kini) {
+    var h = [], atas = null, H = /(?<![\d.,])\d{1,3}(?:[.,]\s?\d{3})+\W*$/;
+    for (var i = 0; i < brs.length; i++) {
+      var r = brs[i], s = r.asli || r.s, m, n = '', c = r, yk = 99;
+      if ((m = /nama produk\W+([A-Za-z].*)/i.exec(s))) { h.push({ n: m[1].trim(), c: 60 }); continue; }
+      if (B_STOP.test(s)) break;
+      if (B_BUKAN.test(s) || K_NON.test(s) || cariTanggal(s, kini) || /\d\.\d{3}\.\d{3}\.\d|\d-\d{3}\.\d{3}/.test(s)) { atas = null; continue; }
+      if (/^\W*\d[\d.,]*\s*(pcs?|bh|kg)?\s*[x×*@]\s*(rp\W*)?[\d.,|l]+/i.test(s)) { if (atas) { n = atas.asli || atas.s; c = atas; } atas = null; }
+      else if (H.test(s)) { n = s.replace(/^\W*\d+\s*[x×]\s*/i, ''); atas = null; }
+      else { atas = r.huruf > 2 ? r : null; continue; }
+      if (c.k && c.k.length) { var kc = c.k.filter(function (k) { return /[A-Za-z]{2}/.test(k.t); }); yk = kc.length ? kc.reduce(function (z, k) { return z + k.c; }, 0) / kc.length : 0; if (yk < 40) continue; }
+      n = n.replace(/^\W*\|\s*/, '').replace(/(\d) ?HL\b/, '$1 ML').replace(/(\s+\W*(rp\W*)?[\d.,]+\W*)+$/i, '').replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9)]+$/g, '');
+      if ((n.match(/[A-Za-z]/g) || []).length > 2 && /[A-Za-z]{2}/.test(n)) h.push({ n: n, c: yk });
+    }
+    return h;
+  }
+  function namaBarang(h) { var a = h.slice(0, 2).map(function (b) { return bersihNama(b.n); }).filter(Boolean); return a.join(', ') + (a.length && h.length > 2 ? ' +' + (h.length - 2) + ' lainnya' : ''); }
+  // Kertas yang sama dibaca beberapa kali, terus diadu. Kata sebaris dipercaya dari mesinnya.
+  function barisMesin(kata) {
+    var per = {}, u = []; kata.forEach(function (k) { if (k.c > 5 || /[A-Za-z0-9]{3}/.test(k.t)) { if (!per[k.l]) u.push(per[k.l] = []); per[k.l].push(k); } });
+    return u.map(function (k) { k.sort(function (a, b) { return a.x0 - b.x0; }); var s = ''; k.forEach(function (q) { s += s ? ' ' : ''; q.a = s.length; s += q.t; q.z = s.length; }); return lengkapi({ s: s, k: k, y0: Math.min.apply(0, k.map(function (q) { return q.y0; })), y1: Math.max.apply(0, k.map(function (q) { return q.y1; })) }); }).sort(function (a, b) { return a.y0 - b.y0; });
+  }
+  function gabungKasir(bacaan, kini) {
+    kini = kini || new Date();
+    var h = [], n = {}, i;
+    bacaan.forEach(function (kata) {
+      var a = kasir(barisMesin(kata), kini)[0], b = kasir(jadiBaris(tegakkan(kata)), kini)[0]; if (!a || (b && b.yakin > a.yakin)) a = b; if (a) h.push(a);
+    });
+    if (!h.length) return null;
+    h.forEach(function (x) { var q = n[x.jumlah] = n[x.jumlah] || { b: 0, n: 0 }; q.b += x.yakin; q.n++; });
+    var jml = Object.keys(n).sort(function (a, b) { return n[b].b - n[a].b; })[0], pas = h.filter(function (x) { return x.jumlah === +jml; }), x = Object.assign({}, pas.slice().sort(function (a, b) { return b.yakin - a.yakin; })[0]);
+    if (pas.length < 2 || pas.length <= h.length / 2) x.yakin = Math.min(70, x.yakin);
+    // Tanggal: 7 sering kebaca 1, gak pernah kebalik. Jadi kalau ada bacaan yang nyebut 7, itu yang dipakai. Kalau semuanya 1 padahal
+    // versi 7-nya persis hari ini atau kemarin, hampir pasti itu juga salah baca, soalnya struk biasanya difoto di hari yang sama.
+    var iso = function (d) { return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }, dekat = [iso(kini), iso(new Date(kini.getFullYear(), kini.getMonth(), kini.getDate() - 1))], tg = {};
+    var naik = function (a, b) { return a !== b && a.length === b.length && a.split('').every(function (c, i) { return c === b[i] || (i > 7 && c === '1' && b[i] === '7'); }); };
+    h.forEach(function (q) { if (q.tanggal) tg[q.tanggal] = (tg[q.tanggal] || 0) + 1; });
+    var calon = Object.keys(tg); calon.forEach(function (a) { var b = calon.concat(dekat).filter(function (b) { return naik(a, b); })[0]; if (b) { tg[b] = (tg[b] || 0) + tg[a]; delete tg[a]; } });
+    calon = Object.keys(tg).sort(function (a, b) { return tg[b] - tg[a] || Math.abs(new Date(a) - kini) - Math.abs(new Date(b) - kini); }); x.tanggal = calon[0] || '';
+    // Barang: dari bacaan yang paling lengkap menurut suara terbanyak, terus hurufnya diadu sama bacaan lain.
+    var seia = 0, byk = {}; h.forEach(function (q) { if (q.barang.length) byk[q.barang.length] = (byk[q.barang.length] || 0) + 1; });
+    var pj = +Object.keys(byk).sort(function (a, b) { return byk[b] - byk[a] || b - a; })[0] || 0, daftar = h.filter(function (q) { return q.barang.length === pj; }).map(function (q) { return q.barang; });
+    x.barang = pj ? daftar[0].map(function (s, i) {
+      var sm = {}, kuat = function (g) { return Math.max.apply(0, g.map(function (t) { return t.c; })); }; daftar.forEach(function (d) { var r = rangka(d[i].n); (sm[r] = sm[r] || []).push(d[i]); });
+      var kel = Object.keys(sm).sort(function (a, b) { return sm[b].length - sm[a].length || kuat(sm[b]) - kuat(sm[a]); })[0], g = sm[kel].sort(function (a, b) { return b.c - a.c; }).filter(function (t) { return t.n.length === sm[kel][0].n.length; });
+      if (g.length > 1) seia++;
+      return { n: g[0].n.split('').map(function (c, j) { return g.some(function (t) { return t.n[j] === 'M'; }) ? 'M' : c; }).join(''), c: g[0].c };
+    }) : [];
+    var tk = {}; h.forEach(function (q) { var t = q.toko || (q.barang.length ? '' : q.nama); if (t) tk[t] = (tk[t] || 0) + (MERK.some(function (m) { return m[0] === t; }) ? 3 : 1); });
+    var toko = Object.keys(tk).sort(function (a, b) { return tk[b] - tk[a]; })[0] || '';
+    x.nama = namaBarang(x.barang) || toko; x.toko = x.barang.length ? toko : '';
+    x.mantap = h.length > 1 && pas.length === h.length && x.yakin >= 85 && !!x.tanggal && calon.length === 1 && (!/1/.test(x.tanggal.slice(8)) || h.length > 2) && pj > 0 && seia >= pj * 0.6;
+    return x;
   }
   function kasir(brs, kini) {
     var suara = {}, bayar = null, kembali = null, i, r, u, s;
@@ -288,7 +351,8 @@ var Urai = (function () {
       nama = s;
     }
     var atas = h.r.y0, bawah = h.r.y1; if (h.r.k) { atas = Math.min.apply(0, h.r.k.map(function (k) { return k.ya === undefined ? k.y0 : k.ya; })); bawah = Math.max.apply(0, h.r.k.map(function (k) { return k.yz === undefined ? k.y1 : k.yz; })); }
-    return [{ nama: bersihNama(nama || cad), tanggal: tgl, jumlah: h.n, masuk: false, transfer: false, isi: false, struk: true, kontan: !!(bayar && kembali && kembali.n > 0 && bayar.n - kembali.n === h.n), yakin: yakin, y0: Math.max(0, atas - 20), y1: bawah + 20 }];
+    var brg = barang(brs, kini), toko = merk(brs) || bersihNama(nama || cad);
+    return [{ nama: namaBarang(brg) || toko, toko: brg.length ? toko : '', barang: brg, tanggal: tgl, jumlah: h.n, masuk: false, transfer: false, isi: false, struk: true, kontan: !!(bayar && kembali && kembali.n > 0 && bayar.n - kembali.n === h.n), yakin: yakin, y0: Math.max(0, atas - 20), y1: bawah + 20 }];
   }
   function jenis(brs) {
     var s = brs.map(function (r) { return r.s; }).join('\n'), arah = 0, uang = 0;
@@ -418,6 +482,6 @@ var Urai = (function () {
     });
     return h;
   }
-  return { urai: urai, bacaUlang: bacaUlang, cepat: cepat, tunai: tunai, miring: miring, cariUang: cariUang, cariTanggal: cariTanggal, bersihNama: bersihNama, bankTujuan: bankTujuan, luar: luar, BANK: ['BCA'].concat(BANK.map(function (w) { return SINGKAT.indexOf(w) >= 0 ? w : w.charAt(0) + w.slice(1).toLowerCase(); })), angka: angka };
+  return { urai: urai, gabungKasir: gabungKasir, bacaUlang: bacaUlang, cepat: cepat, tunai: tunai, miring: miring, cariUang: cariUang, cariTanggal: cariTanggal, bersihNama: bersihNama, bankTujuan: bankTujuan, luar: luar, BANK: ['BCA'].concat(BANK.map(function (w) { return SINGKAT.indexOf(w) >= 0 ? w : w.charAt(0) + w.slice(1).toLowerCase(); })), angka: angka };
 })();
 if (typeof module !== 'undefined') module.exports = Urai;

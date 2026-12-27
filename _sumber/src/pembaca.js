@@ -83,6 +83,44 @@ var Pembaca = (function () {
     if (bmp.close) bmp.close();
     return { kata: kata, w: lw, h: lh };
   }
+  // Foto struk: tiap kertas dipotong dan diluruskan, dibaca beberapa kali di ukuran yang beda, terus hasilnya diadu di Urai.gabungKasir().
+  // Kalau kertasnya gak ketemu atau totalnya gak kebaca, balik ke cara lama: fotonya dibaca utuh.
+  async function struk(g, kabar) {
+    if (g instanceof Blob) g = await muat(g);
+    clearTimeout(tidur);
+    if (!siap) { siap = buka(); siap.catch(function () { siap = null; }); }
+    try { await siap; } catch (e) { throw e.message === 'batal' ? e : salah('mesin', e); }
+    var bmp = await gambar(g), W = bmp.width, H = bmp.height, sb = bmp.sumber || bmp, kc = 240 / Math.max(W, H), kv = document.createElement('canvas'), cx, item = [], semua = [];
+    kv.width = Math.max(1, Math.round(W * kc)); kv.height = Math.max(1, Math.round(H * kc)); cx = kv.getContext('2d', { willReadFrequently: true }); cx.imageSmoothingQuality = 'high'; cx.drawImage(sb, 0, 0, kv.width, kv.height);
+    var kertas = cariKertas(cx.getImageData(0, 0, kv.width, kv.height).data, kv.width, kv.height).map(function (k) { return { x: k.x / kc, y: k.y / kc, w: k.w / kc * 1.05, h: k.h / kc * 1.02, sudut: k.sudut, garis: k.garis.map(function (p) { return [p[0] / kc, (p[1] + 0.5) / kc]; }), warna: 'rgb(' + k.warna + ')' }; });
+    var potret = async function (k, lebar, psm) {
+      var s = Math.min(3, lebar / k.w, 6000 / k.h), lw = Math.round(k.w * s), lh = Math.round(k.h * s), c = Math.cos(k.sudut), e = Math.sin(k.sudut);
+      kv.width = lw; kv.height = lh; cx = kv.getContext('2d', { willReadFrequently: true }); cx.fillStyle = k.warna; cx.fillRect(0, 0, lw, lh); cx.imageSmoothingQuality = 'high';
+      cx.translate(lw / 2, lh / 2); cx.rotate(-k.sudut); cx.scale(s, s); cx.translate(-k.x, -k.y); cx.beginPath(); k.garis.forEach(function (p) { cx.lineTo(p[0], p[1]); }); cx.clip(); cx.drawImage(sb, 0, 0);
+      var kata = await suruh({ apa: 'baca', abu: ratakan(cx.getImageData(0, 0, lw, lh).data, lw, lh, true), w: lw, h: lh, psm: psm });
+      kata.forEach(function (q) { var a = function (y) { return k.y + ((q.x0 + q.x1) / 2 - lw / 2) / s * e + (y - lh / 2) / s * c; }; q.ya = a(q.y0); q.yz = a(q.y1); });
+      return kata;
+    };
+    var jelas = function (kata) { return kata.filter(function (q) { return q.c > 70 && /[A-Za-z]{3}|\d{3}/.test(q.t); }).length; };
+    for (var i = 0; i < kertas.length; i++) {
+      var k = kertas[i], baca = [], maju = function (n) { if (kabar) kabar((i + n / 3) / kertas.length); }; maju(0);
+      var kt = await potret(k, 900, 6);
+      for (var p = 1; p < 4 && jelas(kt) < 6; p++) { // fotonya rebah atau kebalik
+        var r = Object.assign({}, k, p < 3 ? { w: k.h, h: k.w, sudut: k.sudut + (p === 1 ? 1 : -1) * Math.PI / 2 } : { sudut: k.sudut + Math.PI });
+        var kr = await potret(r, 900, 6); if (jelas(kr) >= 6) { kt = kr; k = r; }
+      }
+      if (jelas(kt) < 4) continue;
+      baca.push(kt); maju(1);
+      var m = Math.atan(Urai.miring(kt)); if (Math.abs(m) > 0.008 && Math.abs(m) < 0.35) k.sudut += m;
+      var ulang = [1080, 740, 1240], u;
+      for (var n = 0; n < ulang.length; n++) { u = Urai.gabungKasir(baca); if (baca.length > 1 && u && u.mantap) break; baca.push(await potret(k, ulang[n], n === 1 ? 11 : 6)); maju(Math.min(3, n + 2)); }
+      u = Urai.gabungKasir(baca); if (window.UJI) UJI.push(baca);
+      if (u) { var sl = (k.w * Math.abs(Math.cos(k.sudut)) + k.h * Math.abs(Math.sin(k.sudut))) / 2; u.xa = Math.max(0, k.x - sl); u.xb = Math.min(W, k.x + sl); item.push(u); semua = semua.concat(baca[0]); }
+    }
+    kv.width = kv.height = 0; if (bmp.close) bmp.close(); tidur = setTimeout(matikan, 90000);
+    if (item.length) return { kata: semua, w: W, h: H, jenis: 'kasir', item: item };
+    var h = await Pembaca.baca(g, kabar, true); return { kata: h.kata, w: h.w, h: h.h, jenis: 'kasir', item: Urai.urai(h.kata, { jenis: 'kasir' }).item };
+  }
   function tujuh(L, w, h) { // angka paling kanan: garis atasnya lebar dan penuh, kakinya sempit
     var gelap = function (x, y) { return L[y * w + x] < 110; }, kol = [], x, y, a, z;
     for (x = 0; x < w; x++) { kol[x] = 0; for (y = 0; y < h; y++) if (gelap(x, y)) kol[x]++; }
@@ -128,5 +166,5 @@ var Pembaca = (function () {
     try { if (window.createImageBitmap) return await createImageBitmap(g.blob); } catch (e) {}
     try { var i = await ukur(g.url); return { width: i.naturalWidth, height: i.naturalHeight, sumber: i }; } catch (e) { throw salah('gambar', e); }
   }
-  return { muat: muat, baca: baca, batal: matikan, psm: 11, cara: function () { return cara; } };
+  return { muat: muat, baca: baca, struk: struk, batal: matikan, psm: 11, cara: function () { return cara; } };
 })();

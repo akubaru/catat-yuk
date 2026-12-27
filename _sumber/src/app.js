@@ -1100,6 +1100,7 @@
   function tebakan(t) {
     if (Urai.tunai(t.nama)) return { pos: '', dari: '' };
     var o = { ingat: data.ingat, transfer: t.transfer }, g = Tebak.tebak(t.nama, o); if (g.dari !== 'ingat' && t.berita) { var b = Tebak.tebak(t.berita, { transfer: true }); if (b.nabung || nabung(b.pos)) g = b; }
+    if (t.toko && semuaPos().indexOf(g.pos) < 0) g = Tebak.tebak(t.toko, o); // barangnya gak dikenal: ditebak dari tokonya
     return semuaPos().indexOf(g.pos) >= 0 ? g : { pos: '', dari: '', nabung: g.nabung };
   }
   function tebakPos(nama) { return tebakan({ nama: nama }).pos; }
@@ -1230,7 +1231,7 @@
       try {
         var m = await Pembaca.muat(fs[i]); g.url = m.url;
         var maju = function (x) { ket.textContent = fs.length > 1 ? tr('Baca gambar {0} dari {1}', i + 1, fs.length) : tr('Baca gambar'); bar.style.transform = 'scaleX(' + (i + 0.15 + x * 0.8) / fs.length + ')'; };
-        var h = await Pembaca.baca(m, maju, foto), u = Urai.urai(h.kata, foto ? { jenis: 'kasir' } : {}); g.kata = h.kata; g.w = h.w; g.h = h.h; g.jenis = u.jenis; g.item = u.item;
+        var h = foto ? await Pembaca.struk(m, maju) : await Pembaca.baca(m, maju), u = foto ? h : Urai.urai(h.kata); if (foto) g.kasir = h.item; g.kata = h.kata; g.w = h.w; g.h = h.h; g.jenis = u.jenis; g.item = u.item;
       } catch (e) { g.galat = e; }
       grup.push(g);
     }
@@ -1288,7 +1289,7 @@
     }
     function bikin(x, g, taruh) {
       var hari = iso(new Date()), t = { nama: x.nama, tgl: x.tanggal || hari, jml: x.jumlah, pos: '', cat: '' }, tanda = [], ikut = !x.masuk, abai = !!Tebak.dariIngatan(x.nama, data.abaikan, true), kembar = false, g0 = x.manual ? { pos: '', dari: '' } : tebakan(x);
-      t.pos = g0.pos; if (x.berita) t.cat = x.berita;
+      t.pos = g0.pos; if (x.berita || x.toko) t.cat = x.berita || x.toko;
       if (x.masuk) tanda.push(x.ragu ? tr('Kayaknya uang masuk, jadi gak dicentang. Centang kalau ternyata pengeluaran.') : tr('Uang masuk, jadi gak dicentang.'));
       if (x.gagal) { ikut = false; tanda.push(tr('Statusnya bukan berhasil, jadi gak dicentang.')); }
       if (x.isi && !x.masuk) tanda.push(tr('Isi saldo. Kalau belanjanya nanti kamu catat satu-satu, lepas centangnya biar gak dobel.'));
@@ -1310,8 +1311,8 @@
           else { var telat = data.trx.filter(function (d) { return d.struk === '' && d.jml === t.jml && dekat(d.tgl, t.tgl, 3) && !kartu.some(function (k) { return k.struk === d; }); })[0]; if (telat) tanda.push(tr('Jumlahnya sama kayak struk "{0}" tanggal {1}. Kalau itu yang ini, lepas centangnya.', telat.nama || tr('Tanpa keterangan'), tglPendek(dariIso(telat.tgl)))); }
         }
         if (lawan) lawan.jodoh = true;
-        var kem = pas || lawan ? [] : data.trx.filter(function (d) { return d.tgl === t.tgl && d.jml === t.jml && !kartu.some(function (k) { return k.g === g && k.struk === d; }); }), sama = kem.filter(function (d) { return mirip(d.nama, t.nama); })[0];
-        var lain = pas || lawan ? [] : kartu.filter(function (k) { return k.g !== g && k.x.jumlah === x.jumlah && (k.x.tanggal || hari) === t.tgl; }), samaL = lain.filter(function (k) { return mirip(k.x.nama, x.nama); })[0];
+        var kem = pas || lawan ? [] : data.trx.filter(function (d) { return d.tgl === t.tgl && d.jml === t.jml && !kartu.some(function (k) { return k.g === g && k.struk === d; }); }), sama = kem.filter(function (d) { return mirip(d.nama, t.nama) || (x.toko && typeof d.struk === 'string' && mirip(d.cat || '-', x.toko)); })[0];
+        var lain = pas || lawan ? [] : kartu.filter(function (k) { return k.g !== g && k.x.jumlah === x.jumlah && (k.x.tanggal || hari) === t.tgl; }), samaL = lain.filter(function (k) { return mirip(k.x.nama, x.nama) || (x.toko && k.x.toko === x.toko); })[0];
         if (sama || samaL) { if (ikut) tanda.push(sama ? tr('Udah pernah dicatat, jadi gak dicentang.') : tr('Sama kayak di gambar {0}, jadi gak dicentang.', samaL.g.no)); ikut = false; kembar = true; }
         else if ((kem[0] || lain[0]) && ikut) tanda.push(tr('Tanggal dan jumlahnya sama kayak "{0}". Jangan sampai kecatat dua kali.', kem[0] ? kem[0].nama : lain[0].x.nama));
         if (!x.tanggal) tanda.push(tr('Tanggalnya gak kebaca, diisi hari ini.'));
@@ -1319,7 +1320,7 @@
         if (x.tunda) tanda.push(tr('Masih diproses bank, jumlahnya bisa berubah.'));
       }
       var f = isian(t), k = { x: x, g: g, f: f, dari: g0.dari, lemah: g0.lemah, kembar: kembar, luar: Urai.luar(x, data.bank), struk: x.struk ? null : pas, pas: x.struk ? pas : null, jodoh: !!lawan, lawan: lawan }, judul = el('span', { teks: x.manual ? tr('Catatan baru') : x.nama || tr('Tanpa keterangan') }), uang = el('span', { kelas: 'angka' }), tgl = el('span', { kelas: 'kecil' });
-      var segar = function () { uang.textContent = rp(nilai(f.jml)); tgl.textContent = f.tgl.value ? tglPendek(dariIso(f.tgl.value)) : ''; };
+      var segar = function () { uang.textContent = rp(nilai(f.jml)); tgl.textContent = (f.tgl.value ? tglPendek(dariIso(f.tgl.value)) : '') + (x.toko && f.cat.value ? ', ' + f.cat.value : ''); }; f.cat.addEventListener('input', function () { segar(); });
       var ringkas = !x.manual && x.nama && x.tanggal && !(x.yakin < 80);
       var ubah = tb(tr('Ubah'), 'teks', function () { if (k.el.classList.contains('ringkas')) { var h = f.kotak.offsetHeight; k.el.classList.remove('ringkas'); f.kotak.classList.add('gerak'); gerak(f.kotak, [{ height: h + 'px' }, { height: f.kotak.offsetHeight + 'px' }], 'biasa').then(function () { f.kotak.classList.remove('gerak'); }); } f.nama.focus(); });
       k.cek = el('input', { type: 'checkbox', checked: ikut, on: { change: function () { k.el.classList.toggle('lewat', !k.cek.checked); if (k.tunai) k.tunai.balik(); hitung(); gerak(k.el, [{ transform: 'scale(.97)' }, { transform: 'none' }], 'cepat'); } } });
@@ -1327,7 +1328,7 @@
       var pot = '';
       if (g.url && g.w && x.y1 > x.y0) {
         var a = Math.max(0, x.y0 - 14), z = Math.min(g.h, x.y1 + 14), im = el('img', { src: g.url, alt: tr('Potongan screenshot') });
-        pot = el('button', { type: 'button', kelas: 'potong', 'aria-label': tr('Buka gambar'), on: { click: function () { lihat(g.url, [a / g.h, z / g.h], pot); } } }, im); pot.style.aspectRatio = g.w + ' / ' + (z - a); im.style.top = -(a / (z - a) * 100) + '%';
+        pot = el('button', { type: 'button', kelas: 'potong', 'aria-label': tr('Buka gambar'), on: { click: function () { lihat(g.url, [a / g.h, z / g.h], pot); } } }, im); var xa = x.xa || 0, lb = (x.xb || g.w) - xa; pot.style.aspectRatio = lb + ' / ' + (z - a); im.style.top = -(a / (z - a) * 100) + '%'; im.style.width = g.w / lb * 100 + '%'; im.style.left = -(xa / lb * 100) + '%';
       }
       k.el = el('div', { kelas: 'kartu' + (ikut ? '' : ' lewat') + (ringkas ? ' ringkas' : '') }, pot, manual ? '' : el('label', { kelas: 'pilih' }, k.cek, judul, uang), x.manual ? '' : el('div', { kelas: 'bawah' }, tgl, ubah), tanda.map(function (s) { return el('p', { kelas: 'tanda', teks: s }); }), f.kotak);
       if (x.transfer && !x.masuk && !x.gagal) {
@@ -1402,7 +1403,7 @@
     function isiGrup(g) {
       kartu = kartu.filter(function (k) { return k.g !== g; }); g.el.replaceChildren();
       if (g.no) {
-        var s = g.kata ? el('select', { 'aria-label': tr('Cara baca gambar {0}', g.no), on: { change: function () { g.jenis = s.value; g.item = Urai.urai(g.kata, { jenis: s.value }).item; isiGrup(g); hitung(); } } }, el('option', { value: 'daftar', teks: tr('Daftar mutasi') }), el('option', { value: 'struk', teks: tr('Satu struk') }), el('option', { value: 'kasir', teks: tr('Struk kasir') })) : ''; if (s) s.value = g.jenis;
+        var s = g.kata ? el('select', { 'aria-label': tr('Cara baca gambar {0}', g.no), on: { change: function () { g.jenis = s.value; g.item = s.value === 'kasir' && g.kasir || Urai.urai(g.kata, { jenis: s.value }).item; isiGrup(g); hitung(); } } }, el('option', { value: 'daftar', teks: tr('Daftar mutasi') }), el('option', { value: 'struk', teks: tr('Satu struk') }), el('option', { value: 'kasir', teks: tr('Struk kasir') })) : ''; if (s) s.value = g.jenis;
         g.el.append(el('div', { kelas: 'grup' }, el('h2', { teks: grup.length > 1 ? tr('Gambar {0}', g.no) : tr('Hasil baca') }), s));
         if (!g.item.length && g.url) { var pr = el('button', { type: 'button', kelas: 'potong pratinjau', 'aria-label': tr('Buka gambar'), on: { click: function () { lihat(g.url, null, pr); } } }, el('img', { src: g.url, alt: 'Screenshot' })); g.el.append(pr); }
       }

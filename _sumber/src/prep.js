@@ -49,3 +49,36 @@ function cariCelah(abu, w, h) {
   }
   return terbaik > 0 ? terbaik : h;
 }
+// Cari kertas struk di foto: bagian yang terang dan gak berwarna. Boleh lebih dari satu. Hasilnya kotak miring dalam ukuran gambar yang dikasih.
+function cariKertas(px, w, h) {
+  var n = w * h, v = new Uint8Array(n), hs = new Uint32Array(256), i, x, y;
+  for (i = 0; i < n; i++) { v[i] = Math.min(px[i * 4], px[i * 4 + 1], px[i * 4 + 2]); hs[v[i]]++; }
+  var tot = 0, wb = 0, sb = 0, top = -1, batas = 128; for (i = 0; i < 256; i++) tot += i * hs[i];
+  for (i = 0; i < 255; i++) { wb += hs[i]; sb += i * hs[i]; if (!wb || wb === n) continue; var d = sb / wb - (tot - sb) / (n - wb), q = wb * (n - wb) * d * d; if (q > top) { top = q; batas = i; } }
+  var m = new Uint8Array(n); for (i = 0; i < n; i++) m[i] = v[i] > batas ? 1 : 0;
+  // Dikikis dulu biar jari atau garis tipis yang nempel kelepas, terus ditebelin lagi.
+  var geser = function (a, isi) { var b = new Uint8Array(n); for (y = 1; y < h - 1; y++) for (x = 1; x < w - 1; x++) { i = y * w + x; var s = a[i] + a[i - 1] + a[i + 1] + a[i - w] + a[i + w]; b[i] = isi ? (s > 0 ? 1 : 0) : (s === 5 ? 1 : 0); } return b; };
+  m = geser(geser(m, true), false); m = geser(geser(m, false), false); m = geser(geser(m, true), true);
+  var lihat = new Uint8Array(n), hasil = [];
+  for (var a = 0; a < n; a++) {
+    if (!m[a] || lihat[a]) continue;
+    var tumpuk = [a], luas = 0, rgb = [0, 0, 0], kiri = {}, kanan = {}; lihat[a] = 1;
+    while (tumpuk.length) {
+      i = tumpuk.pop(); luas++; rgb[0] += px[i * 4]; rgb[1] += px[i * 4 + 1]; rgb[2] += px[i * 4 + 2]; x = i % w; y = (i - x) / w; if (!(kiri[y] <= x)) kiri[y] = x; if (!(kanan[y] >= x)) kanan[y] = x;
+      [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w].forEach(function (j) { if (j >= 0 && j < n && m[j] && !lihat[j]) { lihat[j] = 1; tumpuk.push(j); } });
+    }
+    if (luas < n * 0.025) continue;
+    var tepi = []; for (y in kiri) tepi.push([kiri[y], +y], [kanan[y], +y]);
+    var pas = null;
+    for (var s = -45; s < 45; s++) {
+      var c = Math.cos(s * Math.PI / 180), e = Math.sin(s * Math.PI / 180), u0 = 1e9, u1 = -1e9, t0 = 1e9, t1 = -1e9;
+      tepi.forEach(function (p) { var u = p[0] * c + p[1] * e, t = p[1] * c - p[0] * e; if (u < u0) u0 = u; if (u > u1) u1 = u; if (t < t0) t0 = t; if (t > t1) t1 = t; });
+      var L = (u1 - u0 + 1) * (t1 - t0 + 1); if (!pas || L < pas.L) { var cu = (u0 + u1) / 2, ct = (t0 + t1) / 2; pas = { L: L, x: cu * c - ct * e, y: cu * e + ct * c, w: u1 - u0 + 1, h: t1 - t0 + 1, sudut: s * Math.PI / 180, luas: luas }; }
+    }
+    // Garis pinggir kertasnya, biar yang di luar bisa ditutup sebelum dibaca.
+    pas.garis = tepi.filter(function (p, j) { return j % 2 === 0; }).concat(tepi.filter(function (p, j) { return j % 2; }).map(function (p) { return [p[0] + 1, p[1]]; }).reverse()); pas.warna = rgb.map(function (c) { return Math.round(c / luas); });
+    if (luas / pas.L > 0.68) hasil.push(pas);
+  }
+  var besar = hasil.reduce(function (z, k) { return Math.max(z, k.luas); }, 0);
+  return hasil.filter(function (k) { return k.luas > besar * 0.25; }).sort(function (p, q) { return p.x - q.x; }).slice(0, 6);
+}

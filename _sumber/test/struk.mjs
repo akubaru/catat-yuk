@@ -12,7 +12,7 @@ ok(!/kasir/.test(baca('10/02\nTARIKAN ATM 10/02\n100,000.00 DB\n10/02\nKARTU DEB
 const b=await chromium.launch({executablePath:CHROME,args:['--no-sandbox']}),K='catatan-pengeluaran-v1';
 const c=await b.newContext({...devices['Pixel 7'],locale:'id-ID',timezoneId:'Asia/Jakarta'});await c.clock.install({time:new Date('2027-02-10T19:00:00+07:00')});const p=await c.newPage();p.setDefaultTimeout(10000);p.on('pageerror',e=>ok(false,'error '+e.message));p.on('dialog',x=>x.accept());await p.goto(HAL);await p.waitForSelector('.tab.aktif .tb.besar');
 const jeda=n=>p.waitForTimeout(n),data=()=>p.evaluate(K=>JSON.parse(localStorage.getItem(K)),K),A=async()=>(await data())?.trx||[],roti=()=>p.locator('#roti').textContent();
-const ketik=async t=>{await p.click('#tambah');await p.click('#menu >> text=Ketik cepat');await p.fill('#lembar textarea',t);await p.click('text=Lanjut cek');await p.waitForSelector('#lembar .kartu');await jeda(350)};
+const ketik=async t=>{await p.fill('#cepat',t);await p.click('#kirim');await p.waitForSelector('#lembar .kartu');await jeda(350)};
 const simpan=async()=>{await p.click('#lembar .kaki button');await p.waitForSelector('#lembar',{state:'hidden'});await jeda(300)},tutup=async()=>{await p.click('[aria-label=Tutup]');await p.waitForSelector('#lembar',{state:'hidden'});await jeda(300)},KT=p.locator('#lembar .kartu'),cek=i=>KT.nth(i).locator('.pilih input').isChecked(),isi=i=>KT.nth(i).textContent();
 const bank=(...r)=>r.map(([h,n,a])=>`${h}\nKARTU DEBIT ${n}\n${a} DB`).join('\n');
 // kamera

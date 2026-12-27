@@ -24,7 +24,7 @@
   var IKON = {
     catat: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9.5 8h5M9.5 12h5', ringkas: 'M5 20v-6M12 20V4M19 20v-9', setelan: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.500v5M9 14.500v5',
     kamera: 'M4 8h3.500L9 5.500h6L16.500 8H20v11H4zM12 16.500a3.300 3.300 0 1 0 0-6.600 3.300 3.300 0 0 0 0 6.600z', gambar: 'M4 5h16v14H4zM4 16l4.500-4.500 4 4L15 13l5 4M15.500 9h.01', pena: 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3', kilat: 'M4 7h16v11H4zM8 11h.01M12 11h.01M16 11h.01M8.500 14.700h7', kiri: 'M14.500 6l-6 6 6 6', kanan: 'M9.500 6l6 6-6 6', tutup: 'M6 6l12 12M18 6L6 18', tambah: 'M12 5v14M5 12h14', kurang: 'M5 12h14', atas: 'M6 14.500l6-6 6 6', bawah: 'M6 9.500l6 6 6-6', cek: 'M5 12.500l4.500 4.500L19 7.500', saring: 'M4 7h16M7 12h10M10 17h4',
-    sheet: 'M5 4h14v16H5zM5 9.500h14M5 14.500h14M10.500 9.500V20', salin: 'M9 8h11v12H9zM15 8V4H4v12h5', cadangan: 'M12 4v11M7.500 11l4.500 4.500 4.500-4.500M5 20h14', pos: 'M4 4h8l8 8-8 8-8-8zM8.500 8.500h.01', rutin: 'M5 6h14v14H5zM5 11h14M9 3.500V7M15 3.500V7', bank: 'M4 9.500L12 4l8 5.500zM6 13v4M12 13v4M18 13v4M4 20h16', bahasa: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM4 12h16M12 4c-5 5-5 11 0 16M12 4c5 5 5 11 0 16', warna: 'M12 4c4 4.500 6 7 6 10a6 6 0 0 1-12 0c0-3 2-5.500 6-10z', getar: 'M8.500 4h7v16h-7zM5 9v6M19 9v6', versi: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 11.500V16M12 8.200h.01', hapus: 'M5 7h14M9.500 7V4h5v3M7 7l1 13h8l1-13'
+    kirim: 'M12 19V5M6 11l6-6 6 6', sheet: 'M5 4h14v16H5zM5 9.500h14M5 14.500h14M10.500 9.500V20', salin: 'M9 8h11v12H9zM15 8V4H4v12h5', cadangan: 'M12 4v11M7.500 11l4.500 4.500 4.500-4.500M5 20h14', pos: 'M4 4h8l8 8-8 8-8-8zM8.500 8.500h.01', rutin: 'M5 6h14v14H5zM5 11h14M9 3.500V7M15 3.500V7', bank: 'M4 9.500L12 4l8 5.500zM6 13v4M12 13v4M18 13v4M4 20h16', bahasa: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM4 12h16M12 4c-5 5-5 11 0 16M12 4c5 5 5 11 0 16', warna: 'M12 4c4 4.500 6 7 6 10a6 6 0 0 1-12 0c0-3 2-5.500 6-10z', getar: 'M8.500 4h7v16h-7zM5 9v6M19 9v6', versi: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 11.500V16M12 8.200h.01', hapus: 'M5 7h14M9.500 7V4h5v3M7 7l1 13h8l1-13'
   };
   function ikon(n) { var N = 'http://www.w3.org/2000/svg', s = document.createElementNS(N, 'svg'), p = document.createElementNS(N, 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'ikon'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', IKON[n]); s.append(p); return s; }
   // Pegas ala Material 3 Expressive. Angkanya dihitung waktu halaman dibikin dan ditaruh di CSS.
@@ -126,6 +126,26 @@
   var jam = 0, rotiPos = false;
   // ---------- Getaran. Tiap jenis punya rasa sendiri: pencet pendek, berhasil dua kali, salah tiga kali ----------
   var GETAR = { pencet: 10, siap: 18, hapus: 35, jadi: [12, 70, 22], salah: [30, 50, 30, 50, 30] }, tahanGetar = 0;
+  // ---------- Lipatan: tingginya ikut pegas waktu dibuka maupun ditutup, dan bisa dibalik di tengah jalan ----------
+  function lipat(e, buka, habis) {
+    var jalan = e.getAnimations(), dari = jalan.length ? e.getBoundingClientRect().height : buka ? 0 : e.offsetHeight, pudar = jalan.length ? +getComputedStyle(e).opacity : buka ? 0 : 1, ke = e.lipatKe = (e.lipatKe || 0) + 1;
+    jalan.forEach(function (a) { a.cancel(); }); e.inert = !buka; e.classList.add('gerak'); var penuh = e.offsetHeight;
+    return gerak(e, [{ height: dari + 'px', opacity: pudar }, { height: (buka ? penuh : 0) + 'px', opacity: buka ? 1 : 0 }], 'biasa', { fill: 'both' }).then(function () {
+      if (ke !== e.lipatKe) return; if (!buka && habis) habis(); e.getAnimations().forEach(function (a) { a.cancel(); }); e.classList.remove('gerak');
+    });
+  }
+  // Satu baris yang bisa dibuka: t tombolnya, isi dipanggil waktu mau digambar.
+  function lipatBaris(t, buka, isi) {
+    var b = t.closest('[data-lipat]'), l = Array.from(b.children).filter(function (x) { return x.classList.contains('lipat'); })[0]; t.setAttribute('aria-expanded', String(buka));
+    if (!l) { if (!buka) return Promise.resolve(); l = el('div', { kelas: 'lipat' }, isi()); b.append(l); }
+    return lipat(l, buka, function () { l.remove(); });
+  }
+  // Selama barisnya kebuka, halamannya ikut geser biar isinya gak sembunyi di balik kolom ketik.
+  function ikutin(b, janji) {
+    var jalan = true, pas = function () { var a = b.getBoundingClientRect(), z = $('ketik').getBoundingClientRect().top - 12, d = a.top < 16 ? a.top - 16 : a.bottom > z ? Math.min(a.bottom - z, a.top - 16) : 0; if (Math.abs(d) >= 1) scrollBy(0, d); };
+    janji.then(function () { if (jalan) pas(); jalan = false; }); ['touchstart', 'wheel'].forEach(function (x) { addEventListener(x, function () { jalan = false; }, { once: true, passive: true }); });
+    requestAnimationFrame(function t() { if (jalan && b.isConnected) { pas(); requestAnimationFrame(t); } });
+  }
   function getar(j) {
     if (!data.getar || !navigator.vibrate) return; var k = Date.now();
     // Pencetan pendek ngalah: label nembak klik dua kali, dan habis digeser kadang masih ada klik nyusul.
@@ -168,8 +188,8 @@
   }
   function buka(t) {
     if (t === tab) return scrollTo({ top: 0, behavior: tenang.matches ? 'auto' : 'smooth' });
-    var arah = URUT.indexOf(t) - URUT.indexOf(tab); if (basi[t]) isiPanel(t); tab = t; tampil(); scrollTo(0, 0);
-    gerak(panel[t], [{ transform: 'translateX(' + (arah > 0 ? 20 : -20) + 'px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 'efek');
+    var arah = URUT.indexOf(t) - URUT.indexOf(tab); if (basi[t]) isiPanel(t); tab = t; tampil(); ciut(false); scrollTo(0, 0);
+    gerak(panel[t], [{ opacity: 0 }, { opacity: 1 }], 'efek'); gerak(panel[t], [{ transform: 'translateX(' + (arah > 0 ? 32 : -32) + 'px)' }, { transform: 'none' }], 'biasa');
   }
   function gambar(hanya) { if (hanya) basi[hanya] = true; else URUT.forEach(function (t) { basi[t] = true; }); isiPanel(tab); tampil(); cicil(); }
   // Gambar ulang tanpa loncat: baris yang tempatnya pindah digeser halus dari tempat lamanya.
@@ -199,21 +219,44 @@
     if (umur >= 15 && Date.now() - data.cadangan > 7 * 864e5) return el('div', { kelas: 'info' }, tr('Ada {0} catatan yang belum masuk cadangan. ', umur), tb(tr('Simpan cadangan'), 'teks', simpanCadangan));
   }
   // ---------- Tombol tambah: cara nyatat selain screenshot ----------
-  var menu = $('menu'), tambah = $('tambah');
+  var menu = $('menu'), tambah = $('tambah'), cepat = $('cepat'), menuKe = 0;
   function isiMenu() {
-    tambah.setAttribute('aria-label', tr('Tambah catatan')); tambah.replaceChildren(ikon('tambah')); menu.setAttribute('aria-label', tr('Tambah catatan'));
+    tambah.setAttribute('aria-label', tr('Tambah catatan')); tambah.replaceChildren(ikon('tambah')); $('ketik').setAttribute('aria-label', tr('Ketik cepat')); cepat.setAttribute('aria-label', tr('Daftar pengeluaran')); cepat.placeholder = tr('Misal bakso 30rb'); $('bisik').textContent = tr('Pisahin pakai koma. Teks mutasi juga bisa ditempel di sini.'); $('kirim').setAttribute('aria-label', tr('Lanjut cek')); $('kirim').replaceChildren(ikon('kirim')); menu.setAttribute('aria-label', tr('Tambah catatan'));
     var dariFoto = function (ik, t, inp) { return el('label', { kelas: 'tb wadah pilih-g' }, ikon(ik), el('span', { teks: t }), inp); };
-    menu.replaceChildren(dariFoto('kamera', tr('Foto struk'), kamera), dariFoto('gambar', tr('Struk dari galeri'), galeri), tb(tr('Ketik cepat'), 'wadah', ketikCepat, null, 'kilat'),
+    menu.replaceChildren(dariFoto('kamera', tr('Foto struk'), kamera), dariFoto('gambar', tr('Struk dari galeri'), galeri),
       tb(tr('Isi manual'), 'wadah', function () { tinjau([{ item: [kosongan()] }]); }, null, 'pena'), tb('', 'bulat utama', function () { tutup(); }, { 'aria-label': tr('Tutup pilihan') }, 'tutup'));
   }
   function menuBuka() { return lapis.length === 1 && lapis[0].e === menu; }
   function bukaMenu() {
     if (lapis.length) return; tutupRoti();
-    tumpuk(menu, null, function () { menu.hidden = true; tambah.focus({ preventScroll: true }); });
+    var ke = ++menuKe; menu.getAnimations({ subtree: true }).forEach(function (a) { a.cancel(); });
+    tumpuk(menu, null, function () { menu.inert = true; tambah.focus({ preventScroll: true }); Array.from(menu.children).slice(0, -1).forEach(function (t) { gerak(t, [{ transform: 'none' }, { transform: 'translateY(24px) scale(.9)' }], 'efek', { fill: 'forwards' }); }); gerak(menu, [{ opacity: 1 }, { opacity: 0 }], 'efek', { fill: 'forwards' }).then(function () { if (ke === menuKe) menu.hidden = true; }); }); gerak(menu, [{ backgroundColor: 'transparent' }, {}], 'efek');
     var b = Array.from(menu.children), x = b.pop(); x.focus({ preventScroll: true }); gerak(x, [{ transform: 'rotate(-45deg)' }, { transform: 'none' }], 'cepat');
     b.reverse().forEach(function (t, i) { gerak(t, [{ transform: 'translateY(24px) scale(.8)', opacity: 0 }, { transform: 'none', opacity: 1 }], 'cepat', { delay: i * 25 }); });
   }
   tambah.addEventListener('click', bukaMenu); menu.addEventListener('click', function (e) { if (e.target === menu) tutup(); });
+  // ---------- Kolom ketik dan menu di bawah: digulir ke bawah menunya nyusut jadi ikon, ke atas balik lagi ----------
+  var gulir = { y: 0, jauh: 0 };
+  function ciut(v) { gulir.jauh = 0; document.documentElement.classList.toggle('ciut', v); }
+  addEventListener('scroll', function () {
+    var y = Math.max(0, scrollY), d = y - gulir.y; gulir.y = y; if (lapis.length) return; if (y < 40) return ciut(false);
+    gulir.jauh = d * gulir.jauh < 0 ? d : gulir.jauh + d; if (gulir.jauh > 24) ciut(true); else if (gulir.jauh < -24) ciut(false);
+  }, { passive: true });
+  function segarCepat() { cepat.style.height = ''; cepat.style.height = Math.min(132, cepat.scrollHeight) + 'px'; $('ketik').classList.toggle('isi', !!cepat.value.trim()); cepat.classList.remove('galat'); }
+  function kirimCepat() {
+    var s = cepat.value.trim(); if (!s) return cepat.focus();
+    var bank = /\b(DB|CR|IDR|TRSF|QRC?\d*|mutasi|berhasil|merchant)\b|Rp\s?\d/i.test(s), h = bank ? Urai.urai(s).item : []; if (!h.length) h = Urai.cepat(s);
+    if (!h.length) { cepat.classList.add('galat'); getar('salah'); gerak($('ketik'), [{ transform: 'translateX(-10px)' }, { transform: 'none' }], 'cepat'); return roti(tr('Belum ada angka yang kebaca. Contoh: bakso 30rb')); }
+    // Yang diketik baru dikosongin habis kesimpan, jadi kalau lembarnya ditutup teksnya masih ada.
+    tutupRoti(); cepat.blur(); tinjau([{ item: h }], function () { if (cepat.value.trim() === s) { cepat.value = ''; segarCepat(); } });
+  }
+  (function () {
+    var geser = false; cepat.addEventListener('input', segarCepat); $('kirim').addEventListener('click', kirimCepat);
+    $('kirim').addEventListener('mousedown', function (e) { e.preventDefault(); }); // keyboard-nya jangan nutup duluan
+    cepat.addEventListener('keydown', function (e) { geser = e.shiftKey; });
+    cepat.addEventListener('beforeinput', function (e) { if (e.inputType === 'insertLineBreak' && !geser) { e.preventDefault(); kirimCepat(); } });
+    document.querySelector('nav').addEventListener('focusin', function (e) { if (e.target.matches(':focus-visible')) ciut(false); });
+  })();
   function layarCatat() {
     var kini = iso(new Date()), hari = data.trx.filter(function (t) { return t.tgl === kini; }), per = periode(0), bln = data.trx.filter(per.ada), hA = hitungAnggaran();
     var isi = [peringatan(),
@@ -263,7 +306,7 @@
     // Kolomnya digulir ke atas pas mulai ngetik, biar hasilnya gak ketutup keyboard.
     var naik = function () { var y = k.getBoundingClientRect().top; if (saringan.kata.trim() && y > 80) scrollBy({ top: y - 12, behavior: tenang.matches ? 'auto' : 'smooth' }); };
     var k = el('input', { type: 'search', id: 'cari', kelas: 'kotak', value: saringan.kata, placeholder: tr('Cari catatan'), 'aria-label': tr('Cari catatan'), autocomplete: 'off', spellcheck: 'false', enterKeyHint: 'search', maxLength: 100, on: { input: function () { ganti('kata', k.value); naik(); }, keydown: function (e) { if (e.key === 'Enter' && !e.isComposing) k.blur(); } } });
-    var alat = el('div', { kelas: 'isian', id: 'saringan' }), tombol = tb('', 'bulat', function () { saringan.buka = !saringan.buka; isiAlat(); tanda(); }, { 'aria-label': tr('Saring'), 'aria-controls': 'saringan' }, 'saring');
+    var alat = el('div', { kelas: 'isian', id: 'saringan' }), laci = el('div', { kelas: 'lipat' }, alat), tombol = tb('', 'bulat', function () { saringan.buka = !saringan.buka; tanda(); if (saringan.buka) isiAlat(); lipat(laci, saringan.buka, isiAlat); }, { 'aria-label': tr('Saring'), 'aria-controls': 'saringan' }, 'saring');
     function tanda() { tombol.setAttribute('aria-expanded', String(saringan.buka)); tombol.classList.toggle('utama', disaring()); tombol.classList.toggle('nada', !disaring()); riwayat.classList.toggle('nyari', dicari()); }
     function isiAlat() {
       alat.hidden = !saringan.buka; alat.replaceChildren(); if (!saringan.buka) return;
@@ -274,7 +317,7 @@
       var tgl = function (n) { return el('input', { type: 'date', value: saringan[n], on: { change: function () { ganti(n, this.value); } } }); };
       alat.append(el('label', { kelas: 'penuh' }, tr('Pos'), pos), el('label', {}, tr('Dari tanggal'), tgl('dari')), el('label', {}, tr('Sampai tanggal'), tgl('sampai')));
     }
-    isiAlat(); tanda(); return [el('div', { kelas: 'cari', role: 'search' }, k, tombol), alat];
+    isiAlat(); tanda(); return [el('div', { kelas: 'cari', role: 'search' }, k, tombol), laci];
   }
   function kelompok(k, arr) {
     return el('section', { kelas: 'hari' }, el('div', { kelas: 'hari-j' }, el('span', { teks: namaHari(k) }), el('span', { kelas: 'angka', teks: dua(arr) })),
@@ -570,8 +613,8 @@
     };
     var baris = function (p, i, a) {
       var sm = tersembunyi(p), buka = terbuka === p;
-      return el('div', { kelas: 'pos', 'data-pos': p }, el('div', { kelas: 'pos-b' }, el('button', { type: 'button', kelas: 'nama-pos', 'aria-expanded': String(buka), on: { click: function () { terbuka = buka ? '' : p; gambarPos(); } } }, el('b', { teks: namaPos(p) }), el('span', { kelas: 'kecil', teks: nabung(p) ? tr('Tabungan') : tetap(p) ? tr('Tetap') : tr('Harian') })),
-        sm ? '' : tb('', 'bulat nada', function () { geserPos(p, -1); }, { 'aria-label': tr('Naikin {0}', namaPos(p)), disabled: !i }, 'atas'), sm ? '' : tb('', 'bulat nada', function () { geserPos(p, 1); }, { 'aria-label': tr('Turunin {0}', namaPos(p)), disabled: i === a.length - 1 }, 'bawah')), buka ? ubahan(p) : '');
+      return el('div', { kelas: 'pos', 'data-pos': p, 'data-lipat': '' }, el('div', { kelas: 'pos-b' }, el('button', { type: 'button', kelas: 'nama-pos', 'aria-expanded': String(buka), on: { click: function () { var lama = wadah.querySelector('.nama-pos[aria-expanded=true]'); if (lama && lama !== this) lipatBaris(lama, false); terbuka = terbuka === p ? '' : p; lipatBaris(this, !!terbuka, function () { return ubahan(p); }); } } }, el('b', { teks: namaPos(p) }), el('span', { kelas: 'kecil', teks: nabung(p) ? tr('Tabungan') : tetap(p) ? tr('Tetap') : tr('Harian') })),
+        sm ? '' : tb('', 'bulat nada', function () { geserPos(p, -1); }, { 'aria-label': tr('Naikin {0}', namaPos(p)), disabled: !i }, 'atas'), sm ? '' : tb('', 'bulat nada', function () { geserPos(p, 1); }, { 'aria-label': tr('Turunin {0}', namaPos(p)), disabled: i === a.length - 1 }, 'bawah')), buka ? el('div', { kelas: 'lipat' }, ubahan(p)) : '');
     };
     function gambarPos() {
       var bagian = function (j, a) { return a.length ? el('section', { kelas: 'hari' }, el('div', { kelas: 'hari-j' }, el('span', { teks: j })), el('div', { kelas: 'daftar' }, a.map(baris))) : ''; };
@@ -602,9 +645,10 @@
     return tr('Catatan, anggaran, dan tagihan di HP ini');
   }
   function segarSetel(k) { var e = panel.data.querySelector('[data-setel=' + k + '] i'); if (e) e.textContent = ketSetel(k); }
+  var isiSetel = {};
   function lipatSetel(k) {
-    setelBuka = setelBuka === k ? '' : k; gambar('data'); var b = panel.data.querySelector('[data-setel=' + k + ']'); b.focus({ preventScroll: true });
-    if (setelBuka) { var isi = b.nextSibling; gerak(isi, [{ transform: 'translateY(-10px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 'cepat'); if (b.parentNode.getBoundingClientRect().bottom > innerHeight - 100 || b.getBoundingClientRect().top < 0) b.parentNode.scrollIntoView({ block: 'nearest', behavior: tenang.matches ? 'auto' : 'smooth' }); }
+    var cari = function (x) { return panel.data.querySelector('[data-setel=' + x + ']'); }, b = cari(k); if (setelBuka && setelBuka !== k) lipatBaris(cari(setelBuka), false);
+    setelBuka = setelBuka === k ? '' : k; var janji = lipatBaris(b, !!setelBuka, function () { return el('div', { kelas: 'setel-isi' }, isiSetel[k]()); }); if (setelBuka) ikutin(b.parentNode, janji);
   }
   function layarData() {
     var bl = belanja(data.trx), sm = simpanan(data.trx), baruB = bl.filter(function (t) { return !t.salin; }).length, baruT = sm.filter(function (t) { return !t.salin; }).length, per = periode(0), n = bl.filter(per.ada).length;
@@ -635,9 +679,10 @@
         el('label', { kelas: 'tb nada pilih-g' }, ikon('gambar'), el('span', { teks: tr('Ambil dari gambar') }), el('input', { type: 'file', accept: 'image/*', kelas: 'berkas', id: 'wallpaper', on: { change: async function () { var f = this.files[0]; this.value = ''; if (!f) return; try { var m = await Pembaca.muat(f), h = await ronaGambar(m.url); if (m.url.slice(0, 5) === 'blob:') URL.revokeObjectURL(m.url); if (h === null) return roti(tr('Gambarnya hampir hitam putih, pilih yang lebih berwarna.')); gantiWarna(h); } catch (e) { roti(pesanGalat(e)); } } } }))]; },
       hapus: function () { return [el('p', { kelas: 'kecil', teks: tr('Semua catatan, anggaran, dan tagihan rutin di HP ini dihapus, pengaturan posnya tetep. Simpan cadangan dulu kalau masih perlu.') }), tb(tr('Hapus semua catatan'), 'nada merah', function () { if (!confirm(tr('Hapus {0} catatan, semua anggaran, target, dan tagihan rutin dari HP ini?', data.trx.length))) return; var d0 = data; data = Object.assign(baru(), { warna: d0.warna, bahasa: d0.bahasa, tambahan: d0.tambahan, dibuang: d0.dibuang, getar: d0.getar }); ATUR.forEach(function (k) { data[k] = d0[k]; }); simpan(); gambar(); roti(tr('Semua catatan dihapus.')); })]; }
     };
+    isiSetel = ISI;
     var baris = function (k, judul, f) {
       var buka = setelBuka === k, lipat = !!ISI[k];
-      return el('div', { id: k === 'rutin' ? null : k }, el('button', { type: 'button', kelas: 'setel' + (k === 'hapus' ? ' merah' : ''), 'data-setel': k, 'aria-expanded': lipat ? String(buka) : null, on: { click: f || function () { lipatSetel(k); } } }, ikon(k), el('span', {}, el('b', { teks: judul }), el('i', { teks: ketSetel(k) })), k === 'versi' ? '' : ikon(lipat ? 'bawah' : 'kanan')), buka ? el('div', { kelas: 'setel-isi' }, ISI[k]()) : '');
+      return el('div', { id: k === 'rutin' ? null : k, 'data-lipat': '' }, el('button', { type: 'button', kelas: 'setel' + (k === 'hapus' ? ' merah' : ''), 'data-setel': k, 'aria-expanded': lipat ? String(buka) : null, on: { click: f || function () { lipatSetel(k); } } }, ikon(k), el('span', {}, el('b', { teks: judul }), el('i', { teks: ketSetel(k) })), k === 'versi' ? '' : ikon(lipat ? 'bawah' : 'kanan')), buka ? el('div', { kelas: 'lipat' }, el('div', { kelas: 'setel-isi' }, ISI[k]())) : '');
     };
     var bagian = function (j, a) { return el('section', { kelas: 'kelompok' }, el('h2', { kelas: 'hari-j', teks: j }), el('div', { kelas: 'daftar' }, a)); };
     return [el('h1', { kelas: 'judul', teks: tr('Setelan') }),
@@ -647,7 +692,7 @@
       bagian(tr('Tampilan'), [baris('bahasa', 'Bahasa / Language'), baris('warna', tr('Warna')),
         navigator.vibrate ? el('div', { id: 'getaran' }, el('label', { kelas: 'setel pilih' }, ikon('getar'), el('span', {}, el('b', { teks: tr('Getaran') }), el('i', { teks: tr('Waktu dipencet, disimpan, atau ada yang salah') })), el('input', { type: 'checkbox', checked: data.getar, on: { change: function () { data.getar = this.checked; simpan(); getar('jadi'); } } }))) : '']),
       bagian(tr('Data dan aplikasi'), [baris('cadangan', tr('Cadangan')), baris('versi', tr('Versi {0}', VERSI.replace(/[A-Z][a-z]+/, function (b) { return tr(b); })), /^https?:$/.test(location.protocol) ? cekVersi : function () {}), baris('hapus', tr('Hapus semua'))]),
-      el('p', { kelas: 'kecil kosong', teks: tr('Halaman ini jalan tanpa internet. Screenshot dibaca di HP dan gak disimpan. Yang keluar cuma dua: nama toko kalau kamu pencet Cari di Google, dan baris pengeluaran ke sheet kamu sendiri kalau udah kamu sambungin.') })];
+      el('p', { kelas: 'kecil kosong', teks: tr('Halaman ini jalan tanpa internet. Screenshot dibaca di HP dan gak disimpan. Yang keluar cuma dua: nama toko kalau kamu pencet Cari di Google, dan baris pengeluaran ke sheet kamu sendiri kalau udah kamu sambungin.') + ' ' + tr('Kalau nyalin teksnya pakai Google Lens, gambarnya bisa kekirim ke Google.') })];
   }
   function gantiBahasa(b) { data.bahasa = b; simpan(); bahasai(); $('roti').hidden = true; gambar(); var t = document.querySelector('#bahasa [aria-checked=true]'); if (t) t.focus({ preventScroll: true }); }
   function gantiWarna(h) { data.warna = h; simpan(); warnai(); gambar(); }
@@ -868,7 +913,7 @@
   function tumpuk(e, jaga, lepas) {
     var l = { e: e, jaga: jaga, lepas: lepas, riwayat: false }, m = menuBuka() && lapis.pop();
     if (m) m.lepas(); // pilihan dari tombol tambah: lembarnya nerusin riwayat menunya, jadi tombol kembali tetep sekali pencet
-    lapis.push(l); e.hidden = false; e.inert = false; document.body.style.overflow = 'hidden'; $('isi').inert = true; document.querySelector('nav').inert = tambah.inert = true;
+    lapis.push(l); e.hidden = false; e.inert = false; document.body.style.overflow = 'hidden'; $('isi').inert = true; $('dok').inert = true;
     if (m && m.riwayat) l.riwayat = true; else try { history.pushState({ lapis: lapis.length }, ''); l.riwayat = true; } catch (g) {}
     return l;
   }
@@ -876,7 +921,7 @@
     var l = lapis[lapis.length - 1]; if (!l) return true;
     if (!paksa && l.jaga && l.jaga() === false) return false;
     lapis.pop(); if (!dariBalik && l.riwayat) { abaikan++; history.back(); }
-    if (!lapis.length) { document.body.style.overflow = ''; $('isi').inert = false; document.querySelector('nav').inert = tambah.inert = false; }
+    if (!lapis.length) { document.body.style.overflow = ''; $('isi').inert = false; $('dok').inert = false; }
     l.lepas(); return true;
   }
   addEventListener('popstate', function () { if (abaikan) { abaikan--; return; } var l = lapis[lapis.length - 1]; if (!l) return; dariBalik = true; if (!tutup()) try { history.pushState({ lapis: lapis.length }, ''); } catch (e) {} dariBalik = false; });
@@ -1020,18 +1065,6 @@
       }),
       function () { return JSON.stringify(f.ambil()) === asal || confirm(tr('Perubahannya belum disimpan. Tutup aja?')); });
   }
-  function ketikCepat() {
-    var k = el('textarea', { kelas: 'kotak', autocomplete: 'off', spellcheck: 'false', 'aria-label': tr('Daftar pengeluaran'), placeholder: tr('bakso 30rb, parkir 5rb\nlistrik 150rb kemarin') });
-    lembar(tr('Ketik cepat'), [el('p', { kelas: 'kecil', teks: tr('Pisahin pakai koma atau baris baru. Teks yang disalin dari screenshot mutasi juga bisa ditempel di sini.') }), k,
-      el('p', { kelas: 'kecil', teks: tr('Kalau nyalin teksnya pakai Google Lens, gambarnya bisa kekirim ke Google.') })],
-      tb(tr('Lanjut cek'), 'utama besar', function () {
-        var s = k.value.trim(); if (!s) return k.focus();
-        var bank = /\b(DB|CR|IDR|TRSF|QRC?\d*|mutasi|berhasil|merchant)\b|Rp\s?\d/i.test(s), h = bank ? Urai.urai(s).item : []; if (!h.length) h = Urai.cepat(s);
-        if (!h.length) { k.classList.add('galat'); getar('salah'); return roti(tr('Belum ada angka yang kebaca. Contoh: bakso 30rb')); }
-        tinjau([{ item: h }]);
-      }), function () { return !k.value.trim() || confirm(tr('Yang kamu ketik belum disimpan. Tutup aja?')); });
-    k.focus();
-  }
 
   // ---------- Ambil dan baca screenshot ----------
   function pesanGalat(e) {
@@ -1102,7 +1135,7 @@
     var ada = data.trx.filter(function (t) { return typeof t.struk === 'string' && t.jml === x.jumlah && dipakai.indexOf(t.id) < 0 && dekat(t.tgl, x.tanggal, 1); });
     return ada.filter(function (t) { return t.struk && mirip(t.struk, x.nama || '-'); })[0] || ada.filter(function (t) { return !t.struk; }).sort(function (a, b) { return bedaHari(a.tgl, x.tanggal) - bedaHari(b.tgl, x.tanggal); })[0];
   }
-  function tinjau(grup) {
+  function tinjau(grup, beres) {
     var kartu = [], borongP = pilihPos(''), borong = el('div', { kelas: 'borong', hidden: true }, el('b'), borongP), wadah = el('div'), simpanTb = tb('', 'utama besar', simpanSemua), manual = grup.length === 1 && grup[0].item.length === 1 && grup[0].item[0].manual;
     borongP.firstChild.textContent = tr('Isi sekaligus'); borongP.setAttribute('aria-label', tr('Isi semua yang belum ada pos'));
     borongP.addEventListener('change', function () { var v = borongP.value, ks = kartu.filter(function (k) { return k.cek.checked && belumPos(k); }); borongP.value = ''; ks.forEach(function (k) { k.f.pos.value = v; k.f.disentuh = true; k.dari = ''; k.segarPos(); }); hitung(); roti(tr('{0} baris diisi {1}.', ks.length, namaPos(v)), tr('Urungkan'), function () { ks.forEach(function (k) { k.f.pos.value = ''; k.f.disentuh = false; k.segarPos(); }); hitung(); }); });
@@ -1161,7 +1194,7 @@
       var f = isian(t), k = { x: x, g: g, f: f, dari: g0.dari, lemah: g0.lemah, kembar: kembar, luar: Urai.luar(x, data.bank), struk: x.struk ? null : pas, pas: x.struk ? pas : null, jodoh: !!lawan, lawan: lawan }, judul = el('span', { teks: x.manual ? tr('Catatan baru') : x.nama || tr('Tanpa keterangan') }), uang = el('span', { kelas: 'angka' }), tgl = el('span', { kelas: 'kecil' });
       var segar = function () { uang.textContent = rp(nilai(f.jml)); tgl.textContent = f.tgl.value ? tglPendek(dariIso(f.tgl.value)) : ''; };
       var ringkas = !x.manual && x.nama && x.tanggal && !(x.yakin < 80);
-      var ubah = tb(tr('Ubah'), 'teks', function () { k.el.classList.remove('ringkas'); f.nama.focus(); });
+      var ubah = tb(tr('Ubah'), 'teks', function () { if (k.el.classList.contains('ringkas')) { var h = f.kotak.offsetHeight; k.el.classList.remove('ringkas'); f.kotak.classList.add('gerak'); gerak(f.kotak, [{ height: h + 'px' }, { height: f.kotak.offsetHeight + 'px' }], 'biasa').then(function () { f.kotak.classList.remove('gerak'); }); } f.nama.focus(); });
       k.cek = el('input', { type: 'checkbox', checked: ikut, on: { change: function () { k.el.classList.toggle('lewat', !k.cek.checked); if (k.tunai) k.tunai.balik(); hitung(); gerak(k.el, [{ transform: 'scale(.97)' }, { transform: 'none' }], 'cepat'); } } });
       f.jml.addEventListener('input', function () { segar(); hitung(); }); f.tgl.addEventListener('change', function () { segar(); if (k.anak) { k.anak.f.tgl.value = f.tgl.value; k.anak.segar(); } }); k.segar = segar; segar(); f.nama.addEventListener('input', function () { judul.textContent = f.nama.value || tr('Tanpa keterangan'); });
       var pot = '';
@@ -1207,7 +1240,7 @@
         for (var c in cip) cip[c].setAttribute('aria-pressed', String(u.cara === c));
         isi.replaceChildren();
         if (u.cara === 'pos') isi.append(el('p', { kelas: 'kecil', teks: tr('Kalau gak semuanya kepakai, pencet Ubah terus ganti jumlahnya.') }));
-        if (u.cara === 'dompet') isi.append(el('p', { kelas: 'kecil', teks: tr('Gak dicatat dulu. Waktu uangnya dibelanjain, catat lewat Ketik cepat.') }));
+        if (u.cara === 'dompet') isi.append(el('p', { kelas: 'kecil', teks: tr('Gak dicatat dulu. Waktu uangnya dibelanjain, ketik di kolom bawah.') }));
         if (u.cara === 'rinci') {
           kotak = el('textarea', { kelas: 'kotak', autocomplete: 'off', spellcheck: 'false', 'aria-label': tr('Rincian belanja tunai'), placeholder: tr('sayur 40rb, sabun 15rb'), on: { input: function () { kotak.classList.remove('galat'); sisa(); hitung(); } } }); ket = el('p', { kelas: 'kecil', role: 'status' });
           isi.append(kotak, ket, tb(tr('Jadiin catatan'), 'nada', u.jadi)); sisa();
@@ -1252,6 +1285,7 @@
     grup.forEach(function (g) { g.el = el('section'); wadah.append(g.el); isiGrup(g); });
     var tambahan = { item: [], el: el('section') }; wadah.append(tambahan.el);
     function bereskan() { grup.forEach(lepasUrl); }
+    function selesai() { bereskan(); if (beres) beres(); }
     async function simpanSemua() {
       var p = kartu.filter(function (k) { return k.cek.checked; }), salah = p.filter(function (k) { return !k.f.sah(); });
       if (salah.length) { salah[0].el.scrollIntoView({ block: 'center' }); return roti(tr('Isi dulu jumlah dan tanggal yang ditandai merah.')); }
@@ -1259,9 +1293,9 @@
       var tarikan = kartu.filter(function (k) { return k.tunai && k.tunai.cara && nilai(k.f.jml) > 0; }).map(function (k) { return { tgl: k.x.tanggal || k.f.tgl.value, jml: k.x.jumlah, cara: k.tunai.cara === 'dirinci' ? 'rinci' : k.tunai.cara }; }).filter(function (x) { return !cariTunai(x.tgl, x.jml); });
       data.tunai = data.tunai.concat(tarikan).slice(-300); var jodoh = cocokan().map(function (k) { return [k.struk.id, k.x.nama || '-']; }), tandai = function (isi) { jodoh.forEach(function (j) { data.trx.forEach(function (t) { if (t.id === j[0]) t.struk = isi ? j[1] : ''; }); }); }; tandai(true);
       var lupaTunai = function () { tandai(false); data.tunai = data.tunai.filter(function (x) { return tarikan.indexOf(x) < 0; }); };
-      if (!p.length) { await simpan(); bereskan(); tutup(true); getar('jadi'); return roti(jodoh.length ? tr('{0} baris bank cocok sama struk.', jodoh.length) : tr('Oke, belum dicatat. Catat nanti waktu uangnya dipakai.'), tr('Urungkan'), function () { lupaTunai(); simpan(); }); }
+      if (!p.length) { await simpan(); selesai(); tutup(true); getar('jadi'); return roti(jodoh.length ? tr('{0} baris bank cocok sama struk.', jodoh.length) : tr('Oke, belum dicatat. Catat nanti waktu uangnya dipakai.'), tr('Urungkan'), function () { lupaTunai(); simpan(); }); }
       var lama = peta(hitungAnggaran()), w = Date.now(), id = []; p.forEach(function (k, i) { var t = Object.assign({ id: acak(), ubah: w + i, salin: false }, k.f.ambil()); if (k.x.utk) t.utk = k.x.utk; if (k.x.struk && !k.x.kontan) { var bank = kartu.filter(function (o) { return o.lawan === k && !o.cek.checked; })[0]; t.struk = bank ? bank.x.nama || '-' : ''; } id.push(t.id); data.trx.push(t); if (k.f.disentuh || k.dari === 'ikut' || k.dari === 'ingat' || k.x.manual) ingatPos(t); delete data.abaikan[kunciNama(t.nama)]; });
-      var ok = await simpan(), perdana = !data.dicoba; bereskan(); bersihin(); tab = 'catat'; tutup(true); scrollTo(0, 0); rayakan(id);
+      var ok = await simpan(), perdana = !data.dicoba; selesai(); bersihin(); tab = 'catat'; tutup(true); scrollTo(0, 0); rayakan(id);
       if (!ok) return;
       if (S.otomatis) kirimOtomatis();
       var kabar = kabarPos(lama); if (perdana && kabar) roti(kabar.trim(), '', null, true);
@@ -1300,7 +1334,7 @@
     navigator.serviceWorker.addEventListener('controllerchange', function () { if (lama) {
       versiBaru = true;
       // Baru dibuka dan gak lagi ngisi apa-apa: langsung ganti. Selain itu nunggu kamu.
-      if (!lapis.length && !lagiKirim && performance.now() < 30000) return location.reload();
+      if (!lapis.length && !lagiKirim && !cepat.value && performance.now() < 30000) return location.reload();
       if (!lapis.length) gambar(); tawarin();
     } lama = true; });
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
@@ -1321,7 +1355,7 @@
     ukur(); addEventListener('resize', ukur); if (v) { v.addEventListener('resize', ukur); v.addEventListener('scroll', ukur); }
   })();
   // ---------- Mulai ----------
-  document.querySelector('nav').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) buka(b.dataset.tab); });
+  document.querySelector('nav').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (document.documentElement.classList.contains('ciut')) return ciut(false); buka(b.dataset.tab); });
   jagaPemilih(berkas); jagaPemilih(berkas2); jagaPemilih(kamera); jagaPemilih(galeri); pasangGeser(panel.catat);
   $('pulih').addEventListener('change', function () { var f = this.files[0]; this.value = ''; if (f) f.text().then(pulihkan, function () { roti(tr('Berkasnya gak bisa dibuka.')); }); });
   addEventListener('storage', function (e) { if (e.key !== KUNCI) return; try { data = (e.newValue && saring(JSON.parse(e.newValue))) || baru(); bahasai(); warnai(); if (!lapis.length) gambar(); } catch (g) {} });

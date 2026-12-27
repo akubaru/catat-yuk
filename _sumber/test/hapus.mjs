@@ -1,6 +1,6 @@
 // Skrip versi lama (Kode-1.gs) yang belum diganti orangnya harus tetep jalan. Skrip versi 2 dites di rapi.mjs.
 // Hapus catatan: Ringkasan langsung ikut walau catatannya udah kekirim ke sheet, dan bisa digeser dari tab Catat.
-import { HAL, S, CHROME, setel } from './alat.mjs';
+import { HAL, S, CHROME, setel, keTab } from './alat.mjs';
 import { chromium, devices } from 'playwright';import {createRequire} from 'module';const G=createRequire(import.meta.url)('./palsu/google.cjs');
 let g=0;const ok=(c,m)=>{if(!c)g++;console.log(c?'ok  ':'GAGAL',m)};
 const PORT=8471,U=`https://script.google.com/macros/s/AKfycb${'x'.repeat(40)}/exec`;
@@ -9,8 +9,8 @@ const env={...process.env};for(const k of Object.keys(env))if(/proxy/i.test(k))d
 const br=await chromium.launch({env,executablePath:CHROME,args:['--no-sandbox','--ignore-certificate-errors','--no-proxy-server',`--host-resolver-rules=MAP script.google.com 127.0.0.1:${PORT},MAP script.googleusercontent.com 127.0.0.1:${PORT},MAP * ~NOTFOUND,EXCLUDE 127.0.0.1`]});
 const c=await br.newContext({...devices['Pixel 7'],locale:'id-ID',timezoneId:'Asia/Jakarta',ignoreHTTPSErrors:true});await c.clock.install({time:new Date('2026-12-26T09:00:00+07:00')});
 const p=await c.newPage();p.setDefaultTimeout(12000);p.on('pageerror',e=>ok(false,'error '+e.message));p.on('dialog',x=>x.accept());
-const tun=()=>p.waitForSelector('#lembar',{state:'hidden'}),jeda=n=>p.waitForTimeout(n),tab=async t=>{await p.click('nav >> text='+t);await jeda(300)},tot=()=>p.locator('.tab.aktif .gede').textContent();
-const catat=async t=>{await p.click('#tambah');await p.click('#menu >> text=Ketik cepat');await p.fill('#lembar textarea',t);await p.click('text=Lanjut cek');await p.click('.kaki button');await tun();await jeda(300)};
+const tun=()=>p.waitForSelector('#lembar',{state:'hidden'}),jeda=n=>p.waitForTimeout(n),tab=async t=>{await keTab(p,t);await jeda(300)},tot=()=>p.locator('.tab.aktif .gede').textContent();
+const catat=async t=>{await p.fill('#cepat',t);await p.click('#kirim');await p.click('.kaki button');await tun();await jeda(300)};
 const hapus=async n=>{await p.locator('.trx',{hasText:n}).first().click();await p.click('text=Hapus catatan ini');await tun();await jeda(300)};
 const cd=await c.newCDPSession(p),sentuh=(ty,a)=>cd.send('Input.dispatchTouchEvent',{type:ty,touchPoints:a.map(([x,y])=>({x,y}))});
 const geser=async(n,dx,dy=0,pelan=30,lepas=true)=>{const l=p.locator('.trx',{hasText:n}).first();await l.scrollIntoViewIfNeeded();const b=await l.boundingBox(),x=b.x+b.width*.75,y=b.y+b.height/2;await sentuh('touchStart',[[x,y]]);for(let i=1;i<=10;i++){await sentuh('touchMove',[[x+dx*i/10,y+dy*i/10]]);await jeda(pelan)}if(lepas){await jeda(pelan*4);await sentuh('touchEnd',[]);await jeda(700)}};

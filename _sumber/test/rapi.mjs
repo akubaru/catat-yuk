@@ -1,5 +1,5 @@
 // Hapus dan ubah nyampe ke sheet lewat skrip versi 2: otomatis, manual, offline, diurungkan, dan yang ragu dibiarin.
-import { HAL, S, CHROME, setel } from './alat.mjs';
+import { HAL, S, CHROME, setel, keTab } from './alat.mjs';
 import { chromium, devices } from 'playwright';import {createRequire} from 'module';const G=createRequire(import.meta.url)('./palsu/google.cjs');
 let g=0;const ok=(c,m)=>{if(!c)g++;console.log(c?'ok  ':'GAGAL',m)};
 const PORT=8476,U=`https://script.google.com/macros/s/AKfycb${'x'.repeat(40)}/exec`;
@@ -9,8 +9,8 @@ const env={...process.env};for(const k of Object.keys(env))if(/proxy/i.test(k))d
 const br=await chromium.launch({env,executablePath:CHROME,args:['--no-sandbox','--ignore-certificate-errors','--no-proxy-server',`--host-resolver-rules=MAP script.google.com 127.0.0.1:${PORT},MAP script.googleusercontent.com 127.0.0.1:${PORT},MAP * ~NOTFOUND,EXCLUDE 127.0.0.1`]});
 const c=await br.newContext({...devices['Pixel 7'],locale:'id-ID',timezoneId:'Asia/Jakarta',ignoreHTTPSErrors:true});await c.clock.install({time:new Date('2026-12-26T09:00:00+07:00')});
 const p=await c.newPage();p.setDefaultTimeout(12000);p.on('pageerror',e=>ok(false,'error '+e.message));p.on('dialog',x=>x.accept());
-const jeda=n=>p.waitForTimeout(n),tun=()=>p.waitForSelector('#lembar',{state:'hidden'}),tab=async t=>{await p.click('nav >> text='+t);await jeda(300)};
-const catat=async t=>{await p.click('#tambah');await p.click('#menu >> text=Ketik cepat');await p.fill('#lembar textarea',t);await p.click('text=Lanjut cek');await p.click('.kaki button');await tun();await jeda(1000)};
+const jeda=n=>p.waitForTimeout(n),tun=()=>p.waitForSelector('#lembar',{state:'hidden'}),tab=async t=>{await keTab(p,t);await jeda(300)};
+const catat=async t=>{await p.fill('#cepat',t);await p.click('#kirim');await p.click('.kaki button');await tun();await jeda(1000)};
 const hapus=async n=>{await p.locator('.trx',{hasText:n}).first().click();await p.click('text=Hapus catatan ini');await tun();await jeda(300)};
 const ubah=async(n,f)=>{await p.locator('.trx',{hasText:n}).first().click();await f();await p.click('text=Simpan perubahan');await tun();await jeda(1300)};
 const jml=v=>()=>p.locator('#lembar .jml').fill(v),nm=v=>()=>p.locator('.isian input').first().fill(v),brs=()=>jan.s.g.slice(34).filter(r=>r[0]!=='').map(r=>r[0]+' '+r[3]).join(', '),simp=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('catatan-pengeluaran-v1'))),roti=()=>p.locator('#roti').textContent();

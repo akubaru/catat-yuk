@@ -1,5 +1,5 @@
 // Cari dan saring di tab Catat: nama, pos, tanggal, dan angka di atasnya gak ikut berubah.
-import { HAL, S, CHROME, setel } from './alat.mjs';
+import { HAL, S, CHROME, setel, keTab } from './alat.mjs';
 import { chromium, devices } from 'playwright';
 let g=0;const ok=(c,m)=>{if(!c)g++;console.log(c?'ok  ':'GAGAL',m)};
 const br=await chromium.launch({executablePath:CHROME,args:['--no-sandbox']}),c=await br.newContext({...devices['Pixel 7'],locale:'id-ID',timezoneId:'Asia/Jakarta'});await c.clock.setFixedTime(new Date('2026-12-26T13:10:00+07:00'));
@@ -24,16 +24,16 @@ await p.click('[aria-label=Saring]');ok((await pos().locator('option').allTextCo
 await pos().selectOption('Dapur & makan');ok(await id()=='a,b','per pos');await dari().fill('2026-12-11');ok(await id()=='a','pos dan tanggal');await p.screenshot({path:S+'c2.png'});
 await pos().selectOption('Belum ada pos');await dari().fill('');ok(await id()=='d','belum ada pos');await pos().selectOption('');await dari().fill('2026-11-20');await sampai().fill('2026-12-10');ok(await id()=='b,c,d,e','rentang, ujungnya ikut '+await id());
 await dari().fill('2026-12-10');await sampai().fill('2026-11-20');ok(await id()=='b,c,d,e','tanggal kebalik tetep jalan');await p.fill('#cari','kopi');ok(await id()=='b','kata dan tanggal');
-await p.click('[aria-label=Saring]');ok(await p.locator('#saringan').isHidden()&&await id()=='b'&&await p.locator('[aria-label=Saring].utama').count()==1,'ditutup: saringannya tetep kepakai dan tombolnya nyala');
+await p.click('[aria-label=Saring]');await p.waitForSelector('#saringan',{state:'hidden'});ok(await p.locator('#saringan').isHidden()&&await id()=='b'&&await p.locator('[aria-label=Saring].utama').count()==1,'ditutup: saringannya tetep kepakai dan tombolnya nyala');
 // pindah tab, ubah, hapus, urungkan
-await p.click('nav >> text=Ringkasan');await p.click('nav >> text=Catat');ok(await id()=='b','pindah tab gak ngilangin');await p.locator('.trx').click();await p.locator('.isian input').first().fill('Kopi Baru');await p.click('text=Simpan perubahan');await p.waitForSelector('#lembar',{state:'hidden'});ok(await id()=='b'&&(await p.locator('.trx').textContent()).includes('Kopi Baru'),'diubah dari hasil cari');
+await keTab(p,'Ringkasan');await keTab(p,'Catat');ok(await id()=='b','pindah tab gak ngilangin');await p.locator('.trx').click();await p.locator('.isian input').first().fill('Kopi Baru');await p.click('text=Simpan perubahan');await p.waitForSelector('#lembar',{state:'hidden'});ok(await id()=='b'&&(await p.locator('.trx').textContent()).includes('Kopi Baru'),'diubah dari hasil cari');
 await p.locator('.trx').click();await p.click('text=Hapus catatan ini');await p.waitForSelector('#lembar',{state:'hidden'});ok(await id()=='','dihapus dari hasil cari');await p.locator('#roti >> text=Urungkan').click();ok(await id()=='b','diurungkan');await bersih();
 // banyak
 await p.fill('#cari','warung');const n=await p.locator('.trx').count();ok(n>=40&&n<60,'yang lama dicicil '+n);await p.click('text=Tampilin yang lebih lama');ok(await p.locator('.trx').count()==60&&(await hasil()).startsWith('60 '),'semuanya kebuka');
 // catatan baru selalu kelihatan
-await p.click('#tambah');await p.click('#menu >> text=Ketik cepat');await p.fill('#lembar textarea','parkir 5rb');await p.click('text=Lanjut cek');await p.click('.kaki button');await p.waitForSelector('#lembar',{state:'hidden'});ok(await p.locator('.trx',{hasText:'Parkir'}).count()==1&&await p.locator('.hasil').count()==0,'habis nyatet: saringannya lepas');
+await p.fill('#cepat','parkir 5rb');await p.click('#kirim');await p.click('.kaki button');await p.waitForSelector('#lembar',{state:'hidden'});ok(await p.locator('.trx',{hasText:'Parkir'}).count()==1&&await p.locator('.hasil').count()==0,'habis nyatet: saringannya lepas');
 ok(!/saringan/.test(await simpanan())&&JSON.parse(await simpanan()).trx.length==JSON.parse(s0).trx.length+1,'saringannya gak ikut kesimpen');
 await p.click('[aria-label=Saring]');for(const w of [320,412]){await p.setViewportSize({width:w,height:640});ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&[...document.querySelectorAll('.cari>*,#saringan input')].every(e=>e.getBoundingClientRect().right<=innerWidth-15)),'gak melebar '+w);await p.locator('.cari').scrollIntoViewIfNeeded();await p.screenshot({path:S+'c3-'+w+'.png'})}
 // Inggris
-await p.click('nav >> text=Setelan');await setel(p,'bahasa');await p.click('#bahasa >> text=English');await p.click('nav >> text=Log');await p.fill('#cari','transport ojek');ok(await id()=='c'&&await hasil()=='1 entry found, Rp12.000','Inggris: '+await hasil());ok(await p.getAttribute('#cari','placeholder')=='Search entries','kolomnya Inggris');
+await keTab(p,'Setelan');await setel(p,'bahasa');await p.click('#bahasa >> text=English');await keTab(p,'Log');await p.fill('#cari','transport ojek');ok(await id()=='c'&&await hasil()=='1 entry found, Rp12.000','Inggris: '+await hasil());ok(await p.getAttribute('#cari','placeholder')=='Search entries','kolomnya Inggris');
 await br.close();console.log(g?g+' GAGAL':'semua lolos');

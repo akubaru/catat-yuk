@@ -20,6 +20,6 @@ Telanjur ada situs lain yang nyala? Matiin dulu, terus jalankan `resetKunci` dan
 
 [GPL-3.0](LICENSE). Kamu bebas pakai, ubah, dan bagiin. Kalau yang kamu bagiin itu versi ubahanmu, kodenya harus ikut dibuka dengan lisensi yang sama. Gak ada jaminan apa pun.
 
-Karya orang lain yang dipakai ada di [PIHAK-KETIGA.md](PIHAK-KETIGA.md).
+Karya orang lain yang dipakai ada di [THIRD-PARTY.md](THIRD-PARTY.md).
 
 Catatan buat yang ngerjain kodenya ada di [AGENTS.md](AGENTS.md).

@@ -27,7 +27,7 @@
     kamera: 'M4 8h3.500L9 5.500h6L16.500 8H20v11H4zM12 16.500a3.300 3.300 0 1 0 0-6.600 3.300 3.300 0 0 0 0 6.600z', gambar: 'M4 5h16v14H4zM4 16l4.500-4.500 4 4L15 13l5 4M15.500 9h.01', pena: 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3', kilat: 'M4 7h16v11H4zM8 11h.01M12 11h.01M16 11h.01M8.500 14.700h7', kiri: 'M14.500 6l-6 6 6 6', kanan: 'M9.500 6l6 6-6 6', tutup: 'M6 6l12 12M18 6L6 18', tambah: 'M12 5v14M5 12h14', kurang: 'M5 12h14', atas: 'M6 14.500l6-6 6 6', bawah: 'M6 9.500l6 6 6-6', cek: 'M5 12.500l4.500 4.500L19 7.500', saring: 'M4 7h16M7 12h10M10 17h4',
     kirim: 'M12 19V5M6 11l6-6 6 6', petir: 'M13 3L5 14h6l-1 7 8-11h-6z', rumah: 'M4 11l8-7 8 7v9H4zM10 20v-6h4v6', hati: 'M12 20C5 15 4 11.500 4 9a4 4 0 0 1 8-1.500A4 4 0 0 1 20 9c0 2.500-1 6-8 11z', orang: 'M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM3 20c0-4 2.500-6 6-6s6 2 6 6M16 4.500a3.500 3.500 0 0 1 0 6M18 14.500c2 .8 3 2.700 3 5.500', kartu: 'M3 6h18v12H3zM3 10h18M7 14.500h3',
     perisai: 'M12 3l8 3v6c0 4.500-3 7.500-8 9-5-1.500-8-4.500-8-9V6zM12 8.500v6M9 11.500h6', sinyal: 'M3 9.500a13 13 0 0 1 18 0M6.500 13a8 8 0 0 1 11 0M9.800 16.500a3.500 3.500 0 0 1 4.400 0M12 20h.01', putar: 'M3 6h18v12H3zM10 9.500v5l4.500-2.500z', makan: 'M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-2.500 1.500-3.500 4.500-3.500 10H17', botol: 'M8 10h8v9a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2zM9 10V7.500h6V10M11 7.500V4h2v3.500M8 15h3',
-    mobil: 'M5 11l2-5h10l2 5M4 11h16v6H4zM7 17v2M17 17v2M7.500 14h.01M16.500 14h.01', keranjang: 'M3 10h18l-2 10H5zM8 10l3-6M16 10l-3-6', baju: 'M8 4L3 8l2.500 3L7 10v10h10V10l1.500 1L21 8l-5-4c-1 2-7 2-8 0z', kilap: 'M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z', senyum: 'M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17zM8.500 14.500c2 2.300 5 2.300 7 0M9 9.500h.01M15 9.500h.01', payung: 'M12 3v2M4 13a8 8 0 0 1 16 0zM12 13v5a2 2 0 0 0 4 0', koin: 'M5 7c0-1.700 3-3 7-3s7 1.300 7 3-3 3-7 3-7-1.300-7-3zM5 7v10c0 1.700 3 3 7 3s7-1.300 7-3V7M5 12c0 1.700 3 3 7 3s7-1.300 7-3', tanya: 'M9 9a3 3 0 1 1 4.500 2.600c-1 .6-1.500 1.200-1.500 2.400M12 18h.01',
+    mobil: 'M5 11l2-5h10l2 5M4 11h16v6H4zM7 17v2M17 17v2M7.500 14h.01M16.500 14h.01', keranjang: 'M3 10h18l-2 10H5zM8 10l3-6M16 10l-3-6', baju: 'M8 4L3 8l2.500 3L7 10v10h10V10l1.500 1L21 8l-5-4c-1 2-7 2-8 0z', kilap: 'M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z', senyum: 'M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17zM8.500 14.500c2 2.300 5 2.300 7 0M9 9.500h.01M15 9.500h.01', payung: 'M12 3v2M4 13a8 8 0 0 1 16 0zM12 13v5a2 2 0 0 0 4 0', koin: 'M5 7c0-1.700 3-3 7-3s7 1.300 7 3-3 3-7 3-7-1.300-7-3zM5 7v10c0 1.700 3 3 7 3s7-1.300 7-3V7M5 12c0 1.700 3 3 7 3s7-1.300 7-3', panduan: 'M9 9a3 3 0 1 1 4.500 2.600c-1 .6-1.500 1.200-1.500 2.400M12 18h.01', tanya: 'M9 9a3 3 0 1 1 4.500 2.600c-1 .6-1.500 1.200-1.500 2.400M12 18h.01',
     sheet: 'M5 4h14v16H5zM5 9.500h14M5 14.500h14M10.500 9.500V20', salin: 'M9 8h11v12H9zM15 8V4H4v12h5', cadangan: 'M12 4v11M7.500 11l4.500 4.500 4.500-4.500M5 20h14', pos: 'M4 4h8l8 8-8 8-8-8zM8.500 8.500h.01', tema: 'M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z', rutin: 'M5 6h14v14H5zM5 11h14M9 3.500V7M15 3.500V7', bank: 'M4 9.500L12 4l8 5.500zM6 13v4M12 13v4M18 13v4M4 20h16', bahasa: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM4 12h16M12 4c-5 5-5 11 0 16M12 4c5 5 5 11 0 16', warna: 'M12 4c4 4.500 6 7 6 10a6 6 0 0 1-12 0c0-3 2-5.500 6-10z', getar: 'M8.500 4h7v16h-7zM5 9v6M19 9v6', versi: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 11.500V16M12 8.200h.01', hapus: 'M5 7h14M9.500 7V4h5v3M7 7l1 13h8l1-13'
   };
   function ikon(n) { var N = 'http://www.w3.org/2000/svg', s = document.createElementNS(N, 'svg'), p = document.createElementNS(N, 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'ikon'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', IKON[n]); s.append(p); return s; }
@@ -402,7 +402,8 @@
     atasan.catat = [[tr('Hari ini'), rp(jumlah(belanja(hari)))], hA && hA.hAng ? [hA.masih < 0 ? tr('Lewat jatah harian') : tr('Sisa jatah harian'), rp(Math.abs(hA.masih)), hA.masih < 0] : [tr('Periode ini'), rp(jumlah(belanja(bln)))]];
     var isi = [peringatan(),
       el('header', { kelas: 'atas' }, el('p', { kelas: 'label', teks: tr('Hari ini') }), el('p', { kelas: 'gede angka', id: 'gede', teks: rp(jumlah(belanja(hari))) }), el('p', { kelas: 'kecil', teks: tr('Periode ini {0}', dua(bln)) }), hA && hA.hAng ? el('p', { kelas: 'kecil' + (hA.masih < 0 ? ' lebih-t' : ''), id: 'jatah', teks: hA.masih >= 0 ? tr('Jatah harian masih {0} dari {1}', rp(hA.masih), rp(hA.jatah)) : tr('Jatah harian kelewat {0} dari {1}', rp(-hA.masih), rp(hA.jatah)) }) : ''),
-      el('label', { kelas: 'tb utama besar pilih-g' }, ikon('gambar'), el('span', { teks: tr('Pilih screenshot') }), berkas),
+      el('div', { kelas: 'mulai' }, el('label', { kelas: 'tb utama besar pilih-g' }, ikon('gambar'), el('span', {}, el('b', { teks: tr('Pilih screenshot') }), el('i', { teks: tr('Mutasi atau QRIS') })), berkas),
+        el('button', { type: 'button', kelas: 'tb wadah besar', id: 'scan', on: { click: bukaScan } }, ikon('kamera'), el('span', {}, el('b', { teks: tr('Scan struk') }), el('i', { teks: tr('Kamera atau galeri') })))),
       el('div', { kelas: 'info petunjuk', id: 'petunjuk', hidden: true })];
     if (S.url) {
       var bk = belumKirim().length + antrean();
@@ -416,8 +417,33 @@
       var kena = []; tanpaPos.forEach(function (t) { var g = tebakan(t); if (g.pos) { t.pos = g.pos; kena.push(t); } }); simpan(); gambar();
       roti(tr('{0} keisi, {1} belum ketebak.', kena.length, tanpaPos.length - kena.length), tr('Urungkan'), function () { kena.forEach(function (t) { t.pos = ''; }); simpan(); gambar(); });
     })));
-    if (!data.trx.length) { bersihin(); return isi.concat(el('p', { kelas: 'kosong', teks: tr('Belum ada catatan. Pilih screenshot mutasi atau struk QRIS, nanti kamu cek dulu sebelum disimpan.') })); }
+    if (!data.trx.length) { bersihin(); return isi.concat(kartuKenalan()); }
     var riwayat = el('div', { id: 'riwayat' }, isiRiwayat()); return isi.concat(blokCari(riwayat), riwayat);
+  }
+  // ---------- Panduan: kartu waktu masih kosong, laci scan struk, dan cara pakai ----------
+  function adegan(n) { var s = Panduan.gambar(n); s.classList.add('jalan'); return s; }
+  function kartuKenalan() {
+    return el('section', { kelas: 'kenalan', id: 'kenalan' }, adegan('layar'), el('h2', { teks: tr('Nyatat gak perlu ngetik') }), el('p', { teks: tr('Tanggal, nama, dan jumlahnya dibaca langsung di HP ini.') }), tb(tr('Lihat caranya'), 'nada', function () { bukaPanduan(); }));
+  }
+  function bukaScan() {
+    lembar(tr('Scan struk'), [adegan('struk'), el('ul', { kelas: 'tips' }, el('li', { teks: tr('Seluruh struknya kelihatan, dari nama toko sampai total.') }), el('li', { teks: tr('Cari tempat terang, tahan HP-nya sampai fokus.') }), el('li', { teks: tr('Miring sedikit gak apa-apa, nanti dilurusin.') }))],
+      el('div', { kelas: 'baris-tb pilih-s' }, tb(tr('Foto sekarang'), 'utama', function () { kamera.click(); }, null, 'kamera'), tb(tr('Dari galeri'), 'wadah', function () { galeri.click(); }, null, 'gambar')), null, gambarJudul('kamera'));
+  }
+  function bukaPanduan() {
+    var isi = [
+      ['layar', tr('Dari screenshot'), tr('Screenshot riwayat transaksi di aplikasi bank atau bukti QRIS, terus pencet Pilih screenshot. Beberapa gambar sekaligus juga bisa.')],
+      ['struk', tr('Dari struk belanja'), tr('Pencet Scan struk, terus foto struknya atau ambil dari galeri. Barang dan harganya ikut kecatat.')],
+      ['ketik', tr('Ketik cepat'), tr('Buat jajan tunai, ketik nama dan harganya di kolom bawah. Pisahin pakai koma kalau lebih dari satu.')],
+      ['cek', tr('Cek, baru simpan'), tr('Gak ada yang langsung kesimpan. Yang perlu dilihat lagi dikasih tanda. Gambarnya sendiri gak disimpan di aplikasi ini.')]];
+    var hal = isi.map(function (x, i) { return el('section', { 'aria-label': tr('{0} dari {1}', i + 1, isi.length) }, Panduan.gambar(x[0]), el('h2', { teks: x[1] }), el('p', { teks: x[2] })); }), kini = -1;
+    var rel = el('div', { kelas: 'panduan', id: 'panduan', tabindex: '0', role: 'group', 'aria-label': tr('Cara pakai') }, hal), titik = el('div', { kelas: 'titik', 'aria-hidden': 'true' }, hal.map(function () { return el('i'); }));
+    var lanjut = tb('', 'utama besar', function () { if (kini >= hal.length - 1) return tutup(); rel.scrollTo({ left: rel.clientWidth * (kini + 1), behavior: tenang.matches ? 'auto' : 'smooth' }); });
+    function ke() {
+      var n = Math.max(0, Math.min(hal.length - 1, Math.round(rel.scrollLeft / (rel.clientWidth || 1)))); if (n === kini) return; kini = n;
+      hal.forEach(function (h, i) { h.firstChild.classList.toggle('jalan', i === n); titik.children[i].className = i === n ? 'kini' : ''; }); lanjut.firstElementChild.textContent = n === hal.length - 1 ? tr('Mulai nyatat') : tr('Lanjut');
+    }
+    lanjut.append(el('span')); rel.addEventListener('scroll', ke, { passive: true });
+    lembar(tr('Cara pakai'), [rel, titik], lanjut, null, gambarJudul('tanya')); ke();
   }
   // ---------- Cari dan saring: cuma ngatur daftar yang kelihatan, gak disimpan dan gak ngubah angka di atas ----------
   var saringan = { kata: '', pos: '', dari: '', sampai: '', buka: false };
@@ -815,6 +841,7 @@
     if (k === 'bahasa') return data.bahasa === 'en' ? 'English' : 'Indonesia';
     if (k === 'tema') return data.tema === 'terang' ? tr('Terang') : data.tema === 'gelap' ? tr('Gelap') : tr('Ikut HP');
     if (k === 'warna') { if (data.ikutHP && ronaHP() !== null) return tr('Ikut wallpaper'); var w = Object.keys(WARNA).filter(function (n) { return WARNA[n] === data.warna; })[0]; return w ? tr(w) : tr('Dari gambar'); }
+    if (k === 'panduan') return tr('Screenshot, scan struk, dan ketik cepat');
     if (k === 'versi') return tr('Cek versi baru');
     return tr('Catatan, anggaran, dan tagihan di HP ini');
   }
@@ -868,7 +895,7 @@
       // Judulnya dua bahasa, biar tetep ketemu kalau bahasa yang kepasang gak dimengerti.
       bagian(tr('Tampilan'), [baris('bahasa', 'Bahasa / Language'), baris('tema', tr('Tema')), baris('warna', tr('Warna')),
         navigator.vibrate ? el('div', { id: 'getaran' }, el('label', { kelas: 'setel pilih' }, ikon('getar'), el('span', {}, el('b', { teks: tr('Getaran') }), el('i', { teks: tr('Waktu dipencet, disimpan, atau ada yang salah') })), el('input', { type: 'checkbox', checked: data.getar, on: { change: function () { data.getar = this.checked; simpan(); getar('jadi'); } } }))) : '']),
-      bagian(tr('Data dan aplikasi'), [baris('cadangan', tr('Cadangan')), NET ? '' : baris('salin', tr('Salin ke tabel')), baris('versi', tr('Versi {0}', VERSI.replace(/[A-Z][a-z]+/, function (b) { return tr(b); })), window.HP ? function () { HP.rilis(); } : /^https?:$/.test(location.protocol) ? cekVersi : function () {}), baris('hapus', tr('Hapus semua'))]),
+      bagian(tr('Data dan aplikasi'), [baris('cadangan', tr('Cadangan')), NET ? '' : baris('salin', tr('Salin ke tabel')), baris('panduan', tr('Cara pakai'), bukaPanduan), baris('versi', tr('Versi {0}', VERSI.replace(/[A-Z][a-z]+/, function (b) { return tr(b); })), window.HP ? function () { HP.rilis(); } : /^https?:$/.test(location.protocol) ? cekVersi : function () {}), baris('hapus', tr('Hapus semua'))]),
       el('p', { kelas: 'kecil kosong', teks: !NET ? tr('Aplikasi ini gak punya izin internet, jadi gak bisa ngirim apa pun. Kalau kamu pencet Cari di Google atau Cek versi baru, yang kebuka browser HP-mu.') : tr('Halaman ini jalan tanpa internet. Screenshot dibaca di HP dan gak disimpan. Yang keluar cuma dua: nama toko kalau kamu pencet Cari di Google, dan baris pengeluaran ke sheet kamu sendiri kalau udah kamu sambungin.') + ' ' + tr('Kalau nyalin teksnya pakai Google Lens, gambarnya bisa kekirim ke Google.') })];
   }
   function gantiBahasa(b) { data.bahasa = b; simpan(); bahasai(); $('roti').hidden = true; gambar(); var t = document.querySelector('#bahasa [aria-checked=true]'); if (t) t.focus({ preventScroll: true }); }

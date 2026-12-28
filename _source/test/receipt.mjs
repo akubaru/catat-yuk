@@ -77,7 +77,7 @@ await ketik(DB2);ok(await cek(0),'struk kedua');await simpan();const n=(await A(
 await p.locator('#roti button').click();await jeda(200);ok((await A()).at(-1).struk==='','diurungkan');
 await p.clock.setFixedTime(new Date('2027-02-13T19:00:00+07:00'));await ketik(bank(['13/02','PLG RETAIL 0021','61,000.00']));ok(await cek(0)&&(await isi(0)).includes('Jumlahnya sama kayak struk'),'telat tiga hari: cuma diingetin');await tutup();
 // bayar tunai: gak ditandain, dan baris bank yang kebetulan sama cuma diingetin
-await ketik(TUNAI);await simpan();ok((await A()).at(-1).struk===undefined,'bayar tunai: gak nunggu bank');await ketik(bank(['10/02','PLG RETAIL 0021','51,500.00']));ok(await cek(0)&&/Jangan sampai/.test(await isi(0)),'baris bank yang kebetulan sama: diingetin, gak diputusin sendiri');await tutup();
+await ketik(TUNAI);await simpan();ok((await A()).at(-1).struk===undefined,'bayar tunai: gak nunggu bank');await ketik(bank(['10/02','PLG RETAIL 0021','51,500.00']));ok(await cek(0)&&/Kayaknya udah ada/.test(await isi(0))&&await p.locator('.perlu-dobel').count()===1,'baris bank yang kebetulan sama: ditanya, gak diputusin sendiri');await tutup();
 // kebalik: banknya duluan
 await ketik(bank(['10/02','PLG RETAIL 0021','77,000.00']));await simpan();await ketik(DEBIT.replace(/43,000/g,'77,000'));ok(!await cek(0)&&(await isi(0)).includes('Udah ada dari bank'),'struk belakangan: gak dobel');await tutup();
 // tarik tunai sejumlah sama bukan pasangannya

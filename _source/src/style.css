@@ -99,7 +99,7 @@ nav button[aria-current=page]{color:var(--utama-t)}
 nav[data-di="1"] .pil{transform:translateX(100%)}
 nav[data-di="2"] .pil{transform:translateX(200%)}
 .ciut nav .pil{width:calc(100% - 12px);transform:none}
-.ngetik nav{visibility:hidden;opacity:0}
+.ngetik nav{visibility:hidden;opacity:0;pointer-events:none}
 .ngetik:not(.ngetik-cepat) .ketik{display:none}
 .ngetik-cepat .ketik{width:var(--deret);translate:none;bottom:calc(10px + var(--papan,0px))}
 .hari{margin-top:22px;position:relative}
@@ -392,6 +392,7 @@ nav{transition:opacity var(--lama-efek),visibility var(--lama-efek)}
 .roti,.kaki{transition:bottom var(--lama-biasa) var(--pegas-biasa)}
 nav button{transition:flex-grow var(--lama-biasa) var(--pegas-biasa),opacity var(--lama-efek),visibility var(--lama-efek)}
 nav span{transition:height var(--lama-biasa) var(--pegas-biasa),opacity var(--lama-efek)}
+.ngetik nav button{transition:none}
 .kirim{transition:scale var(--lama-cepat) var(--pegas-cepat),visibility var(--lama-efek),transform var(--lama-cepat) var(--pegas-cepat)}
 .bisik{transition:grid-template-rows var(--lama-biasa) var(--pegas-biasa),opacity var(--lama-efek)}
 .setel{transition:transform var(--lama-cepat) var(--pegas-cepat)}

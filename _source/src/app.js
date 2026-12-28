@@ -1685,7 +1685,7 @@
       if (x.isi && !x.masuk) tanda.push(tr('Isi saldo. Kalau belanjanya nanti kamu catat satu-satu, lepas centangnya biar gak dobel.'));
       if (abai && ikut) { ikut = false; alasan = tr('Bukan pengeluaran'); tanda.push(tr('Dulu kamu tandain bukan pengeluaran. Kalau ini nabung, centang terus pilih tabungannya.')); }
       if (x.ketAdmin) tanda.push(x.ketAdmin); if (x.lepas) ikut = false;
-      var ditarik = !x.manual && !x.masuk && !x.gagal && !x.transfer && Urai.tunai(x.nama), dulu = ditarik && cariTunai(t.tgl, t.jml), pas = null, lawan = null, sasaran = null, ajak = '', duga = null, tanyaD = false, bank = !g.ketik && !x.manual && !x.struk;
+      var ditarik = !x.manual && !x.masuk && !x.gagal && !x.transfer && Urai.tunai(x.nama), dulu = ditarik && cariTunai(t.tgl, t.jml), pas = null, lawan = null, sasaran = null, ajak = '', duga = null, tanyaD = false, bank = !g.ketik && !x.manual && !x.struk && !x.tarikan;
       if (dulu && ikut) { ikut = false; alasan = tr('Udah pernah dicatat'); tanda.push(tr(CARA_TUNAI[dulu.cara])); }
       if (!x.manual && !x.admin) {
         var bisa = ikut && x.tanggal && !ditarik && !(x.yakin < 80), kerabat = function (k) { return k.x.tanggal && !k.jodoh && k.cek.checked && !k.x.masuk && !k.tunai && k.x.jumlah === x.jumlah; };

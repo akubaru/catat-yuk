@@ -1,25 +1,63 @@
-# catat-yuk
+# Catat Yuk
 
-Aplikasi web (PWA) buat nyatet pengeluaran dari screenshot bank, langsung di HP. Gambarnya dibaca di HP dan gak pernah dikirim ke mana-mana. Kalau mau, catatannya bisa masuk ke Google Sheet milikmu sendiri lewat Google Apps Script.
+[Bahasa Indonesia](README.id.md)
 
-## Jangan pakai akun ini buat situs GitHub Pages lain
+An expense tracker that reads your bank screenshots right on your phone. Pick a screenshot, check what it found, save. No account, no server, no ads. ("Catat yuk" is Indonesian for "let's note it down".)
 
-Akun GitHub yang nampilin aplikasi ini **cuma boleh punya satu situs Pages, yaitu catat-yuk**. Jangan nyalain Pages di repo lain, termasuk repo `<nama-akun>.github.io`, fork, dan percobaan sebentar.
+**[Open the app](https://akubaru.github.io/catat-yuk/)** in Chrome on Android, then choose *Add to Home screen* from the menu. After the first visit it works offline. The interface is in Indonesian and English.
 
-Alasannya:
+## What it does
 
-- Semua situs Pages di satu akun alamatnya `https://<nama-akun>.github.io/...`. Buat browser itu satu origin yang sama, walau nama foldernya beda.
-- Simpanan browser (localStorage, IndexedDB, cache) dibagi per origin, bukan per folder. Jadi halaman lain di akun ini bisa baca semua catatan di HP, plus alamat dan kunci sambungan ke Google Sheet.
-- Halaman lain itu gak harus jahat. Cukup pakai pustaka pihak ketiga yang kebobolan, datanya udah bisa keambil.
+- **Reads bank screenshots:** transaction history, transfers, and QRIS payments, several at once, and skips what you already logged.
+- **Scans paper receipts:** finds the paper in the photo, reads the total and the items, and matches it with the bank entry later so nothing is counted twice.
+- **Quick entry:** type `coffee 25000, parking 5000` and both are logged.
+- **Budgets:** monthly limits per category, a daily allowance, recurring bills, savings goals, cash on hand, and a comparison with the previous period.
+- **Backups:** to a file, to a passphrase-locked file, or automatically to a folder on your phone where the browser supports it.
+- **Google Sheets (optional):** send entries to a sheet in your own Google account.
 
-Butuh situs lain? Pakai akun GitHub lain, atau hosting dengan domain yang beda.
+It is made for Indonesia: amounts are in rupiah, and screenshot reading is built around Indonesian bank apps, BCA first. Other layouts may work less well.
 
-Telanjur ada situs lain yang nyala? Matiin dulu, terus jalankan `resetKunci` dan `kodeSambung` di editor Apps Script, dan sambungin ulang HP-nya. Kunci yang lama langsung gak berlaku.
+## Your data
 
-## Lisensi
+- Entries are stored in the browser on your phone. **Clearing the browser's data deletes them, so keep a backup.**
+- Images are read on the phone and never uploaded. The app doesn't keep them.
+- The page may connect only to Google Apps Script, and does so only after you connect a sheet. The browser enforces this through a Content Security Policy.
+- Searching a shop name on Google happens only when you tap it.
 
-[GPL-3.0](LICENSE). Kamu bebas pakai, ubah, dan bagiin. Kalau yang kamu bagiin itu versi ubahanmu, kodenya harus ikut dibuka dengan lisensi yang sama. Gak ada jaminan apa pun.
+Always check the result before saving. Text recognition makes mistakes, and unclear amounts are flagged.
 
-Karya orang lain yang dipakai ada di [THIRD-PARTY.md](THIRD-PARTY.md).
+## Connecting a Google Sheet
 
-Catatan buat yang ngerjain kodenya ada di [AGENTS.md](AGENTS.md).
+Follow the steps in the app under Settings. You deploy a small script in your own Google account, then connect the phone with a one-time code. Anyone without a connected phone's key is refused.
+
+## Hosting your own copy
+
+Use a GitHub account, or a domain, that hosts **nothing else** on Pages. All Pages sites of one account share the origin `https://<account>.github.io`, and browser storage is shared per origin, not per folder. Any other page there could read the entries and the key to the sheet.
+
+If another site was already live, turn it off, run `resetKunci` and then `kodeSambung` in the Apps Script editor, and reconnect the phone.
+
+## Development
+
+```sh
+cd _source
+npm ci
+npm run build
+npm test
+```
+
+`index.html` and `sw.js` in the root are build output, the source is in `_source/`. Names and comments inside the code are in Indonesian.
+
+## Contributing
+
+Pull requests are welcome. For anything bigger than a fix, open an issue first. Every pull request is reviewed before merging, so please:
+
+- keep it to one change, with all tests passing
+- add no trackers, ads, or connections to other servers
+- keep entries saved by older versions readable
+- never include real screenshots, amounts, names, or account numbers, use made-up ones
+
+## Licence
+
+[GPL-3.0](LICENSE). You may use, change, and share it. If you share a changed version, its source must be open under the same licence. There is no warranty.
+
+Work by others is listed in [THIRD-PARTY.md](THIRD-PARTY.md).

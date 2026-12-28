@@ -38,7 +38,9 @@ jobs:
       - name: Check the signature and that there is no internet permission
         run: |
           T=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          "$T/apksigner" verify --print-certs "$RUNNER_TEMP/catat-yuk-$V.apk"
+          "$T/apksigner" verify --print-certs "$RUNNER_TEMP/catat-yuk-$V.apk" | tee cert.txt
+          # Phones refuse updates signed with another key, so a wrong key must never be published.
+          grep -q "certificate SHA-256 digest: 36f9f1d485a31c5cbbc9417782e222af299c2e2e49605dfdc0a7fb827db3616f" cert.txt || { echo "Signed with the wrong key"; exit 1; }
           "$T/aapt2" dump badging "$RUNNER_TEMP/catat-yuk-$V.apk" | tee badging.txt | grep uses-permission
           grep -q "android.permission.INTERNET" badging.txt && exit 1 || true
       - name: Publish

@@ -1292,6 +1292,7 @@
   function tebakan(t) {
     if (Urai.tunai(t.nama)) return { pos: '', dari: '' };
     var o = { ingat: data.ingat, transfer: t.transfer }, g = Tebak.tebak(t.nama, o); if (g.dari !== 'ingat' && t.berita) { var b = Tebak.tebak(t.berita, { transfer: true }); if (b.nabung || nabung(b.pos)) g = b; }
+    if (t.isi && t.transfer && g.dari !== 'ingat') return { pos: '', dari: '' }; // isi saldo: belum ketauan nanti dipakai buat apa
     if (t.toko && semuaPos().indexOf(g.pos) < 0) g = Tebak.tebak(t.toko, o); // barangnya gak dikenal: ditebak dari tokonya
     return semuaPos().indexOf(g.pos) >= 0 ? g : { pos: '', dari: '', nabung: g.nabung };
   }
@@ -1682,7 +1683,7 @@
       t.pos = g0.pos; if (x.berita || x.toko) t.cat = x.berita || x.toko;
       if (x.masuk) tanda.push(x.ragu ? tr('Kayaknya uang masuk, jadi gak dicentang. Centang kalau ternyata pengeluaran.') : tr('Uang masuk, jadi gak dicentang.'));
       if (x.gagal) { ikut = false; alasan = tr('Bukan berhasil'); tanda.push(tr('Statusnya bukan berhasil, jadi gak dicentang.')); }
-      if (x.isi && !x.masuk) tanda.push(tr('Isi saldo. Kalau belanjanya nanti kamu catat satu-satu, lepas centangnya biar gak dobel.'));
+      if (x.isi && !x.masuk) tanda.push(tr('Isi saldo. Kalau belanjanya nanti kamu catat satu-satu, yang ini jangan dicatat biar gak dobel.'));
       if (abai && ikut) { ikut = false; alasan = tr('Bukan pengeluaran'); tanda.push(tr('Dulu kamu tandain bukan pengeluaran. Kalau ini nabung, centang terus pilih tabungannya.')); }
       if (x.ketAdmin) tanda.push(x.ketAdmin); if (x.lepas) ikut = false;
       var ditarik = !x.manual && !x.masuk && !x.gagal && !x.transfer && Urai.tunai(x.nama), dulu = ditarik && cariTunai(t.tgl, t.jml), pas = null, lawan = null, sasaran = null, ajak = '', duga = null, sama0 = null, tanyaD = false, bank = !g.ketik && !x.manual && !x.struk && !x.tarikan;
@@ -1737,7 +1738,7 @@
       var gb = x.foto || g; // struk: yang ditunjukin kertasnya aja, udah lurus
       if (gb.url && gb.w && x.y1 > x.y0) {
         var a = Math.max(0, x.y0 - 14), z = Math.min(gb.h, x.y1 + 14), im = el('img', { src: gb.url, alt: tr('Potongan screenshot') });
-        pot = el('button', { type: 'button', kelas: 'potong', 'aria-label': tr('Buka gambar'), on: { click: function () { lihat(gb.url, [a / gb.h, z / gb.h], pot); } } }, im); pot.style.aspectRatio = gb.w + ' / ' + (z - a); im.style.top = -(a / (z - a) * 100) + '%';
+        pot = el('button', { type: 'button', kelas: 'potong', 'aria-label': tr('Buka gambar'), on: { click: function () { lihat(gb.url, [a / gb.h, z / gb.h], pot); } } }, im); pot.style.aspectRatio = gb.w + ' / ' + (z - a); im.style.transform = 'translateY(' + -(a / gb.h * 100) + '%)';
       }
       k.el = el('div', { kelas: 'kartu' + (ikut ? '' : ' lewat') + (x.manual ? ' manual' : ' ringkas') }, x.manual ? manual ? '' : el('label', { kelas: 'pilih' }, k.cek, judul, uang) : [k.kepala, el('div', { kelas: 'bawah' }, ubah), pot, el('label', { kelas: 'pilih' }, k.cek, el('span', { teks: tr('Catat transaksi ini') }))], tanda.map(function (s) { return el('p', { kelas: 'tanda', teks: s }); }), x.mutu && !manual ? saranFoto(x.mutu, function () { return ulangi(g); }) : '', f.kotak, k.rinci ? k.rinci.el : '');
       if (ajak) tanyaJodoh(k, ajak); if (x.manual) jagaDuga(k);

@@ -458,12 +458,18 @@ var Urai = (function () {
     var KEPALA = /^\W*(aktivitas|transaksi|lainnya|transaksi\W+lainnya|jan(uari)?|feb(ruari)?|mar(et)?|apr(il)?|mei|jun[i]?|jul[i]?|agustus|september|oktober|november|desember)(\s+20\d\d)?\W*$/i;
     var STATUS = /^\W*(berhasil|sukses|gagal|ditolak|dibatalkan|batal|kedaluwarsa|kadaluarsa|pending|(dalam|sedang)\s*(di)?proses|diproses|menunggu.*)\W*$/i;
     var idx = ada.map(function (r) { return brs.indexOf(r); }), awal = idx.map(function (i) { var r = brs[i], a = brs[i - 1]; return a && !a.uang.length && !KEPALA.test(a.s) && !STATUS.test(a.s) && Math.abs(a.k[0].x0 - r.k[0].x0) < lebar * 0.05 && r.y0 - a.y1 < (r.y1 - r.y0) * 2 ? i - 1 : i; });
+    // Nama panjang turun jadi dua atau tiga baris: baris di atasnya ikut, selama serapat baris sebelahnya dan bukan punya transaksi sebelumnya.
+    awal = awal.map(function (a, n) {
+      if (a === idx[n]) return a; var batas = n ? idx[n - 1] : -1, t = brs[a].y1 - brs[a].y0;
+      for (var j = a - 1, s = 0; j > batas && s < 2; j--, s++) { var q = brs[j], w = brs[j + 1]; if (q.uang.length || KEPALA.test(q.s) || STATUS.test(q.s) || Math.abs(q.k[0].x0 - w.k[0].x0) > lebar * 0.02 || w.y0 - q.y1 > t * 1.4 || Math.abs(q.y1 - q.y0 - t) > t * 0.5) break; a = j; }
+      return a;
+    });
     return ada.map(function (r, n) {
       var i = idx[n], u = r.uang.filter(function (x) { return x.rp; })[0] || r.uang[0], kt = kotak(r, u), a = awal[n], b = n + 1 < awal.length ? awal[n + 1] : brs.length;
       var bawah = brs.slice(i + 1, b).filter(function (q) { return q.y0 - r.y1 < (r.y1 - r.y0) * 8; }), st = bawah.filter(function (q) { return STATUS.test(q.s); })[0], jenisnya = bawah.filter(function (q) { return q !== st; }).map(function (q) { return q.s; }).join(' ');
       var y0 = brs[a].y0, y1 = bawah.length ? bawah[bawah.length - 1].y1 : r.y1, d = tg.filter(function (x) { return x.y0 < y1 + 40 && x.y1 > y0 && Math.abs((x.y0 + x.y1) / 2 - (r.y0 + r.y1) / 2) < (r.y1 - r.y0) * 5; }).sort(function (p, q) { return Math.abs(p.y0 - r.y0) - Math.abs(q.y0 - r.y0); })[0];
       var tf = /\b(transfer|trf)\b/i.test(jenisnya) || RE_KE.test(jenisnya), masuk = u.arah === 'masuk' || hijau(kt) || /\b(dari|diterima|masuk|refund|cashback)\b/i.test(jenisnya);
-      return catatBank({ nama: a === i ? '' : bersihNama(brs[a].s), tanggal: d ? d.t : '', jumlah: u.n, masuk: masuk, yakin: kt ? kt.c : 90, y0: y0, y1: Math.max(y1, d ? d.y1 : 0), tunda: !!st && /pending|proses|menunggu/i.test(st.s), gagal: !!st && /gagal|tolak|batal|luwarsa|luarsa/i.test(st.s), transfer: tf, isi: /\btop\s?-?up\b|\bisi saldo\b/i.test(jenisnya) }, bankTujuan(jenisnya));
+      return catatBank({ nama: a === i ? '' : bersihNama(brs.slice(a, i).map(function (q) { return q.s; }).join(' ')), tanggal: d ? d.t : '', jumlah: u.n, masuk: masuk, yakin: kt ? kt.c : 90, y0: y0, y1: Math.max(y1, d ? d.y1 : 0), tunda: !!st && /pending|proses|menunggu/i.test(st.s), gagal: !!st && /gagal|tolak|batal|luwarsa|luarsa/i.test(st.s), transfer: tf, isi: /\btop\s?-?up\b|\bisi saldo\b/i.test(jenisnya) || (a !== i && /virtual\s*account/i.test(jenisnya) && /^\W*(ovo|go-?\s?pay|dana|shopee\s?pay|link\s?aja|i\.?saku|astrapay)\b/i.test(brs[a].s)) }, bankTujuan(jenisnya));
     });
   }
 

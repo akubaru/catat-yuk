@@ -164,7 +164,7 @@ section>.kartu:last-child,.isi-b>.kartu:last-child,.lembar-isi>.kartu{border-bot
 .kartu.ringkas>.isian label:not(.l-pos){display:none}
 .kartu.ringkas.lewat>.isian{display:none}
 .potong{display:block;border:0;padding:0;position:relative;overflow:hidden;border-radius:var(--sudut-2);background:var(--isian);margin-bottom:8px;width:100%;cursor:zoom-in}
-.potong img{position:absolute;left:0;width:100%;max-width:none}
+.potong img{position:absolute;left:0;top:0;width:100%;max-width:none}
 .pratinjau{height:200px}
 .kepala{display:grid;grid-template-columns:40px minmax(0,1fr) auto;column-gap:12px;align-items:center;width:100%;min-height:48px;padding:0;border:0;background:none;color:inherit;text-align:left;cursor:pointer;border-radius:var(--sudut-2)}
 .kepala .lambang-k{grid-row:1/3}
@@ -190,7 +190,8 @@ button.judul-b{min-height:48px;cursor:pointer;border-radius:var(--sudut-2)}
 .banyak .ringkas:not(.tahan)>:is(.bawah,.potong,.rinci,.isian,.jodoh,.tanya){display:none}
 .banyak .ringkas.lewat:not(.tahan)>.tanda{display:none}
 .banyak .tahan>.bawah{display:none}
-.banyak .ringkas.perlu-pos:not(.tahan)>.isian,.banyak .ringkas.perlu-dobel>.jodoh,.banyak .ringkas.perlu-tunai>.tanya,.banyak .ringkas.perlu-ragu>.potong{display:block}
+.banyak .ringkas.perlu-pos:not(.tahan)>.isian,.banyak .ringkas.perlu-dobel>.jodoh,.banyak .ringkas.perlu-tunai>.tanya,.banyak .ringkas:is(.perlu-pos,.perlu-dobel,.perlu-ragu,.perlu-tunai)>.potong{display:block}
+.banyak .ringkas>.potong{max-height:150px;margin-top:10px;box-shadow:0 0 0 1px var(--garis)}
 .banyak .ringkas.perlu-ragu>.tanya-r{display:flex}
 .banyak .ringkas.perlu-pos:not(.tahan):not(.pilih-lain)>.isian>.l-pos,.banyak .ringkas.perlu-pos:not(.tahan)>.isian>.bayar-t,.ringkas.perlu-pos:not(.pilih-lain) .cari-g,.pilih-lain .cip .lain{display:none}
 .cip>p{margin:0;font-size:var(--tulis-2);color:var(--tinta)}

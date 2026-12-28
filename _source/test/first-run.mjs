@@ -1,4 +1,4 @@
-import { HAL, S, TMP, CHROME, setel, keTab } from './helpers.mjs';
+import { HAL, S, TMP, CHROME, setel, keTab, bukaK, lipatan } from './helpers.mjs';
 import { chromium, devices } from 'playwright'; import fs from 'fs';
 const F=HAL;let g=0;const ok=(c,m)=>{if(!c)g++;console.log(c?'ok  ':'GAGAL',m)};
 const br=await chromium.launch({executablePath:CHROME,args:['--no-sandbox']});
@@ -8,7 +8,7 @@ await Promise.all([(async()=>{ // penampil gambar
  const p=await hal();await p.screenshot({path:S+'n1.png'});
  const [fc]=await Promise.all([p.waitForEvent('filechooser'),p.locator('.pilih-g').first().tap()]);ok(fc.isMultiple(),'tombol pilih screenshot buka pemilih');await fc.setFiles(['test/samples/01-mbca.png','test/samples/06-qrisB.png']);
  await p.waitForTimeout(400);await p.screenshot({path:S+'n2.png'});await p.waitForSelector(cek,{timeout:60000});await p.waitForTimeout(700);await p.screenshot({path:S+'n3.png'});
- await p.locator('.potong').nth(3).tap();await p.waitForSelector('#lihat .lihat-b img');await p.waitForTimeout(900);await p.screenshot({path:S+'n4.png'});
+ await lipatan(p);await bukaK(p,p.locator('.kartu[data-no="3"]'));await p.locator('.kartu[data-no="3"] .potong').tap();await p.waitForSelector('#lihat .lihat-b img');await p.waitForTimeout(900);await p.screenshot({path:S+'n4.png'});
  const w=()=>p.locator('.lihat-b').evaluate(e=>Math.round(e.offsetWidth));const w0=await w();
  const s=await p.locator('.sorot').boundingBox(),v=p.viewportSize();ok(s.y>=0&&s.y+s.height<=v.height,'bagian yang ditekan kelihatan dan disorot');
  await p.touchscreen.tap(200,300);await p.waitForTimeout(600);ok(await w()==w0,'sekali ketuk gak ngapa-ngapain');
@@ -18,7 +18,7 @@ await Promise.all([(async()=>{ // penampil gambar
  await t('touchStart',[[180,400],[230,400]]);for(let i=1;i<=8;i++)await t('touchMove',[[180-i*8,400],[230+i*8,400]]);await t('touchEnd',[]);await p.waitForTimeout(200);ok(await w()>w0*2,'cubit ngegedein ke '+await w());ok(await p.evaluate(()=>visualViewport.scale)==1,'halamannya sendiri gak ikut ke-zoom');
  await p.click('[aria-label=Kecilin]');await p.waitForTimeout(400);
  await p.goBack();await p.waitForSelector('#lihat',{state:'hidden'});ok(await p.locator('#lembar').isVisible()&&await p.locator('.kartu').count()==8,'tombol balik HP nutup gambar, hasil baca masih ada');
- await p.locator('.potong').first().tap();await p.waitForTimeout(500);await p.locator('.alat >> text=Tutup').tap();await p.waitForSelector('#lihat',{state:'hidden'});ok(await p.locator('#lembar').isVisible(),'tombol Tutup juga');
+ await p.locator('.kartu[data-no="3"] .potong').tap();await p.waitForTimeout(500);await p.locator('.alat >> text=Tutup').tap();await p.waitForSelector('#lihat',{state:'hidden'});ok(await p.locator('#lembar').isVisible(),'tombol Tutup juga');
  await p.waitForTimeout(200);await p.click('.kaki button');await p.waitForSelector('#lembar',{state:'hidden'});await p.waitForTimeout(900);ok(await p.locator('.trx').count()==8,'tersimpan 8');await p.screenshot({path:S+'n6.png'});ok(p.url()==F,'gak pindah halaman');
  await keTab(p,'Ringkasan');await p.waitForTimeout(700);await p.screenshot({path:S+'n7.png'});await keTab(p,'Setelan');await p.waitForTimeout(600);
  await setel(p,'warna');await p.click('[aria-label=Ungu]');ok(await p.evaluate(()=>document.documentElement.style.getPropertyValue('--h'))=='300','ganti warna');

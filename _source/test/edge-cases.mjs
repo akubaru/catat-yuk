@@ -16,7 +16,7 @@ await Promise.all([(async()=>{
  const p=await hal(null,{colorScheme:'dark',viewport:{width:320,height:640}});await p.setInputFiles('#berkas','test/samples/22-mybca-dark.png');await p.waitForSelector('text=Baca gambar');await p.click('text=Batal');await p.waitForTimeout(500);ok(await p.locator('#lembar').isHidden(),'batal');
  await p.setInputFiles('#berkas',['test/samples/22-mybca-dark.png','test/samples/14-transfer.png']);await p.waitForSelector('h1:text-is("Cek dulu")',{timeout:90000});ok(await p.locator('.kartu').count()==10,'habis batal bisa baca lagi: '+await p.locator('.kartu').count());ok(await p.locator('.kartu',{hasText:'Biaya admin transfer'}).count()==1,'biaya transfer jadi baris sendiri');await p.waitForTimeout(400);await p.screenshot({path:S+'10-gelap.png'});
  ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.getElementById('lembar').scrollWidth<=innerWidth),'gak melebar di layar 320');
- await p.locator('.kartu.ringkas >> text=Ubah').first().click();await p.screenshot({path:S+'11-ubah.png'});await p.locator('select[aria-label="Cara baca gambar 2"]').selectOption('daftar');ok(await p.locator('.kartu').count()>=9,'ganti cara baca');
+ await p.locator('.kartu.ringkas .kepala').first().click();await p.screenshot({path:S+'11-ubah.png'});await p.locator('select[aria-label="Cara baca gambar 2"]').selectOption('daftar');ok(await p.locator('.kartu').count()>=9,'ganti cara baca');
  await p.click('.kaki button');await keTab(p,'Ringkasan');await p.screenshot({path:S+'12-ringkas.png'});
 })()]);
 await br.close();console.log(g?'ADA GAGAL':'semua lolos');

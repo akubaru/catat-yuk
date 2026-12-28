@@ -1,9 +1,9 @@
-import { HAL, S, TMP, CHROME } from './helpers.mjs';
+import { HAL, S, TMP, CHROME, bukaK, lipatan } from './helpers.mjs';
 import fs from 'fs';import { chromium, devices } from 'playwright';
 const F=HAL;let g=0;const ok=(c,m)=>{if(!c)g++;console.log(c?'ok  ':'GAGAL',m)};
 const br=await chromium.launch({executablePath:CHROME,args:['--no-sandbox']});const c=await br.newContext({...devices['Pixel 7'],locale:'id-ID',timezoneId:'Asia/Jakarta'});await c.clock.setFixedTime(new Date('2026-12-26T13:10:00+07:00'));
 const p=await c.newPage();p.on('pageerror',e=>ok(false,'error '+e.message));p.on('console',m=>{if(m.type()=='error')ok(false,m.text())});p.on('dialog',d=>d.accept());
-const tun=()=>p.waitForSelector('#lembar',{state:'hidden'}),k=i=>p.locator('.kartu').nth(i),kaki=()=>p.locator('.kaki button').textContent();
+const tun=()=>p.waitForSelector('#lembar',{state:'hidden'}),k=i=>p.locator('.kartu[data-no=\"'+i+'\"]'),kaki=()=>p.locator('.kaki button').textContent();
 const isi=async t=>{await p.fill('#cepat',t);await p.click('#kirim');await p.waitForTimeout(400)};
 // HP yang banknya udah dipilih BCA. Yang belum milih dites di settings.mjs.
 await p.addInitScript(()=>{const k='catatan-pengeluaran-v1';if(!localStorage.getItem(k))localStorage.setItem(k,JSON.stringify({v:1,trx:[],bank:'BCA'}))});
@@ -13,7 +13,7 @@ await isi(M.join('\n'));ok(await p.locator('text=Tambah biaya admin').count()==2
 await k(0).locator('.isi-t',{hasText:'Tabungan anak'}).click();ok(await p.locator('text=Tambah biaya admin').count()==2,'tombol tetep ada habis milih pos');
 await k(0).locator('text=Tambah biaya admin').click();await p.waitForTimeout(200);
 ok(await p.locator('.kartu').count()==3&&await k(1).locator('select').inputValue()=='Hiburan & pribadi','jadi baris sendiri di bawah transfernya, pos Hiburan & pribadi');
-ok((await kaki()).includes('nabung Rp720.000')||(await kaki()).includes('Rp2.500'),await kaki());
+{const j=await p.locator('.lembar-isi>.kecil').first().textContent();ok(j.includes('nabung Rp720.000')||j.includes('Rp2.500'),j)}
 await k(0).scrollIntoViewIfNeeded();await p.screenshot({path:S+'admin.png'});
 await k(2).locator('text=Bukan pengeluaran').first().click().catch(()=>{});await k(2).locator('text=Tambah biaya admin').click();await p.waitForTimeout(200);
 await p.click('.kaki button');await tun();const d=await p.locator('.trx').allTextContents();console.log(d);
@@ -45,9 +45,9 @@ ok(await cek(0)&&await cek(1),'dua transfer di tanggal yang sama, dua-duanya dic
 ok((await k(1).textContent()).includes('ke BRI')&&(await k(3).textContent()).includes('ke BNI'),'letaknya di bawah transfernya masing-masing');
 ok(await by().nth(0).locator('select').inputValue()=='Hiburan & pribadi'&&await by().nth(0).locator('.jml').inputValue()=='2.500','pos dan nominalnya');
 ok(await p.locator('text=Tambah biaya admin').count()==1,'tombol lama cuma di yang banknya gak pasti');
-await k(1).scrollIntoViewIfNeeded();await p.screenshot({path:S+'admin-otomatis.png'});
-await by().nth(1).locator('text=Ubah').first().click();await by().nth(1).locator('.jml').fill('6500');ok((await by().nth(1).textContent()).includes('6.500'),'nominal biaya bisa diubah');
-await k(0).locator('text=Ubah').first().click();await k(0).locator('input[type=date]').fill('2026-12-24');await k(0).locator('input[type=date]').dispatchEvent('change');ok(await by().nth(0).locator('input[type=date]').inputValue()=='2026-12-24','tanggal transfer diubah, biayanya ikut');await k(0).locator('input[type=date]').fill('2026-12-26');await k(0).locator('input[type=date]').dispatchEvent('change');
+await k(0).scrollIntoViewIfNeeded();await p.screenshot({path:S+'admin-otomatis.png'});
+await bukaK(p,by().nth(1));await by().nth(1).locator('.jml').fill('6500');ok((await by().nth(1).textContent()).includes('6.500'),'nominal biaya bisa diubah');
+await bukaK(p,k(0));await k(0).locator('input[type=date]').fill('2026-12-24');await k(0).locator('input[type=date]').dispatchEvent('change');ok(await by().nth(0).locator('input[type=date]').inputValue()=='2026-12-24','tanggal transfer diubah, biayanya ikut');await k(0).locator('input[type=date]').fill('2026-12-26');await k(0).locator('input[type=date]').dispatchEvent('change');
 await p.click('.kaki button');await tun();ok(await p.locator('.trx',{hasText:'Biaya admin transfer'}).count()==2,'dua biaya kesimpen');
 await baca(g1);ok(await by().count()==2&&!await cek(0)&&!await cek(1),'screenshot yang sama dibaca lagi: biaya gak dicentang');p.once('dialog',()=>{});await p.goBack();await tun();
 await p.reload();await baca(g2);ok(await by().count()==3&&await cek(0)&&!await cek(1)&&!await cek(2),'screenshot tumpang tindih: cuma transfer baru yang dapet biaya');await p.goBack();await tun();

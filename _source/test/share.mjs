@@ -13,7 +13,7 @@ const titipan=()=>p.evaluate(()=>caches.has('bagikan')),tun=()=>p.waitForSelecto
 await c.setOffline(true);
 await bagi(['test/samples/06-qrisB.png']);await cek();const n=await p.locator('.kartu').count();ok(n>=1,'satu gambar kebaca, tanpa internet: '+n);await bersih('satu gambar');await p.screenshot({path:S+'g1.png'});
 await p.click('.kaki button');await tun();ok(await p.locator('.trx').count()==n,'kesimpen');await p.reload();await p.waitForSelector('.trx');await p.waitForTimeout(500);ok(await p.locator('#lembar').isHidden(),'dimuat ulang: gak kebaca dua kali');
-await bagi(['test/samples/06-qrisB.png','test/samples/04-ewallet.png']);await cek();ok(await p.locator('.kartu').count()==n+8,'dua gambar sekaligus '+await p.locator('.kartu').count());ok(!await p.locator('.kartu input[type=checkbox]').first().isChecked(),'yang udah dicatat gak dicentang lagi');await bersih('dua gambar');
+await bagi(['test/samples/06-qrisB.png','test/samples/04-ewallet.png']);await cek();ok(await p.locator('.kartu').count()==n+8,'dua gambar sekaligus '+await p.locator('.kartu').count());ok(!await p.locator('.kartu[data-no="0"] input[type=checkbox]').isChecked(),'yang udah dicatat gak dicentang lagi');await bersih('dua gambar');
 await p.goBack();await tun();ok(await p.locator('.trx').count()==n&&p.url()==HAL,'tombol balik: nutup lembar, tetep di app');
 // bukan gambar, kosong, dan titipan yang gagal
 await bagi([{name:'rusak.png',mimeType:'image/png',buffer:Buffer.from('bukan gambar')}]);await p.waitForSelector('text=gak bisa dibuka sebagai gambar');ok(true,'gambar rusak: dikasih tau');await p.goBack();await tun();

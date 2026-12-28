@@ -144,7 +144,7 @@
     var kotor = function (k) { return k === '__proto__' || k === 'constructor' || k === 'prototype'; };
     o.trx.forEach(function (t) {
       if (!t || typeof t !== 'object' || !/^\d{4}-\d\d-\d\d$/.test(t.tgl) || isNaN(dariIso(t.tgl)) || !(+t.jml > 0) || +t.jml > 1e12) return;
-      h.trx.push({ id: teks(t.id, 40) || acak(), nama: teks(t.nama, 200), tgl: t.tgl, pos: teks(t.pos, 60), jml: Math.round(+t.jml), cat: teks(t.cat, 500), ubah: +t.ubah || 0, salin: !!t.salin, kirim: !!t.kirim, kw: +t.kw || 0 }); if (typeof t.utk === 'string') h.trx[h.trx.length - 1].utk = t.utk.slice(0, 220); if (typeof t.struk === 'string') h.trx[h.trx.length - 1].struk = t.struk.slice(0, 200); if (t.dompet === true) h.trx[h.trx.length - 1].dompet = true; if (Array.isArray(t.brg)) { var br = rapiBrg(t.brg); if (br.length) { h.trx[h.trx.length - 1].brg = br; if (+t.pot > 0 && +t.pot < 1e12) h.trx[h.trx.length - 1].pot = Math.round(+t.pot); } } if (typeof t.kid === 'string' && t.kid) h.trx[h.trx.length - 1].kid = t.kid.slice(0, 40); if (typeof t.ks === 'string') { h.trx[h.trx.length - 1].ks = t.ks.slice(0, 200); h.trx[h.trx.length - 1].cs = teks(t.cs, 500); }
+      h.trx.push({ id: teks(t.id, 40) || acak(), nama: teks(t.nama, 200), tgl: t.tgl, pos: teks(t.pos, 60), jml: Math.round(+t.jml), cat: teks(t.cat, 500), ubah: +t.ubah || 0, salin: !!t.salin, kirim: !!t.kirim, kw: +t.kw || 0 }); if (typeof t.utk === 'string') h.trx[h.trx.length - 1].utk = t.utk.slice(0, 220); if (typeof t.struk === 'string') h.trx[h.trx.length - 1].struk = t.struk.slice(0, 200); if (t.dompet === true) h.trx[h.trx.length - 1].dompet = true; if (t.bank === true) h.trx[h.trx.length - 1].bank = true; if (Array.isArray(t.brg)) { var br = rapiBrg(t.brg); if (br.length) { h.trx[h.trx.length - 1].brg = br; if (+t.pot > 0 && +t.pot < 1e12) h.trx[h.trx.length - 1].pot = Math.round(+t.pot); } } if (typeof t.kid === 'string' && t.kid) h.trx[h.trx.length - 1].kid = t.kid.slice(0, 40); if (typeof t.ks === 'string') { h.trx[h.trx.length - 1].ks = t.ks.slice(0, 200); h.trx[h.trx.length - 1].cs = teks(t.cs, 500); }
     });
     for (var k in o.anggaran || {}) if (!kotor(k) && +o.anggaran[k] > 0) h.anggaran[k.slice(0, 60)] = Math.round(+o.anggaran[k]);
     for (k in o.target || {}) if (!kotor(k) && +o.target[k] > 0) h.target[k.slice(0, 60)] = Math.round(+o.target[k]);
@@ -1601,17 +1601,70 @@
     var ada = data.trx.filter(function (t) { return typeof t.struk === 'string' && t.jml === x.jumlah && dipakai.indexOf(t.id) < 0 && dekat(t.tgl, x.tanggal, 1); });
     return ada.filter(function (t) { return t.struk && mirip(t.struk, x.nama || '-'); })[0] || ada.filter(function (t) { return !t.struk; }).sort(function (a, b) { return bedaHari(a.tgl, x.tanggal) - bedaHari(b.tgl, x.tanggal); })[0];
   }
+  // Kayaknya udah dicatat: jumlahnya sama, tanggalnya hari itu atau selisih sehari. bank: barisnya dari mutasi. kontan: dibayar tunai.
+  // Yang selisih sehari gak ditanya kalau dua-duanya dari mutasi, atau memang belanja rutin (nama dan jumlah yang sama di dua hari atau lebih).
+  function cariDuga(x, bank, kontan, struk) {
+    if (!(x.jml > 0) || !x.tgl) return null;
+    var rutin = function (d) { var h = {}; data.trx.forEach(function (t) { if (t.jml === d.jml && mirip(t.nama, d.nama)) h[t.tgl] = 1; }); return Object.keys(h).length > 1; };
+    return data.trx.filter(function (d) {
+      if (d.jml !== x.jml || Urai.tunai(d.nama) || (bank && (d.dompet || d.struk)) || (kontan && d.bank)) return false;
+      // Dua-duanya ditulis sendiri: namanya harus mirip juga. Nama di bank dan di struk sering beda, jadi gak dipakai.
+      if (!bank && !struk && !d.bank && typeof d.struk !== 'string' && !mirip(d.nama, x.nama)) return false;
+      var n = Math.abs(bedaHari(d.tgl, x.tgl)); return !n || (n === 1 && !(bank && d.bank) && !rutin(d));
+    }).sort(function (a, b) { var v = function (d) { return (d.tgl === x.tgl ? 0 : 2) + (mirip(d.nama, x.nama) ? 0 : 1); }; return v(a) - v(b); })[0] || null;
+  }
   function tinjau(grup, beres) {
-    var kartu = [], borongP = pilihPos(''), borong = el('div', { kelas: 'borong', hidden: true }, el('b'), borongP), wadah = el('div'), simpanTb = tb('', 'utama besar', simpanSemua), manual = grup.length === 1 && grup[0].item.length === 1 && grup[0].item[0].manual;
+    var kartu = [], borongP = pilihPos(''), borong = el('div', { kelas: 'borong', hidden: true }, el('b'), borongP), wadah = el('div', { kelas: 'tinjau' }), atas = el('div'), bawah = el('div'), ringkasan = el('p', { kelas: 'kecil', role: 'status', hidden: true }), lipatan = false, total = '', B = {}, simpanTb = tb('', 'utama besar', simpanSemua), manual = grup.length === 1 && grup[0].item.length === 1 && grup[0].item[0].manual;
     borongP.firstChild.textContent = tr('Isi sekaligus'); borongP.setAttribute('aria-label', tr('Isi semua yang belum ada pos'));
     borongP.addEventListener('change', function () { var v = borongP.value, ks = kartu.filter(function (k) { return k.cek.checked && belumPos(k); }); borongP.value = ''; ks.forEach(function (k) { k.f.pos.value = v; k.f.disentuh = true; k.dari = ''; k.segarPos(); }); hitung(); roti(tr('{0} baris diisi {1}.', ks.length, namaPos(v)), tr('Urungkan'), function () { ks.forEach(function (k) { k.f.pos.value = ''; k.f.disentuh = false; k.segarPos(); }); hitung(); }); });
     function dompet() { return kartu.filter(function (k) { return k.tunai && k.tunai.cara === 'dompet'; }); }
     function cocokan() { return kartu.filter(function (k) { return k.sasaran && !k.cek.checked; }); }
     // Tarik tunai yang belum dijawab gak ikut diisi sekaligus, soalnya pertanyaannya beda.
     function belumPos(k) { return !k.f.pos.value && !(k.tunai && k.tunai.cara !== 'pos'); }
-    function hitung() { var p = kartu.filter(function (k) { return k.cek.checked; }); simpanTb.textContent = !p.length && (dompet().length || cocokan().length) ? tr('Selesai') : p.length ? tr('Simpan {0} catatan, {1}', p.length, dua(p.map(function (k) { return { jml: k.tunai && k.tunai.cara === 'rinci' ? k.tunai.total() : nilai(k.f.jml), pos: k.f.pos.value }; }))) : tr('Pilih catatan dulu'); simpanTb.disabled = !p.length && !dompet().length && !cocokan().length;
-      var ks = p.filter(belumPos); borong.hidden = manual || ks.length < 2; if (!borong.hidden) borong.firstChild.textContent = tr('{0} belum ketebak posnya', ks.length);
+    function hitung() { var p = kartu.filter(function (k) { return k.cek.checked; }); simpanTb.textContent = !p.length && (dompet().length || cocokan().length || samaAja()) ? tr('Selesai') : p.length ? kartu.length === 1 ? tr('Simpan') : tr('Simpan {0} catatan', p.length) : tr('Pilih catatan dulu');
+      total = p.length ? dua(p.map(function (k) { return { jml: k.tunai && k.tunai.cara === 'rinci' ? k.tunai.total() : nilai(k.f.jml), pos: k.f.pos.value }; })) : ''; simpanTb.disabled = !p.length && !dompet().length && !cocokan().length && !samaAja();
+      var ks = p.filter(belumPos); borong.hidden = manual || ks.length < (borong.hidden ? 5 : 2); if (!borong.hidden) borong.firstChild.textContent = tr('{0} belum ketebak posnya', ks.length); tata();
     }
+    function samaAja() { return kartu.some(function (k) { return k.duga && k.jawab && !k.cek.checked; }); }
+    function belumJawab(k) { return !!k.tanyaD && !k.jawab && k.cek.checked; }
+    // Satu kartu satu pertanyaan. Balikannya nama pertanyaannya, atau kosong kalau udah beres.
+    function perlu(k, satu) {
+      if (k.x.manual || !k.cek.checked) return '';
+      return k.tunai && k.tunai.cara !== 'pos' ? 'tunai' : belumJawab(k) ? 'dobel' : k.ragu && !k.lihat && !satu ? 'ragu' : !k.f.pos.value ? 'pos' : '';
+    }
+    // Kartunya dibagi tiga: perlu dicek, udah beres, gak dicatat. Yang lagi kebuka gak dipindah, biar gak lari dari jari.
+    function tata() {
+      var ks = kartu.filter(function (k) { return !k.x.manual; }), satu = ks.length === 1, n = { perlu: 0, beres: 0, lewat: 0 }, isi = { perlu: [], beres: [], lewat: [] };
+      ks.forEach(function (k, i) {
+        var q = perlu(k, satu), s = q ? 'perlu' : k.cek.checked ? 'beres' : 'lewat'; n[s]++; k.el.dataset.no = i;
+        if (!((k.buka || k.tahan) && k.sek)) k.sek = s; isi[k.sek].push(k);
+        ['tunai', 'dobel', 'ragu', 'pos'].forEach(function (a) { k.el.classList.toggle('perlu-' + a, a === q); }); k.el.classList.toggle('ringkas', !k.buka); k.el.classList.toggle('tahan', !!k.tahan); k.kepala.setAttribute('aria-expanded', String(!!k.buka)); k.segar(q);
+      });
+      wadah.classList.toggle('satu', satu); wadah.classList.toggle('banyak', !satu);
+      var pindah = ks.some(function (k) { return k.el.parentNode !== B[k.sek].isi; }), dulu = pindah && ks.map(function (k) { return k.el.isConnected && k.el.offsetParent ? k.el.getBoundingClientRect().top : null; });
+      ['perlu', 'beres', 'lewat'].forEach(function (s) {
+        var t = B[s], a = isi[s].map(function (k) { return k.el; }); Array.from(t.isi.children).forEach(function (e) { if (a.indexOf(e) < 0 && !kartu.some(function (k) { return k.el === e; })) e.remove(); });
+        a.forEach(function (e, i) { if (t.isi.children[i] !== e) t.isi.insertBefore(e, t.isi.children[i] || null); });
+      });
+      ['perlu', 'beres', 'lewat'].forEach(function (s) { var t = B[s]; t.el.hidden = !t.isi.children.length; t.n.textContent = s === 'perlu' ? n.perlu ? tr('{0} lagi', n.perlu) : '' : String(isi[s].length); });
+      var buka = lipatan || satu || !(isi.perlu.length + isi.beres.length); B.lewat.isi.hidden = !buka; B.lewat.judul.setAttribute('aria-expanded', String(buka));
+      ringkasan.hidden = satu || !ks.length;
+      var kabar = n.perlu ? tr('{0} dibaca, {1} perlu jawabanmu.', ks.length, n.perlu) : tr('{0} dibaca, semuanya beres. Pencet barisnya kalau mau ubah.', ks.length), jml = total ? tr('Yang dicatat {0}.', total) : '';
+      if (ringkasan.dataset.isi !== kabar + jml) { ringkasan.dataset.isi = kabar + jml; ringkasan.replaceChildren(kabar, jml ? el('b', { teks: jml }) : ''); }
+      if (pindah) ks.forEach(function (k, i) { if (dulu[i] === null || !k.el.offsetParent) return; var d = dulu[i] - k.el.getBoundingClientRect().top, m = innerHeight; if (Math.abs(d) > 1) gerak(k.el, [{ transform: 'translateY(' + Math.max(-m, Math.min(m, d)) + 'px)' }, { transform: 'none' }], 'biasa'); });
+    }
+    function bukaKartu(k, mau) {
+      if (k.buka === mau) return; var h = k.el.offsetHeight; k.buka = mau; k.tahan = false; if (mau) k.lihat = true; tata(); if (!k.el.offsetParent) return;
+      k.el.classList.add('gerak'); gerak(k.el, [{ height: h + 'px' }, { height: k.el.offsetHeight + 'px' }], 'biasa').then(function () { k.el.classList.remove('gerak'); });
+    }
+    // Habis dijawab, fokusnya ke pertanyaan berikutnya, jadi keyboard dan pembaca layar gak balik ke awal.
+    function lanjut() { tutupRoti(); var k = kartu.filter(function (o) { return o.el.className.indexOf('perlu-') >= 0; })[0]; (k ? k.kepala : simpanTb).focus({ preventScroll: true }); }
+    [['perlu', 'Perlu dicek'], ['beres', 'Udah beres'], ['lewat', 'Gak dicatat']].forEach(function (a) {
+      var t = B[a[0]] = { n: el('span'), isi: el('div', { kelas: 'isi-b' }) }, l = a[0] === 'lewat';
+      t.judul = l ? el('button', { type: 'button', kelas: 'judul-b', on: { click: function () { lipatan = !lipatan; tata(); } } }, el('span', { teks: tr(a[1]) }), t.n, ikon('bawah')) : el('h2', { kelas: 'judul-b' }, el('span', { teks: tr(a[1]) }), t.n);
+      t.el = el('section', { kelas: 'bagian ' + a[0], hidden: true }, t.judul, t.isi);
+    });
+    wadah.append(atas, B.perlu.el, B.beres.el, B.lewat.el, bawah);
     // Biaya admin transfer dicatat jadi baris sendiri, biar nominal transfernya tetep dan posnya bener.
     // utk: biaya ini punya transfer yang mana, biar dua transfer di tanggal yang sama gak dikira dobel.
     function tambahAdmin(k, jml, sendiri) {
@@ -1622,19 +1675,18 @@
         var bebas = lama.concat(layar.map(function (o) { return o.x; })).filter(function (d) { return !d.utk; }).length; lepas = punya || k.kembar || bebas > 0;
         ket = punya ? tr('Biaya transfer ini udah pernah dicatat, jadi gak dicentang.') : k.kembar ? tr('Transfernya udah pernah dicatat, jadi biayanya gak dicentang. Centang kalau biayanya belum.') : bebas ? tr('Tanggal itu udah ada {0} biaya admin yang dicatat. Centang kalau ini transfer yang beda.', bebas) : k.x.biaya ? '' : tr('Otomatis, soalnya transfernya ke {0}. Kalau gratis lepas centangnya, kalau beda pencet Ubah.', k.x.bank ? tr('bank {0}', k.x.bank) : tr('bank lain'));
       } else if (lama.length + layar.length) ket = tr('Tanggal itu udah ada {0} biaya admin yang dicatat.', lama.length + layar.length);
-      bikin({ nama: 'Biaya admin transfer' + (k.luar && k.x.bank ? ' ke ' + k.x.bank : ''), tanggal: h, jumlah: jml, masuk: false, yakin: 99, admin: true, ketAdmin: ket, lepas: lepas, utk: utk }, k.g, { append: function (e) { k.el.after(e); } });
-      k.anak = kartu[kartu.length - 1]; hitung();
+      bikin({ nama: 'Biaya admin transfer' + (k.luar && k.x.bank ? ' ke ' + k.x.bank : ''), tanggal: h, jumlah: jml, masuk: false, yakin: 99, admin: true, ketAdmin: ket, lepas: lepas, utk: utk }, k.g, k); k.anak = kartu[kartu.indexOf(k) + 1]; hitung();
     }
-    function bikin(x, g, taruh) {
-      var hari = iso(new Date()), t = { nama: x.nama, tgl: x.tanggal || hari, jml: x.jumlah, pos: '', cat: '', tawarTunai: !x.tarikan && !x.admin && !!(x.manual || x.struk || (g.ketik && !Urai.tunai(x.nama))), dompet: !!x.dompet || (!!x.kontan && saldoTunai() >= x.jumlah) }, tanda = [], ikut = !x.masuk, abai = !!Tebak.dariIngatan(x.nama, data.abaikan, true), kembar = false, g0 = x.manual ? { pos: '', dari: '' } : tebakan(x);
+    function bikin(x, g, habis) { // habis: ditaruh persis sesudah kartu ini
+      var hari = iso(new Date()), t = { nama: x.nama, tgl: x.tanggal || hari, jml: x.jumlah, pos: '', cat: '', tawarTunai: !x.tarikan && !x.admin && !!(x.manual || x.struk || (g.ketik && !Urai.tunai(x.nama))), dompet: !!x.dompet || (!!x.kontan && saldoTunai() >= x.jumlah) }, tanda = [], alasan = x.masuk ? tr('Uang masuk') : '', ikut = !x.masuk, abai = !!Tebak.dariIngatan(x.nama, data.abaikan, true), kembar = false, g0 = x.manual ? { pos: '', dari: '' } : tebakan(x);
       t.pos = g0.pos; if (x.berita || x.toko) t.cat = x.berita || x.toko;
       if (x.masuk) tanda.push(x.ragu ? tr('Kayaknya uang masuk, jadi gak dicentang. Centang kalau ternyata pengeluaran.') : tr('Uang masuk, jadi gak dicentang.'));
-      if (x.gagal) { ikut = false; tanda.push(tr('Statusnya bukan berhasil, jadi gak dicentang.')); }
+      if (x.gagal) { ikut = false; alasan = tr('Bukan berhasil'); tanda.push(tr('Statusnya bukan berhasil, jadi gak dicentang.')); }
       if (x.isi && !x.masuk) tanda.push(tr('Isi saldo. Kalau belanjanya nanti kamu catat satu-satu, lepas centangnya biar gak dobel.'));
-      if (abai && ikut) { ikut = false; tanda.push(tr('Dulu kamu tandain bukan pengeluaran. Kalau ini nabung, centang terus pilih tabungannya.')); }
+      if (abai && ikut) { ikut = false; alasan = tr('Bukan pengeluaran'); tanda.push(tr('Dulu kamu tandain bukan pengeluaran. Kalau ini nabung, centang terus pilih tabungannya.')); }
       if (x.ketAdmin) tanda.push(x.ketAdmin); if (x.lepas) ikut = false;
-      var ditarik = !x.manual && !x.masuk && !x.gagal && !x.transfer && Urai.tunai(x.nama), dulu = ditarik && cariTunai(t.tgl, t.jml), pas = null, lawan = null, sasaran = null, ajak = '';
-      if (dulu && ikut) { ikut = false; tanda.push(tr(CARA_TUNAI[dulu.cara])); }
+      var ditarik = !x.manual && !x.masuk && !x.gagal && !x.transfer && Urai.tunai(x.nama), dulu = ditarik && cariTunai(t.tgl, t.jml), pas = null, lawan = null, sasaran = null, ajak = '', duga = null, tanyaD = false, bank = !g.ketik && !x.manual && !x.struk;
+      if (dulu && ikut) { ikut = false; alasan = tr('Udah pernah dicatat'); tanda.push(tr(CARA_TUNAI[dulu.cara])); }
       if (!x.manual && !x.admin) {
         var bisa = ikut && x.tanggal && !ditarik && !(x.yakin < 80), kerabat = function (k) { return k.x.tanggal && !k.jodoh && k.cek.checked && !k.x.masuk && !k.tunai && k.x.jumlah === x.jumlah; };
         // Bayar tunai yang ada kembaliannya gak bakal muncul di bank, jadi gak dicocokin sendiri.
@@ -1647,19 +1699,28 @@
           if (!pas) lawan = kartu.filter(function (k) { return k.x.struk && !k.x.kontan && kerabat(k) && dekat(k.x.tanggal, t.tgl, 1); })[0];
           if (pas && pas.struk) { ikut = false; tanda.push(tr('Cocok sama struk "{0}", jadi gak dicentang. Kalau ini belanja lain, centang.', pas.nama || tr('Tanpa keterangan'))); }
           else if (pas || lawan) { ikut = false; sasaran = pas; ajak = tr('Cocok sama struk "{0}" tanggal {1}.', (pas || lawan.x).nama || tr('Tanpa keterangan'), tglPendek(dariIso(pas ? pas.tgl : lawan.x.tanggal))); }
-          else { var telat = data.trx.filter(function (d) { return d.struk === '' && d.jml === t.jml && dekat(d.tgl, t.tgl, 3) && !kartu.some(function (k) { return k.struk === d; }); })[0]; if (telat) { sasaran = telat; ajak = tr('Jumlahnya sama kayak struk "{0}" tanggal {1}. Belanjaan yang sama?', telat.nama || tr('Tanpa keterangan'), tglPendek(dariIso(telat.tgl))); } }
+          else { var telat = data.trx.filter(function (d) { return d.struk === '' && d.jml === t.jml && dekat(d.tgl, t.tgl, 3) && !kartu.some(function (k) { return k.struk === d; }); })[0]; if (telat) { sasaran = telat; tanyaD = true; ajak = tr('Jumlahnya sama kayak struk "{0}" tanggal {1}. Belanjaan yang sama?', telat.nama || tr('Tanpa keterangan'), tglPendek(dariIso(telat.tgl))); } }
         }
-        if (lawan) lawan.jodoh = true;
-        var kem = pas || lawan ? [] : data.trx.filter(function (d) { return d.tgl === t.tgl && d.jml === t.jml && !kartu.some(function (k) { return k.g === g && k.struk === d; }); }), sama = kem.filter(function (d) { return mirip(d.nama, t.nama) || (x.toko && typeof d.struk === 'string' && (mirip(d.cat || '-', x.toko) || barangSama(d.brg, x.barang))); })[0];
+        if (lawan) lawan.jodoh = true; if ((pas || lawan) && !tanyaD) alasan = tr('Cocok sama "{0}"', (pas || lawan.x).nama || tr('Tanpa keterangan'));
+        var kem = pas || lawan ? [] : data.trx.filter(function (d) { return d.tgl === t.tgl && d.jml === t.jml && !kartu.some(function (k) { return k.g === g && k.struk === d; }); }), sama = kem.filter(function (d) { return mirip(d.nama, t.nama) || (x.toko && typeof d.struk === 'string' && (mirip(d.cat || '-', x.toko) || barangSama(d.brg, x.barang))); })[0] || (bank && !pas && !lawan && data.trx.filter(function (d) { return d.struk && d.jml === t.jml && Math.abs(bedaHari(d.tgl, t.tgl)) < 2 && mirip(d.struk, x.nama || '-') && !kartu.some(function (k) { return k.struk === d; }); })[0]) || null;
         var lain = pas || lawan ? [] : kartu.filter(function (k) { return k.g !== g && k.x.jumlah === x.jumlah && (k.x.tanggal || hari) === t.tgl; }), samaL = lain.filter(function (k) { return mirip(k.x.nama, x.nama) || (x.toko && k.x.toko === x.toko); })[0];
-        if (sama || samaL) { if (ikut) tanda.push(sama ? tr('Udah pernah dicatat, jadi gak dicentang.') : tr('Sama kayak di gambar {0}, jadi gak dicentang.', samaL.g.no)); ikut = false; kembar = true; }
-        else if ((kem[0] || lain[0]) && ikut) tanda.push(tr('Tanggal dan jumlahnya sama kayak "{0}". Jangan sampai kecatat dua kali.', kem[0] ? kem[0].nama : lain[0].x.nama));
+        if (sama || samaL) { if (ikut) tanda.push(sama ? tr('Udah pernah dicatat, jadi gak dicentang.') : tr('Sama kayak di gambar {0}, jadi gak dicentang.', samaL.g.no)); ikut = false; kembar = true; alasan = sama ? tr('Udah pernah dicatat') : tr('Sama kayak di gambar {0}', samaL.g.no); }
+        else if (ikut && !pas && !lawan && !tanyaD && !ditarik) {
+          duga = cariDuga(t, bank, !!x.kontan || t.dompet, !!x.struk); if (duga && !g.ketik) sasaran = duga;
+          if (!duga) { var ls = lain.filter(function (k) { return k.cek.checked; })[0]; if (ls) duga = { id: '', nama: ls.x.nama, jml: t.jml, tgl: t.tgl }; }
+          if (duga) { tanyaD = true; ajak = kalimatDuga(duga); }
+        }
         if (!x.tanggal) tanda.push(tr('Tanggalnya gak kebaca, diisi hari ini.'));
         if (x.yakin < 80) tanda.push(tr('Angkanya kurang jelas, cocokin sama gambar.'));
         if (x.tunda) tanda.push(tr('Masih diproses bank, jumlahnya bisa berubah.'));
       }
-      var f = isian(t), k = { x: x, g: g, f: f, dari: g0.dari, lemah: g0.lemah, kembar: kembar, luar: Urai.luar(x, data.bank), struk: x.struk ? null : pas, pas: x.struk ? pas : null, jodoh: !!lawan, lawan: lawan, sasaran: sasaran }, judul = el('span', { teks: x.manual ? tr('Catatan baru') : x.nama || tr('Tanpa keterangan') }), uang = el('span', { kelas: 'angka' }), tgl = el('span', { kelas: 'kecil' });
-      var segar = function () { uang.textContent = rp(nilai(f.jml)); tgl.textContent = (f.tgl.value ? tglPendek(dariIso(f.tgl.value)) : '') + (x.toko && f.cat.value ? ', ' + f.cat.value : ''); }; f.cat.addEventListener('input', function () { segar(); });
+      var f = isian(t), k = { x: x, g: g, f: f, dari: g0.dari, lemah: g0.lemah, kembar: kembar, luar: Urai.luar(x, data.bank), struk: x.struk ? null : pas, pas: x.struk ? pas : null, jodoh: !!lawan, lawan: lawan, sasaran: sasaran, duga: duga, tanyaD: tanyaD, bank: bank, alasan: alasan, ragu: !x.manual && (!x.tanggal || x.yakin < 80) }, judul = el('b', { teks: x.manual ? tr('Catatan baru') : x.nama || tr('Tanpa keterangan') }), uang = el('span', { kelas: 'angka' }), tgl = el('span'), tebakanE = el('em', { teks: tr('tebakan') }), lamb = el('span', { kelas: 'lambang-k' }), posL;
+      var segar = function (q) {
+        if (typeof q !== 'string') q = perlu(k); uang.textContent = rp(nilai(f.jml)); var p = f.pos.value, c = k.cek.checked, a = [f.tgl.value ? tglPendek(dariIso(f.tgl.value)) : ''];
+        if (g.no && grup.length > 1) a.push(tr('gambar {0}', g.no)); if (x.toko && f.cat.value) a.push(f.cat.value);
+        if (!c) a.push(k.tunai && k.tunai.cara === 'dompet' ? tr('Masuk uang tunai') : k.tunai && k.tunai.cara === 'dirinci' ? tr('Udah dirinci') : k.duga && k.jawab ? tr('Sama dengan "{0}"', k.duga.nama || tr('Tanpa keterangan')) : k.alasan || tr('Gak dicentang')); else if (p && !k.tunai) a.push(nabung(p) ? tr('Nabung ke {0}', namaPos(p)) : namaPos(p)); else if (x.transfer) a.push(tr('transfer'));
+        tgl.textContent = a.filter(Boolean).join(', '); tebakanE.hidden = !(c && p && k.dari === 'tebak'); if (posL !== p) { posL = p; lamb.replaceChildren(lambang(p)); }
+      }; f.cat.addEventListener('input', function () { segar(); });
       // Rincian barang dari struk. Keterangannya ikut kalau nama barangnya dibetulin, selama belum diketik sendiri.
       if (x.barang && x.barang.length) { var nl = x.nama; k.rinci = rincian(x.barang.map(function (b) { return { n: Urai.bersihNama(b.n) || b.n, q: b.q, s: b.s, j: b.j, d: b.d }; }), f.jml, 0, function (isi) { var nb = Urai.namaBarang(isi.filter(function (b) { return b.n.trim(); })); if (nb && f.nama.value === nl) { nl = f.nama.value = nb; judul.textContent = nb; } }); }
       else if (!x.manual && !ditarik && !x.admin && !x.masuk && !x.transfer) k.rinci = rincian([], f.jml, 0);
@@ -1667,24 +1728,27 @@
       if (k.rinci && !(x.struk && x.barang && x.barang.length)) k.rinci.el.classList.add('sepi');
       k.mula = JSON.stringify(f.ambil());
       var ringkas = !x.manual && x.nama && x.tanggal && !(x.yakin < 80);
-      var ubah = tb(tr('Ubah'), 'teks', function () { if (k.el.classList.contains('ringkas')) { var h = f.kotak.offsetHeight; k.el.classList.remove('ringkas'); f.kotak.classList.add('gerak'); gerak(f.kotak, [{ height: h + 'px' }, { height: f.kotak.offsetHeight + 'px' }], 'biasa').then(function () { f.kotak.classList.remove('gerak'); }); } f.nama.focus(); });
-      k.cek = el('input', { type: 'checkbox', checked: ikut, on: { change: function () { k.el.classList.toggle('lewat', !k.cek.checked); if (k.tunai) k.tunai.balik(); if (k.segarJodoh) k.segarJodoh(); hitung(); gerak(k.el, [{ transform: 'scale(.97)' }, { transform: 'none' }], 'cepat'); } } });
-      f.jml.addEventListener('input', function () { segar(); hitung(); }); f.tgl.addEventListener('change', function () { segar(); if (k.anak) { k.anak.f.tgl.value = f.tgl.value; k.anak.segar(); } }); k.segar = segar; segar(); f.nama.addEventListener('input', function () { judul.textContent = f.nama.value || tr('Tanpa keterangan'); });
+      k.buka = !ringkas && (x.manual || jumlahItem === 1);
+      var ubah = tb(tr('Ubah'), 'teks', function () { bukaKartu(k, true); f.nama.focus(); });
+      k.kepala = el('button', { type: 'button', kelas: 'kepala', 'aria-expanded': 'false', on: { click: function () { bukaKartu(k, !k.buka); } } }, lamb, judul, uang, el('i', {}, tgl, tebakanE));
+      k.cek = el('input', { type: 'checkbox', checked: ikut, on: { change: function () { k.jawab = true; k.el.classList.toggle('lewat', !k.cek.checked); if (k.tunai) k.tunai.balik(); if (k.segarJodoh) k.segarJodoh(); hitung(); gerak(k.el, [{ transform: 'scale(.97)' }, { transform: 'none' }], 'cepat'); } } });
+      f.jml.addEventListener('input', function () { segar(); hitung(); }); f.tgl.addEventListener('change', function () { segar(); if (k.anak) { k.anak.f.tgl.value = f.tgl.value; k.anak.segar(); } }); k.segar = segar; f.nama.addEventListener('input', function () { judul.textContent = f.nama.value || tr('Tanpa keterangan'); });
       var pot = '';
       var gb = x.foto || g; // struk: yang ditunjukin kertasnya aja, udah lurus
       if (gb.url && gb.w && x.y1 > x.y0) {
         var a = Math.max(0, x.y0 - 14), z = Math.min(gb.h, x.y1 + 14), im = el('img', { src: gb.url, alt: tr('Potongan screenshot') });
         pot = el('button', { type: 'button', kelas: 'potong', 'aria-label': tr('Buka gambar'), on: { click: function () { lihat(gb.url, [a / gb.h, z / gb.h], pot); } } }, im); pot.style.aspectRatio = gb.w + ' / ' + (z - a); im.style.top = -(a / (z - a) * 100) + '%';
       }
-      k.el = el('div', { kelas: 'kartu' + (ikut ? '' : ' lewat') + (ringkas ? ' ringkas' : '') }, pot, manual ? '' : el('label', { kelas: 'pilih' }, k.cek, judul, uang), x.manual ? '' : el('div', { kelas: 'bawah' }, tgl, ubah), tanda.map(function (s) { return el('p', { kelas: 'tanda', teks: s }); }), x.mutu && !manual ? saranFoto(x.mutu, function () { return ulangi(g); }) : '', f.kotak, k.rinci ? k.rinci.el : '');
-      if (ajak) tanyaJodoh(k, ajak);
+      k.el = el('div', { kelas: 'kartu' + (ikut ? '' : ' lewat') + (x.manual ? ' manual' : ' ringkas') }, x.manual ? manual ? '' : el('label', { kelas: 'pilih' }, k.cek, judul, uang) : [k.kepala, el('div', { kelas: 'bawah' }, ubah), pot, el('label', { kelas: 'pilih' }, k.cek, el('span', { teks: tr('Catat transaksi ini') }))], tanda.map(function (s) { return el('p', { kelas: 'tanda', teks: s }); }), x.mutu && !manual ? saranFoto(x.mutu, function () { return ulangi(g); }) : '', f.kotak, k.rinci ? k.rinci.el : '');
+      if (ajak) tanyaJodoh(k, ajak); if (x.manual) jagaDuga(k);
+      if (k.ragu) k.el.insertBefore(el('div', { kelas: 'tanya-r cip' }, tb(tr('Udah pas'), 'cip-b', function () { k.lihat = true; hitung(); lanjut(); }), tb(tr('Betulin'), 'cip-b garis', function () { bukaKartu(k, true); (x.tanggal ? f.jml : f.tgl).focus(); })), f.kotak);
       if (x.transfer && !x.masuk && !x.gagal) {
         // Struk nulis biayanya: langsung jadi baris. Daftar mutasi biasanya udah punya baris biaya sendiri.
         if (x.biaya) setTimeout(function () { if (kartu.indexOf(k) >= 0) tambahAdmin(k, x.biaya, true); });
         else if (k.luar !== false && data.admin && !g.item.some(function (o) { return /\bbiaya\b|\badm(in)?\b/i.test(o.nama) && o.tanggal === x.tanggal; })) {
           // Banknya kebaca dan beda dari bankmu: biayanya langsung ada. Struk yang nulis biaya nol atau udah termasuk total gak ditambahin sendiri.
           if (k.luar && !x.adaBiaya) setTimeout(function () { if (kartu.indexOf(k) >= 0) tambahAdmin(k, data.admin, true); });
-          else { var ba = el('p', { kelas: 'tanda' }, tr('Transfer ke bank lain?'), tb(tr('Tambah biaya admin {0}', rp(data.admin)), '', function () { ba.remove(); tambahAdmin(k, data.admin); roti(tr('Biaya admin ditambahin jadi baris sendiri.')); }), data.bank ? '' : ' ' + tr('Pilih bankmu di Setelan biar lain kali otomatis.')); k.el.insertBefore(ba, f.kotak); }
+          else { var ba = el('p', { kelas: 'tanda tawar' }, tr('Transfer ke bank lain?'), tb(tr('Tambah biaya admin {0}', rp(data.admin)), '', function () { ba.remove(); tambahAdmin(k, data.admin); roti(tr('Biaya admin ditambahin jadi baris sendiri.')); }), data.bank ? '' : el('span', { teks: ' ' + tr('Pilih bankmu di Setelan biar lain kali otomatis.') })); f.kotak.after(ba); }
         }
       } else if (x.biaya) { var b = el('p', { kelas: 'tanda' }, tr('Ada biaya {0}, belum dihitung.', rp(x.biaya)), tb(tr('Tambahin'), '', function () { f.jml.value = rb(nilai(f.jml) + x.biaya); b.remove(); segar(); hitung(); })); k.el.insertBefore(b, f.kotak); }
       // Asal pos ditulis jelas, dan yang kosong dapet tombol sekali pencet.
@@ -1692,28 +1756,43 @@
       k.segarPos = function () {
         var ada = !!f.pos.value, T = { tebak: tr('tebakan, cek lagi'), ingat: tr('kayak sebelumnya'), ikut: tr('ikut pilihanmu') }; k.asal.textContent = ada && T[k.dari] ? T[k.dari] : ''; k.asal.className = 'asal ' + (k.dari === 'tebak' ? 'ragu' : '');
         k.cip.replaceChildren(); k.cip.hidden = ada || manual || x.manual; if (k.cip.hidden) return;
-        var pos1 = function (p) { k.cip.append(tb(namaPos(p), 'cip-b' + (nabung(p) ? ' isi-t' : ''), function () { f.pos.value = p; pilihan(k); })); };
-        if (g0.nabung) k.cip.append(el('p', { kelas: 'kecil', teks: tr('Kayaknya nabung. Ke mana?') }));
+        var pos1 = function (p) { k.cip.append(tb(namaPos(p), 'cip-b' + (nabung(p) ? ' isi-t' : ''), function () { f.pos.value = p; pilihan(k); lanjut(); })); };
+        k.cip.append(el('p', { teks: g0.nabung ? tr('Kayaknya nabung. Ke mana?') : x.transfer ? tr('Transfer ini buat apa?') : tr('Masuk pos apa?') }));
         if (x.transfer || g0.nabung) posTabungan().slice(0, 4).forEach(pos1);
-        if (!g0.nabung) posSering(x.transfer ? 2 : 4).forEach(pos1);
-        if (x.transfer) k.cip.append(tb(tr('Bukan pengeluaran'), 'cip-b garis', function () { tandaiAbai(k); }), el('p', { kelas: 'kecil', teks: tr('Cuma pindah antar rekening sendiri? Pilih Bukan pengeluaran, nanti gak dicatat.') }));
-        else if (!k.tunai && f.nama.value.trim() && !/\d{6,}/.test(f.nama.value)) k.cip.append(el('a', { kelas: 'tb cip-b garis', target: '_blank', rel: 'noopener noreferrer', referrerPolicy: 'no-referrer', href: 'https://www.google.com/search?q=' + encodeURIComponent(f.nama.value.trim().slice(0, 60)), teks: tr('Cari di Google') }));
+        if (!g0.nabung) posSering(x.transfer ? 2 : 3).forEach(pos1);
+        if (x.transfer) k.cip.append(tb(tr('Bukan pengeluaran'), 'cip-b garis', function () { tandaiAbai(k); lanjut(); }));
+        k.cip.append(tb(tr('Lainnya'), 'cip-b garis lain', function () { k.el.classList.add('pilih-lain'); f.pos.focus(); try { f.pos.showPicker(); } catch (e) {} }));
+        if (!x.transfer && !k.tunai && f.nama.value.trim() && !/\d{6,}/.test(f.nama.value)) k.cip.append(el('a', { kelas: 'tb cip-b garis cari-g', target: '_blank', rel: 'noopener noreferrer', referrerPolicy: 'no-referrer', href: 'https://www.google.com/search?q=' + encodeURIComponent(f.nama.value.trim().slice(0, 60)), teks: tr('Cari di Google') }));
       };
       f.pos.addEventListener('change', function () { pilihan(k); }); f.berubah = function () { k.dari = f.pos.value ? 'tebak' : ''; k.segarPos(); hitung(); };
       if (ditarik) tanyaTunai(k);
-      kartu.push(k); k.segarPos(); taruh.append(k.el);
+      if (habis) kartu.splice(kartu.indexOf(habis) + 1, 0, k); else kartu.push(k);
+      k.segarPos(); k.segar(); if (x.manual) g.el.append(k.el); return k;
+    }
+    function kalimatDuga(d) { return tr('Kayaknya udah ada: "{0}", {1}, {2}.', d.nama || tr('Tanpa keterangan'), rp(d.jml), tglPendek(dariIso(d.tgl))); }
+    // Isi manual: dicek tiap jumlah, tanggal, atau namanya berubah. Jawabannya diinget selama yang dimaksud masih catatan yang sama.
+    function jagaDuga(k) {
+      var f = k.f, kotak = el('div', { kelas: 'dugaan penuh', role: 'status', hidden: true }), jawab = {}; f.kotak.insertBefore(kotak, f.kotak.querySelector('.l-pos'));
+      var cek = function () {
+        var d = cariDuga({ nama: f.nama.value, jml: nilai(f.jml), tgl: f.tgl.value }, false, f.dompet); if ((d && d.id) === (k.duga && k.duga.id)) return;
+        k.duga = d; k.tanyaD = !!d; k.jawab = !!d && !!jawab[d.id]; k.cek.checked = !(d && jawab[d.id] === 'sama'); gambarD();
+      }, gambarD = function () {
+        kotak.hidden = !k.duga; k.el.classList.toggle('lewat', !k.cek.checked); if (!k.duga) { kotak.replaceChildren(); return hitung(); } var d = k.duga;
+        kotak.replaceChildren(el('p', { teks: kalimatDuga(d) }), el('div', { kelas: 'cip' }, [['sama', 'Catatan yang sama'], ['lain', 'Belanja lain']].map(function (a) { return tb(tr(a[1]), 'cip-b', function () { jawab[d.id] = a[0]; k.jawab = true; k.cek.checked = a[0] === 'lain'; gambarD(); kotak.querySelector('[aria-pressed=true]').focus({ preventScroll: true }); }, { 'aria-pressed': String(jawab[d.id] === a[0]) }); }))); hitung();
+      };
+      k.jawabUlang = function () { k.duga = null; cek(); }; [f.nama, f.jml].forEach(function (e) { e.addEventListener('input', cek); }); f.tgl.addEventListener('change', cek); f.berubahT = cek; setTimeout(cek);
     }
     // Baris bank dan struk yang kayaknya belanjaan yang sama. Dicocokin: gak dicentang, dan barangnya nempel di catatan yang udah ada.
     function tanyaJodoh(k, ajak) {
-      var c = {}, sudah = k.x.struk && k.sasaran && k.sasaran.brg, d = k.sasaran;
-      if (d && !k.x.struk) k.rinciJ = rincian(d.brg || [], k.f.jml, d.pot || 0);
+      var c = {}, sudah = k.x.struk && k.sasaran && k.sasaran.brg, d = k.sasaran || k.duga;
+      if (d && !k.x.struk && !k.duga) k.rinciJ = rincian(d.brg || [], k.f.jml, d.pot || 0);
       k.segarJodoh = function () {
-        var cocok = !k.cek.checked; k.el.classList.toggle('cocok', cocok && !sudah); c.cocok.setAttribute('aria-pressed', String(cocok)); c.lain.setAttribute('aria-pressed', String(!cocok));
+        var cocok = !k.cek.checked, tau = !k.tanyaD || !!k.jawab; k.el.classList.toggle('cocok', cocok && !sudah && !k.duga); c.cocok.setAttribute('aria-pressed', String(tau && cocok)); c.lain.setAttribute('aria-pressed', String(tau && !cocok));
         // Satu struk cuma buat satu baris: yang tadinya nyocokin ke situ balik jadi belanja lain.
-        if (cocok && d) kartu.forEach(function (o) { if (o !== k && o.sasaran === d && !o.cek.checked) { o.cek.checked = true; o.el.classList.remove('lewat'); o.segarJodoh(); } });
+        if (cocok && d) kartu.forEach(function (o) { if (o === k || (o.sasaran || o.duga) !== d || !d.id) return; if (o.tanyaD) o.jawab = true; if (!o.cek.checked) o.cek.checked = true; o.el.classList.remove('lewat'); if (o.segarJodoh) o.segarJodoh(); });
       };
-      [['cocok', 'Cocokin'], ['lain', 'Belanja lain']].forEach(function (a) { c[a[0]] = tb(tr(a[1]), 'cip-b', function () { var mau = a[0] === 'lain'; if (k.cek.checked !== mau) k.cek.click(); }, { 'aria-pressed': 'false' }); });
-      k.el.insertBefore(el('div', { kelas: 'jodoh' }, el('p', { kelas: 'kecil', teks: ajak }), el('div', { kelas: 'cip' }, c.cocok, c.lain), k.rinciJ ? k.rinciJ.el : ''), k.f.kotak); k.segarJodoh();
+      [['cocok', k.duga ? 'Catatan yang sama' : 'Cocokin'], ['lain', 'Belanja lain']].forEach(function (a) { c[a[0]] = tb(tr(a[1]), 'cip-b', function () { var mau = a[0] === 'lain', baru = belumJawab(k); k.jawab = true; if (k.cek.checked !== mau) k.cek.click(); else { k.segarJodoh(); hitung(); } if (baru) lanjut(); }, { 'aria-pressed': 'false' }); });
+      k.el.insertBefore(el('div', { kelas: 'jodoh' }, el('p', { teks: ajak }), el('div', { kelas: 'cip' }, c.cocok, c.lain), k.rinciJ ? k.rinciJ.el : ''), k.f.kotak); k.segarJodoh();
     }
     // Tarik tunai belum tentu pengeluaran, jadi ditanya dulu: satu pos, dirinci, atau masih di dompet.
     function tanyaTunai(k) {
@@ -1734,7 +1813,7 @@
         var b = Urai.namaBarang(u.barang()) || asli; if (f.nama.value === nl && b !== nl) { nl = f.nama.value = b; f.nama.dispatchEvent(new Event('input')); }
       };
       f.jml.addEventListener('input', function () { utuh = nilai(f.jml); if (sisaE && u.cara && u.cara !== 'dompet') sisa(); });
-      var pilih = function (c) { u.cara = c; k.cek.checked = c !== 'dompet'; tampil(); if (c === 'rinci') kotak.focus(); hitung(); };
+      var pilih = function (c) { u.cara = c; k.tahan = true; k.cek.checked = c !== 'dompet'; tampil(); if (c === 'rinci') kotak.focus(); hitung(); };
       function balikin() { f.jml.value = rb(utuh); if (f.nama.value === nl && nl !== asli) { nl = f.nama.value = asli; f.nama.dispatchEvent(new Event('input')); } k.segar(); }
       function tampil() {
         k.el.classList.toggle('lewat', !k.cek.checked); k.el.classList.toggle('pilih-pos', u.cara === 'pos');
@@ -1752,8 +1831,8 @@
       u.jadi = function () {
         var h = baca(), lb = lebihnya(); h.forEach(function (x) { x.barang = barangKetik([x]); }); if (!h.length) { kotak.classList.add('galat'); getar('salah'); kotak.focus(); return false; }
         if (lb && u.sisa === 'habis') h.push({ nama: tr('Belanja tunai lainnya'), tanggal: h[0].tanggal, jumlah: lb, masuk: false, yakin: 99 });
-        var akhir = k.el; anak = h.map(function (x) { x.tarikan = true; bikin(x, k.g, { append: function (e) { akhir.after(e); akhir = e; } }); return kartu[kartu.length - 1]; });
-        u.cara = 'dirinci'; k.cek.checked = false; k.cek.disabled = true; k.el.classList.add('lewat'); hitung();
+        var akhir = k; anak = h.map(function (x) { x.tarikan = true; return akhir = bikin(x, k.g, akhir); });
+        u.cara = 'dirinci'; k.tahan = true; k.cek.checked = false; k.cek.disabled = true; k.el.classList.add('lewat'); hitung();
         isi.replaceChildren(el('p', { kelas: 'kecil', teks: tr('Dirinci jadi {0} catatan di bawah.', h.length) + (u.masuk() ? ' ' + tr('Sisanya {0} masuk uang tunai.', rp(u.masuk())) : '') }), tb(tr('Ulangi rinciannya'), 'teks', function () { anak.forEach(function (a) { a.el.remove(); }); kartu = kartu.filter(function (a) { return anak.indexOf(a) < 0; }); k.cek.disabled = false; pilih('rinci'); hitung(); }));
         gerak(anak[0].el, [{ transform: 'scale(.94)', opacity: 0 }, { transform: 'none', opacity: 1 }], 'cepat'); return true;
       };
@@ -1780,23 +1859,27 @@
       ulangan = { g: g, grup: grup }; return true;
     }
     function isiGrup(g) {
-      kartu = kartu.filter(function (k) { return k.g !== g; }); g.el.replaceChildren();
+      var ke = kartu.findIndex(function (k) { return k.g === g; }), lainnya = kartu.filter(function (k) { return k.g !== g; }), ekor = ke < 0 ? [] : lainnya.splice(ke); kartu = lainnya; g.el.replaceChildren();
       if (g.no) {
         var s = g.kata ? el('select', { 'aria-label': tr('Cara baca gambar {0}', g.no), on: { change: function () { g.jenis = s.value; g.item = s.value === 'kasir' && g.kasir || Urai.urai(g.kata, { jenis: s.value }).item; isiGrup(g); hitung(); } } }, el('option', { value: 'daftar', teks: tr('Daftar mutasi') }), el('option', { value: 'struk', teks: tr('Satu struk') }), el('option', { value: 'kasir', teks: tr('Struk kasir') })) : ''; if (s) s.value = g.jenis;
-        g.el.append(el('div', { kelas: 'grup' }, el('h2', { teks: grup.length > 1 ? tr('Gambar {0}', g.no) : tr('Hasil baca') }), s));
+        g.el.append(el('div', { kelas: 'grup' }, el('h2', { teks: grup.length > 1 ? tr('Gambar {0}', g.no) : tr('Cara baca') }), s));
         if (!g.item.length && g.url) { var pr = el('button', { type: 'button', kelas: 'potong pratinjau', 'aria-label': tr('Buka gambar'), on: { click: function () { lihat(g.url, null, pr); } } }, el('img', { src: g.url, alt: 'Screenshot' })); g.el.append(pr); }
       }
       if (!g.item.length) g.el.append(el('p', { kelas: 'info', teks: g.galat ? pesanGalat(g.galat) : g.foto ? tr('Total struknya gak kebaca.') : tr('Gak ada nominal yang kebaca di gambar ini. Coba ganti cara bacanya di atas, atau isi manual lewat tombol di bawah.') }));
       if (!g.item.length && g.foto && !g.galat) g.el.append(saranFoto(g.sebab || [], function () { return ulangi(g); }));
-      g.item.forEach(function (x) { bikin(x, g, g.el); });
+      g.item.forEach(function (x) { bikin(x, g); }); kartu = kartu.concat(ekor);
+      // Yang gagal kebaca ditaruh di atas. Yang lancar cukup pilihan cara bacanya, di bawah.
+      if (g.no) (g.item.length ? bawah : atas).append(g.el); else atas.append(g.el);
     }
-    grup.forEach(function (g) { g.el = el('section'); wadah.append(g.el); isiGrup(g); });
+    var jumlahItem = grup.reduce(function (n, g) { return n + g.item.length; }, 0);
+    grup.forEach(function (g) { g.el = el('section'); isiGrup(g); });
     var tambahan = { item: [], el: el('section') }; wadah.append(tambahan.el);
     function bereskan() { grup.forEach(lepasUrl); }
     function selesai() { bereskan(); if (beres) beres(); }
     async function simpanSemua() {
       var p = kartu.filter(function (k) { return k.cek.checked; }), salah = p.filter(function (k) { return !k.f.sah(); });
       if (salah.length) { salah[0].el.scrollIntoView({ block: 'center' }); return roti(tr('Isi dulu jumlah dan tanggal yang ditandai merah.')); }
+      var dobel = p.filter(belumJawab)[0]; if (dobel) { dobel.el.scrollIntoView({ block: 'center', behavior: tenang.matches ? 'auto' : 'smooth' }); getar('salah'); gerak(dobel.el, [{ transform: 'scale(.95)' }, { transform: 'none' }], 'cepat'); return roti(tr('Jawab dulu: catatan yang sama atau belanja lain?')); }
       var tanya = p.filter(function (k) { return k.tunai && k.tunai.cara !== 'pos'; })[0]; if (tanya) { tanya.el.scrollIntoView({ block: 'center' }); return tanya.tunai.kurang(); }
       var tarikan = kartu.filter(function (k) { return k.tunai && k.tunai.cara && nilai(k.f.jml) > 0; }).map(function (k) { return { tgl: k.x.tanggal || k.f.tgl.value, jml: k.x.jumlah, cara: k.tunai.cara === 'dirinci' ? 'rinci' : k.tunai.cara, m: k.tunai.masuk() || undefined }; });
       // Jawaban baru gantiin yang lama. Yang kebuang karena kepanjangan, uangnya tetep keitung.
@@ -1805,8 +1888,8 @@
       var jodoh = cocokan().map(function (k) { var d = k.sasaran, r = k.x.struk ? d.brg ? null : k.rinci : k.rinciJ; return { id: d.id, lama: { struk: d.struk, brg: d.brg, pot: d.pot }, baru: { struk: (k.x.struk ? d.nama : k.x.nama) || '-', brg: r ? r.ambil() : d.brg, pot: r ? r.pot() : d.pot } }; });
       var tandai = function (isi) { jodoh.forEach(function (j) { var v = isi ? j.baru : j.lama; data.trx.forEach(function (t) { if (t.id !== j.id) return; if (typeof v.struk === 'string') t.struk = v.struk; else delete t.struk; if (v.brg && v.brg.length) t.brg = v.brg; else delete t.brg; if (v.pot && t.brg) t.pot = v.pot; else delete t.pot; }); }); }; tandai(true);
       var lupaTunai = function () { tandai(false); data.tunai = tunai0; data.dompet = dompet0; };
-      if (!p.length) { await simpan(); selesai(); tutup(true); getar('jadi'); return roti(jodoh.length ? tr('{0} baris bank cocok sama struk.', jodoh.length) : tr('{0} masuk ke uang tunai.', rp(masukT)), tr('Urungkan'), function () { lupaTunai(); simpan(); gambar(); }); }
-      var lama = peta(hitungAnggaran()), w = Date.now(), id = []; p.forEach(function (k, i) { var t = Object.assign({ id: acak(), ubah: w + i, salin: false }, k.f.ambil()); if (k.rinci) { var br = k.rinci.ambil(); if (br.length) { t.brg = br; if (k.rinci.pot()) t.pot = k.rinci.pot(); } } if (k.x.utk) t.utk = k.x.utk; if (k.tunai && k.tunai.barang().length) t.brg = k.tunai.barang(); if (k.x.struk && !k.x.kontan && !t.dompet) { var bank = kartu.filter(function (o) { return o.lawan === k && !o.cek.checked; })[0]; t.struk = bank ? bank.x.nama || '-' : ''; } var kertas = kartu.filter(function (o) { return o.x.struk && o.lawan === k && !o.cek.checked; })[0]; if (kertas) { t.struk = k.x.nama || '-'; if (!t.brg && kertas.rinci && kertas.rinci.ambil().length) { t.brg = kertas.rinci.ambil(); if (kertas.rinci.pot()) t.pot = kertas.rinci.pot(); } } id.push(t.id); data.trx.push(t); if (k.f.disentuh || k.dari === 'ikut' || k.dari === 'ingat' || k.x.manual) ingatPos(t); delete data.abaikan[kunciNama(t.nama)]; });
+      if (!p.length) { await simpan(); selesai(); tutup(true); getar('jadi'); if (!jodoh.length && !masukT) return roti(tr('Gak ada yang ditambahin, udah kecatat.')); return roti(jodoh.length ? tr('{0} baris bank cocok sama catatan yang udah ada.', jodoh.length) : tr('{0} masuk ke uang tunai.', rp(masukT)), tr('Urungkan'), function () { lupaTunai(); simpan(); gambar(); }); }
+      var lama = peta(hitungAnggaran()), w = Date.now(), id = []; p.forEach(function (k, i) { var t = Object.assign({ id: acak(), ubah: w + i, salin: false }, k.f.ambil()); if (k.rinci) { var br = k.rinci.ambil(); if (br.length) { t.brg = br; if (k.rinci.pot()) t.pot = k.rinci.pot(); } } if (k.x.utk) t.utk = k.x.utk; if (k.bank && !k.x.admin) t.bank = true; if (k.tunai && k.tunai.barang().length) t.brg = k.tunai.barang(); if (k.x.struk && !k.x.kontan && !t.dompet) { var bank = kartu.filter(function (o) { return o.lawan === k && !o.cek.checked; })[0]; t.struk = bank ? bank.x.nama || '-' : ''; } var kertas = kartu.filter(function (o) { return o.x.struk && o.lawan === k && !o.cek.checked; })[0]; if (kertas) { t.struk = k.x.nama || '-'; if (!t.brg && kertas.rinci && kertas.rinci.ambil().length) { t.brg = kertas.rinci.ambil(); if (kertas.rinci.pot()) t.pot = kertas.rinci.pot(); } } id.push(t.id); data.trx.push(t); if (k.f.disentuh || k.dari === 'ikut' || k.dari === 'ingat' || k.x.manual) ingatPos(t); delete data.abaikan[kunciNama(t.nama)]; });
       var ok = await simpan(), perdana = !data.dicoba; selesai(); bersihin(); tab = 'catat'; tutup(true); ciut(false); scrollTo(0, 0); rayakan(id);
       if (!ok) return;
       if (S.otomatis) kirimOtomatis();
@@ -1815,7 +1898,7 @@
       if (S.otomatis) return roti(tr('{0} catatan disimpan.', p.length) + kabar, '', null, !!kabar);
       roti(tr('{0} catatan disimpan.', p.length) + kabar, tr('Urungkan'), function () { data.trx = data.trx.filter(function (t) { return id.indexOf(t.id) < 0; }); lupaTunai(); simpan(); gambar(); });
     }
-    lembar(manual ? tr('Isi manual') : tr('Cek dulu'), [manual ? '' : el('p', { kelas: 'kecil', hidden: !grup.some(function (g) { return g.url; }), teks: tr('Cocokin sama gambarnya, betulin yang salah, terus simpan. Tekan gambarnya buat ngebesarin.') }), borong, wadah, el('div', { kelas: 'baris-tb' }, tb(tr('Tambah catatan lain'), 'nada', function () { manual = false; bikin(kosongan(), tambahan, tambahan.el); hitung(); kartu[kartu.length - 1].f.nama.focus({ preventScroll: true }); var ke = kartu[kartu.length - 1].el; ke.scrollIntoView({ block: 'center' }); gerak(ke, [{ transform: 'scale(.85)', opacity: 0 }, { transform: 'none', opacity: 1 }], 'cepat'); }, null, 'tambah'))], simpanTb,
+    lembar(manual ? tr('Isi manual') : tr('Cek dulu'), [ringkasan, borong, wadah, el('div', { kelas: 'baris-tb' }, tb(tr('Tambah catatan lain'), 'teks', function () { manual = false; bikin(kosongan(), tambahan); hitung(); kartu[kartu.length - 1].f.nama.focus({ preventScroll: true }); var ke = kartu[kartu.length - 1].el; ke.scrollIntoView({ block: 'center' }); gerak(ke, [{ transform: 'scale(.85)', opacity: 0 }, { transform: 'none', opacity: 1 }], 'cepat'); }, null, 'tambah'))], simpanTb,
       function () { var ada = kartu.some(function (k) { return k.cek.checked && (nilai(k.f.jml) || k.f.nama.value.trim()); }); if (ada && !confirm(tr('Catatan ini belum disimpan. Tutup aja?'))) return false; bereskan(); }, grup.some(function (g) { return g.no; }) ? null : gambarJudul('pena'));
     hitung(); if (manual) kartu[0].f.nama.focus({ preventScroll: true });
   }

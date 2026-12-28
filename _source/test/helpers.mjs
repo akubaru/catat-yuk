@@ -19,3 +19,6 @@ export const CHROME = process.env.CHROMIUM || await (await import('@sparticuz/ch
 export const setel = async (p, k) => { const b = p.locator('[data-setel=' + k + ']'); await b.waitFor(); if (await b.getAttribute('aria-expanded') !== 'true') { await b.click(); await p.waitForTimeout(400); } };
 // Pindah tab. Kalau menunya lagi nyusut gara-gara digulir, ikonnya dipencet dulu.
 export const keTab = async (p, t, c = 'click') => { if (await p.evaluate(() => document.documentElement.classList.contains('ciut'))) { await p[c]('nav button[aria-current]'); await p.waitForSelector('html:not(.ciut)'); } await p[c]('nav >> text=' + t); };
+// Cek dulu: lipatan Gak dicatat dibuka, terus kartunya dibuka kalau masih ringkas.
+export const lipatan = async p => { const b = p.locator('button.judul-b[aria-expanded=false]'); if (await b.isVisible()) { await b.click(); await p.waitForTimeout(350); } };
+export const bukaK = async (p, k) => { if (!await k.isVisible()) await lipatan(p); const b = k.locator('.kepala'); if (await b.getAttribute('aria-expanded') !== 'true') { await b.click(); await p.waitForTimeout(450); } };

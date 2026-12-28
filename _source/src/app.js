@@ -436,7 +436,7 @@
       ['ketik', tr('Ketik cepat'), tr('Buat jajan tunai, ketik nama dan harganya di kolom bawah. Pisahin pakai koma kalau lebih dari satu.')],
       ['cek', tr('Cek, baru simpan'), tr('Gak ada yang langsung kesimpan. Yang perlu dilihat lagi dikasih tanda. Gambarnya sendiri gak disimpan di aplikasi ini.')]];
     var hal = isi.map(function (x, i) { return el('section', { 'aria-label': tr('{0} dari {1}', i + 1, isi.length) }, Panduan.gambar(x[0]), el('h2', { teks: x[1] }), el('p', { teks: x[2] })); }), kini = -1;
-    var rel = el('div', { kelas: 'panduan', id: 'panduan', tabindex: '0', role: 'group', 'aria-label': tr('Cara pakai') }, hal), titik = el('div', { kelas: 'titik', 'aria-hidden': 'true' }, hal.map(function () { return el('i'); }));
+    var rel = el('div', { kelas: 'panduan', id: 'halaman-panduan', tabindex: '0', role: 'group', 'aria-label': tr('Cara pakai') }, hal), titik = el('div', { kelas: 'titik', 'aria-hidden': 'true' }, hal.map(function () { return el('i'); }));
     var lanjut = tb('', 'utama besar', function () { if (kini >= hal.length - 1) return tutup(); rel.scrollTo({ left: rel.clientWidth * (kini + 1), behavior: tenang.matches ? 'auto' : 'smooth' }); });
     function ke() {
       var n = Math.max(0, Math.min(hal.length - 1, Math.round(rel.scrollLeft / (rel.clientWidth || 1)))); if (n === kini) return; kini = n;

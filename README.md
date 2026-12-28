@@ -4,7 +4,22 @@
 
 An expense tracker that reads your bank screenshots right on your phone. Pick a screenshot, check what it found, save. No account, no server, no ads. ("Catat yuk" is Indonesian for "let's note it down".)
 
-**[Open the app](https://akubaru.github.io/catat-yuk/)** in Chrome on Android, then choose *Add to Home screen* from the menu. After the first visit it works offline. The interface is in Indonesian and English.
+## Get the app
+
+| | Android app | Web app |
+|---|---|---|
+| Get it | **[Download the APK](https://github.com/akubaru/catat-yuk/releases/latest)** | **[Open in the browser](https://akubaru.github.io/catat-yuk/)** |
+| Needs | Android 10 or newer | A recent browser, best in Chrome on Android |
+| Internet | No internet permission at all | Only to load the app, then it works offline |
+| Google Sheets | No | Optional |
+| Updates | By hand, or with Obtainium | By itself |
+
+- **Install the APK:** open the downloaded file and allow your browser to install apps. Android may show extra steps, because the developer [isn't registered with Google](https://developer.android.com/developer-verification).
+- **Update with [Obtainium](https://github.com/ImranR98/Obtainium):** choose *Add App* and paste `https://github.com/akubaru/catat-yuk`.
+- **Install the web app:** choose *Add to Home screen* from the Chrome menu.
+- **Move from the web app to the Android app:** save a backup in the web app under Settings, then open that file in the Android app. The two don't sync, so keep logging in only one of them.
+
+The interface is in Indonesian and English.
 
 ## What it does
 
@@ -19,9 +34,9 @@ It is made for Indonesia: amounts are in rupiah, and screenshot reading is built
 
 ## Your data
 
-- Entries are stored in the browser on your phone. **Clearing the browser's data deletes them, so keep a backup.**
+- Entries are stored on your phone, inside the browser or the Android app. **Clearing the browser's data or uninstalling the app deletes them, so keep a backup.**
 - Images are read on the phone and never uploaded. The app doesn't keep them.
-- The page may connect only to Google Apps Script, and does so only after you connect a sheet. The browser enforces this through a Content Security Policy.
+- The web app may connect only to Google Apps Script, and does so only after you connect a sheet. The browser enforces this through a Content Security Policy.
 - Searching a shop name on Google happens only when you tap it.
 
 Always check the result before saving. Text recognition makes mistakes, and unclear amounts are flagged.

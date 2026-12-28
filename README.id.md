@@ -2,7 +2,22 @@
 
 [English](README.md)
 
-Aplikasi web (PWA) buat nyatet pengeluaran dari screenshot bank, langsung di HP. Gambarnya dibaca di HP dan gak pernah dikirim ke mana-mana. Kalau mau, catatannya bisa masuk ke Google Sheet milikmu sendiri lewat Google Apps Script.
+Aplikasi buat nyatet pengeluaran dari screenshot bank, langsung di HP. Gambarnya dibaca di HP dan gak pernah dikirim ke mana-mana. Kalau mau, catatannya bisa masuk ke Google Sheet milikmu sendiri lewat Google Apps Script.
+
+## Pasang aplikasinya
+
+| | Aplikasi Android | Aplikasi web |
+|---|---|---|
+| Ambil di | **[Unduh APK](https://github.com/akubaru/catat-yuk/releases/latest)** | **[Buka di browser](https://akubaru.github.io/catat-yuk/)** |
+| Butuh | Android 10 ke atas | Browser yang baru, paling pas di Chrome Android |
+| Internet | Gak punya izin internet sama sekali | Cuma buat muat aplikasinya, habis itu jalan offline |
+| Google Sheet | Gak ada | Opsional |
+| Pembaruan | Manual, atau lewat Obtainium | Otomatis |
+
+- **Pasang APK:** buka berkas yang diunduh, terus izinin browsernya masang aplikasi. Android mungkin nampilin langkah tambahan, soalnya pengembangnya [gak terdaftar di Google](https://developer.android.com/developer-verification).
+- **Pembaruan lewat [Obtainium](https://github.com/ImranR98/Obtainium):** pilih *Tambah Aplikasi*, terus tempel `https://github.com/akubaru/catat-yuk`.
+- **Pasang aplikasi web:** pilih *Tambahkan ke layar utama* di menu Chrome.
+- **Pindah dari web ke aplikasi Android:** simpan cadangan di web lewat Setelan, terus buka berkasnya di aplikasi Android. Dua-duanya gak saling sinkron, jadi nyatetnya di satu tempat aja.
 
 ## Jangan pakai akun ini buat situs GitHub Pages lain
 

@@ -102,10 +102,6 @@ nav[data-di="2"] .pil{transform:translateX(200%)}
 .ngetik nav{visibility:hidden;opacity:0}
 .ngetik:not(.ngetik-cepat) .ketik{display:none}
 .ngetik-cepat .ketik{width:var(--deret);translate:none;bottom:calc(10px + var(--papan,0px))}
-/* Tombol silangnya pas di atas tombol tambah. */
-.menu{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:8px;overflow-y:auto;padding:16px 16px calc(var(--alas) + var(--geser-y) + 6px) calc(var(--tepi) + var(--geser-x) + 6px);background:color-mix(in oklch,var(--latar) 88%,transparent)}
-.menu .tb{flex:none;min-height:60px}
-.menu .tb.bulat{width:48px;min-height:48px;border-radius:var(--sudut-4)}
 .hari{margin-top:22px;position:relative}
 section.hari{content-visibility:auto;contain-intrinsic-size:auto 260px}
 /* Selama baris digeser, bagian per hari gak boleh motong isinya. */
@@ -216,6 +212,7 @@ textarea.kotak{min-height:160px;resize:vertical;margin:12px 0}
 .pos input[type=text]:focus{outline:0;border-color:var(--utama)}
 .blok{background:var(--kertas);border-radius:var(--sudut-4);padding:18px;margin-top:10px}
 .blok p,.setel-isi p{margin:4px 0 14px}
+#folder-cadangan{margin-top:20px}
 .kelompok{margin-top:22px}
 .kelompok .hari-j{margin:0}
 .kelompok .daftar>*{scroll-margin:16px 0 164px}
@@ -269,6 +266,7 @@ textarea.kotak{min-height:160px;resize:vertical;margin:12px 0}
 .warna button[aria-checked=true]{border-radius:var(--sudut-2);outline:3px solid var(--tinta);outline-offset:2px}
 summary{min-height:48px;display:flex;align-items:center;color:var(--utama);font-weight:600;cursor:pointer}
 .roti{position:fixed;left:16px;right:16px;bottom:calc(var(--alas) + var(--geser-y) + 72px);max-width:568px;margin:0 auto;background:var(--tinta);color:var(--latar);border-radius:var(--sudut-4);padding:10px 12px 10px 20px;min-height:56px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:20}
+.tanpa-ketik .roti{bottom:calc(var(--alas) + 72px)}
 body:has(.lembar:not([hidden])) .roti{bottom:calc(104px + env(safe-area-inset-bottom) + var(--papan,0px))}
 .ngetik-cepat .roti{bottom:calc(82px + var(--papan,0px))}
 .ngetik-cepat body:has(.ketik:not(.isi)) .roti{bottom:calc(124px + var(--papan,0px))}
@@ -305,8 +303,6 @@ body:has(.lembar:not([hidden])) .roti{bottom:calc(104px + env(safe-area-inset-bo
 .titik .kini{width:24px;background:var(--utama)}
 .tips{margin:14px 0 0;padding-left:22px;color:var(--redup)}
 .tips li{margin:4px 0}
-.laci .pilih-s{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0}
-.laci .pilih-s .tb{min-height:60px;font-size:var(--tulis-3)}
 .g-kertas{fill:var(--kertas)}.g-hp,.g-tinta{fill:var(--tinta)}.g-redup{fill:var(--garis)}.g-utama{fill:var(--utama)}.g-putih-i{fill:var(--utama-t)}
 .g-struk .g-kertas{fill:oklch(.99 .005 var(--h))}.g-struk .g-tinta{fill:oklch(.25 .02 var(--h))}.g-struk .g-redup{fill:oklch(.78 .02 var(--h))}
 .g-meja{fill:oklch(.5 .04 var(--h))}

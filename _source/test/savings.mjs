@@ -5,9 +5,9 @@ const br=await chromium.launch({executablePath:CHROME,args:['--no-sandbox']});co
 const p=await c.newPage();p.on('pageerror',e=>ok(false,'error '+e.message));p.on('console',m=>{if(m.type()=='error')ok(false,m.text())});p.on('dialog',d=>d.accept());const tun=()=>p.waitForSelector('#lembar',{state:'hidden'});
 // data simpanan dari versi 3, isinya karangan
 await p.goto(F);await p.evaluate(v=>localStorage.setItem('catatan-pengeluaran-v1',v),JSON.parse(fs.readFileSync('test/old-data.json')).v3);await p.reload();await p.waitForSelector('.trx');ok(await p.locator('.trx').count()==3,'catatan versi 3 utuh');ok((await p.locator('#gede').textContent())=='Rp230.000','sebelum diubah: hari ini Rp230.000');
-await p.locator('.trx',{hasText:'Joko'}).first().click();await p.waitForTimeout(500);await p.screenshot({path:S+'t1.png'});await p.locator('.cip >> text=Dana darurat').click();await p.click('.kaki button');await tun();
+await p.locator('.trx',{hasText:'Joko'}).first().click();await p.waitForTimeout(500);await p.screenshot({path:S+'t1.png'});await p.locator('#lembar .l-pos select').selectOption('Dana darurat');await p.click('.kaki button');await tun();
 ok(await p.locator('text=hapus juga di sana').count()==1,'dikasih tau kalau udah pernah disalin');ok((await p.locator('#gede').textContent())=='Rp30.000','dipindah ke tabungan: hari ini tinggal Rp30.000');ok(await p.locator('text=Nabung ke Dana darurat').count()==1,'label di daftar');
-await p.locator('.trx',{hasText:'Joko'}).last().click();await p.locator('.cip >> text=Tabungan anak').click();await p.click('.kaki button');await tun();
+await p.locator('.trx',{hasText:'Joko'}).last().click();await p.locator('#lembar .l-pos select').selectOption('Tabungan anak');await p.click('.kaki button');await tun();
 // scan baru
 await p.fill('#cepat',['Mutasi','25/12','TRSF E-BANKING DB 2512/FTFVA/WS95271 TABUNGAN ANAK','300,000.00 DB','25/12','BI-FAST DB TRANSFER KE 014 RINA CONTOH','400,000.00 DB','25/12','BI-FAST DB TRANSFER KE 014 POCKET CADANGAN','50,000.00 DB','24/12','BI-FAST DB TRANSFER KE 014 JOKO UMPAMA','70,000.00 DB'].join('\n'));await p.click('#kirim');await p.waitForTimeout(400);
 const k=i=>p.locator('.kartu').nth(i),pos=i=>k(i).locator('select').inputValue();

@@ -10,7 +10,7 @@ const baru=async v=>{const c=await br.newContext({...devices['Pixel 7'],locale:'
 let p;const tab=async t=>{await keTab(p,t);await p.waitForTimeout(400)},tutup=async()=>{await p.click('#lembar [aria-label=Tutup]');await p.waitForSelector('#lembar',{state:'hidden'})},isi=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),K);
 const ketik=async t=>{await p.fill('#cepat',t);await p.click('#kirim');await p.waitForTimeout(400)},catat=async t=>{await ketik(t);await p.click('.kaki button');await p.waitForSelector('#lembar',{state:'hidden'})};
 const pos=n=>p.locator('#lembar [data-pos="'+n+'"]'),atur=async()=>{await tab('Setelan');await p.click('[data-setel=pos]');await p.waitForSelector('#lembar [data-pos]')},pencet=n=>pos(n).locator('.nama-pos').click(),nama=async(n,v)=>{await pencet(n);const i=pos(n).locator('input[type=text]');await i.fill(v);await i.blur();await p.waitForTimeout(150)};
-const pilihan=async()=>{await tab('Catat');await p.click('#tambah');await p.click('#menu >> text=Isi manual');const a=await p.locator('.l-pos option').allTextContents();await tutup();return a};
+const pilihan=async()=>{await tab('Catat');await p.click('#tambah');const a=await p.locator('.l-pos option').allTextContents();await tutup();return a};
 // HP baru
 p=await baru();let a=await pilihan();ok(a.includes('Keluarga')&&a.includes('Langganan')&&!a.includes('Uang istri'),'HP baru: nama posnya umum');
 const T=(b,n)=>['Transfer Berhasil','24 Des 2026 10:00','Nama Penerima',n||'RINA CONTOH','Bank Tujuan',b,'Nominal','Rp 150.000'].join('\n'),by=()=>p.locator('.kartu',{hasText:'Biaya admin transfer'});

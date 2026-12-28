@@ -31,6 +31,8 @@ jobs:
           nohup emulator -avd test -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -gpu swiftshader_indirect -memory 4096 > emulator.txt 2>&1 &
           timeout 180 adb wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done; sleep 15; input keyevent 82' || { tail -20 emulator.txt; exit 1; }
       - run: pip install -q pillow --break-system-packages && node test/android.mjs
+      - if: failure()
+        run: tail -30 emulator.txt; free -m; pgrep -a qemu | cut -c1-80
       - name: Screens, small, as base64
         if: always()
         run: for f in tmp/android/*.png; do echo "GBR $(basename $f .png) $(python3 -c "import sys,base64,io;from PIL import Image;i=Image.open(sys.argv[1]).convert('RGB');i.thumbnail((400,900));b=io.BytesIO();i.save(b,'JPEG',quality=55);print(base64.b64encode(b.getvalue()).decode())" $f)"; done

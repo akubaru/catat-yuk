@@ -127,6 +127,7 @@
     if (await lepasRusak()) { await simpan(); gambar(); roti(tr('Udah, mulai dari kosong.')); }
   }
   async function simpan() {
+    jadwalFolder();
     if (!Simpanan.cara) { belumDisimpan = true; return true; }
     // Data lama gagal dibaca: jangan ditimpa sebelum dipilih. Yang baru dititip dulu di kunci lain.
     try { await Simpanan.taruh(JSON.stringify(data), rusak ? SEMENTARA : ''); belumDisimpan = false; return true; }
@@ -290,6 +291,7 @@
     if (Simpanan.penuh) return el('div', { kelas: 'info', id: 'penuh', role: 'alert' }, tr('Simpanan di HP penuh, jadi catatan baru belum bisa disimpan. Simpan cadangan dulu, terus kosongin memori HP. '), tb(tr('Simpan cadangan'), 'teks', simpanCadangan));
     if (titipan) return el('div', { kelas: 'info', id: 'titipan' }, tr('Ada {0} catatan dari waktu simpanan HP-mu penuh. ', titipan.n), tb(tr('Gabungin'), 'teks', async function () { var m = titipan.mentah; if (!await pulihkan(m)) return; titipan = null; try { await Simpanan.titipan(true); } catch (e) {} gambar(); }));
     if (versiBaru) return el('div', { kelas: 'info baru' }, el('span', { teks: tr('Versi baru udah siap.') }), tb(tr('Muat ulang'), 'teks', function () { location.reload(); }));
+    var mf = masalahFolder(); if (mf) return mf; if (folder.keadaan === 'jalan') return;
     var umur = data.trx.filter(function (t) { return t.ubah > data.cadangan; }).length;
     if (umur >= 15 && Date.now() - data.cadangan > 7 * 864e5) return el('div', { kelas: 'info' }, tr('Ada {0} catatan yang belum masuk cadangan. ', umur), tb(tr('Simpan cadangan'), 'teks', simpanCadangan));
   }
@@ -790,6 +792,7 @@
   function ketSetel(k) {
     if (k === 'sheet') return !S.url ? tr('Belum nyambung') : skripLama() ? tr('Nyambung, skripnya versi lama') : S.otomatis ? tr('Nyambung, otomatis') : tr('Nyambung, kirim manual');
     if (k === 'salin') { var n = belanja(data.trx).filter(function (t) { return !t.salin; }).length; return n ? tr('{0} belum disalin', n) : tr('Udah disalin semua'); }
+    if (k === 'cadangan' && folder.keadaan) return folder.keadaan === 'jalan' ? tr('Otomatis ke folder {0}', Folder.ada().h.name) : tr('Folder cadangan perlu dicek');
     if (k === 'cadangan') return data.cadangan ? tr('Terakhir disimpan {0}.', tglPendek(new Date(data.cadangan))).replace(/\.$/, '') : tr('Belum pernah disimpan.').replace(/\.$/, '');
     if (k === 'pos') return tr('{0} pengeluaran, {1} tabungan', posBelanja().length, posTabungan().length);
     if (k === 'rutin') return data.rutin.length ? tr('{0} tagihan diingetin tiap bulan.', data.rutin.length).replace(/\.$/, '') : tr('Belum ada tagihan');
@@ -825,7 +828,7 @@
           unduh('pengeluaran-' + iso(new Date()) + '.csv', '\ufeff' + [['Keterangan', 'Tanggal', 'Pos', 'Jumlah', 'Catatan']].concat(a.map(kolom)).map(function (b) { return b.map(function (s) { s = String(s); return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(','); }).join('\r\n'), 'text/csv');
         }))]; },
       cadangan: function () { return [el('p', { kelas: 'kecil', teks: tr('Catatan ini cuma ada di Chrome HP ini. Kalau data Chrome dihapus atau HP ganti, balikinnya dari berkas cadangan. ') }),
-        el('div', { kelas: 'baris-tb' }, tb(tr('Simpan cadangan'), 'utama', simpanCadangan), tb(tr('Buka cadangan'), 'nada', function () { $('pulih').click(); })), tb(tr('Simpan yang terkunci'), 'teks', cadanganTerkunci),
+        el('div', { kelas: 'baris-tb' }, tb(tr('Simpan cadangan'), 'utama', simpanCadangan), tb(tr('Buka cadangan'), 'nada', function () { $('pulih').click(); })), tb(tr('Simpan yang terkunci'), 'teks', cadanganTerkunci), blokFolder(),
         salinan.length ? el('div', { kelas: 'info', id: 'salinan-rusak' }, el('span', { teks: tr('Ada salinan data lama yang rusak. Hapus kalau udah gak perlu.') }), el('div', { kelas: 'baris-tb' }, tb(tr('Unduh salinannya'), 'teks', function () { salinan.forEach(function (x) { unduhMentah(x.mentah); }); }), rusak ? '' : tb(tr('Hapus salinannya'), 'teks merah', async function () { if (!confirm(tr('Hapus salinan data lama dari HP ini?'))) return; for (var i = 0; i < salinan.length; i++) try { await Simpanan.buang(salinan[i].kunci); } catch (e) {} await bacaSalinan(); gambar(); }))) : '',
         el('details', {}, el('summary', { teks: tr('Tombolnya gak jalan?') }), el('p', { kelas: 'kecil', teks: tr('Salin isi cadangan lalu simpan di catatan HP. Buat balikin, tempel di kotak ini.') }), tb(tr('Salin isi cadangan'), 'nada', async function () { teks.value = isiCadangan(); roti(await salinTeks(teks.value) ? tr('Isi cadangan disalin.') : tr('Isi cadangan ada di kotak, salin manual ya.')); }), teks, el('div', { kelas: 'baris-tb' }, tb(tr('Balikin dari teks ini'), 'nada', function () { pulihkan(teks.value); })))]; },
       bank: blokBank,
@@ -906,6 +909,57 @@
     }, tbl = tb(tr('Buka'), 'utama besar', maju);
     a.i.addEventListener('keydown', function (e) { if (e.key === 'Enter') maju(); });
     lembar(tr('Buka cadangan terkunci'), [el('p', { kelas: 'kecil', teks: tr('Masukin passphrase yang kamu pakai waktu ngunci cadangan ini.') }), el('div', { kelas: 'kartu' }, el('div', { kelas: 'isian' }, a.el), lihatSandi([a]))], tbl, null, gambarJudul('cadangan')); a.i.focus({ preventScroll: true });
+  }
+  // ---------- Folder cadangan ----------
+  // keadaan: '' belum dipilih, jalan, izin (nunggu diizinin lagi), beda (berkasnya diubah dari luar), gagal.
+  var folder = { keadaan: '', luar: '' }, giliranFolder = Promise.resolve(), jamFolder = 0;
+  function jadwalFolder(cepat) { if (!Folder.ada()) return; clearTimeout(jamFolder); jamFolder = setTimeout(function () { keFolder(); }, cepat ? 0 : 1200); }
+  function keadaanFolder(k) { var ganti = folder.keadaan !== k; folder.keadaan = k; var e = $('folder-cadangan'); if (e) e.replaceWith(blokFolder()); segarSetel('cadangan'); if (ganti && !lapis.length) gambar(); }
+  var isiBerkas = function (s) { try { return saring(JSON.parse(s)); } catch (e) { return null; } };
+  // Ada catatan di berkas itu yang gak ada di sini, atau yang lebih baru?
+  var lebihDari = function (o) { var ada = {}; data.trx.forEach(function (t) { ada[t.id] = t.ubah; }); return o.trx.filter(function (t) { return !punya(ada, t.id) || t.ubah > ada[t.id]; }).length; };
+  function keFolder(timpa) { return giliranFolder = giliranFolder.then(function () { return tulisFolder(timpa); }).catch(function () { keadaanFolder('gagal'); }); }
+  async function tulisFolder(timpa) {
+    var r = Folder.ada(); if (!r || rusak) return;
+    if (!await Folder.izin()) return keadaanFolder('izin');
+    var isi = isiCadangan(), s = await Folder.sidik(isi), lama = await Folder.baca(), sl = lama ? await Folder.sidik(lama) : '';
+    if (sl === s) { r.sidik = s; r.waktu = r.waktu || Date.now(); return keadaanFolder('jalan'); }
+    if (lama) {
+      var o = isiBerkas(lama);
+      if (sl !== r.sidik && !timpa) {
+        if (o && lebihDari(o)) { folder.luar = lama; return keadaanFolder('beda'); }
+        if (!o) await sisihkan(lama);
+      }
+      // Sekali sehari yang kemarin disisihin. Yang isinya jauh lebih sedikit gak gantiin, siapa tau catatannya kehapus gak sengaja.
+      var hari = iso(new Date()), n = data.trx.length;
+      if (o && (r.hari !== hari || n * 2 < o.trx.length)) { var dulu = isiBerkas(await Folder.baca(Folder.SEBELUM) || ''); if (!dulu || o.trx.length * 2 >= dulu.trx.length) await Folder.tulis(lama, Folder.SEBELUM); }
+      r.hari = hari;
+    }
+    await Folder.tulis(isi); if (Folder.ada() !== r) return; r.sidik = s; r.waktu = Date.now(); await Folder.catat(); keadaanFolder('jalan');
+  }
+  var sisihkan = function (isi) { return Folder.tulis(isi, 'catat-yuk-lama-' + iso(new Date()) + '-' + Date.now().toString(36) + '.json'); };
+  async function pilihFolder() {
+    try { await Folder.pilih(); } catch (e) { if (e.name !== 'AbortError') roti(tr('Foldernya gak bisa dipakai. Coba bikin folder baru di dalam Documents.')); return; }
+    try {
+      if (!await Folder.izin() && !await Folder.izin(true)) return keadaanFolder('izin');
+      // Folder yang udah ada isinya bisa jadi satu-satunya salinan. Jangan pernah ditimpa sebelum digabungin atau disisihin.
+      var lama = await Folder.baca(), o = lama && isiBerkas(lama), n = o ? lebihDari(o) : 0;
+      if (n) { if (!confirm(tr('Di folder ini ada cadangan dengan {0} catatan yang belum ada di HP ini. Gabungin?', n)) || !await pulihkan(lama)) await sisihkan(lama); } else if (lama && !o) await sisihkan(lama);
+    } catch (e) { return keadaanFolder('gagal'); }
+    await keFolder(true); if (folder.keadaan === 'jalan') roti(tr('Beres. Cadangannya ditulis ke folder {0}.', Folder.ada().h.name));
+  }
+  async function izinFolder() { try { if (await Folder.izin(true)) return keFolder(); } catch (e) {} roti(tr('Belum diizinin, jadi cadangannya belum ditulis.')); }
+  async function gabungFolder() { if (folder.luar && await pulihkan(folder.luar)) { folder.luar = ''; await keFolder(true); } }
+  function masalahFolder() {
+    var k = folder.keadaan, a = { izin: [tr('Folder cadangan perlu diizinin lagi. Catatanmu aman di HP, cuma cadangannya yang belum diperbarui.'), tr('Izinin'), izinFolder], beda: [tr('Berkas di folder cadangan punya catatan yang gak ada di sini. Belum ada yang ditimpa.'), tr('Gabungin'), gabungFolder], gagal: [tr('Cadangan ke folder gagal ditulis. Foldernya mungkin udah dipindah atau dihapus.'), tr('Coba lagi'), function () { keFolder(); }] }[k];
+    return a && el('div', { kelas: 'info', 'data-folder': k }, el('span', { teks: a[0] }), tb(a[1], 'teks', a[2]));
+  }
+  function blokFolder() {
+    var r = Folder.ada(), e = el('div', { id: 'folder-cadangan' }); if (!Folder.bisa()) return e;
+    e.append(el('h2', { teks: tr('Folder cadangan') }), el('p', { kelas: 'kecil', teks: r ? tr('Ditulis sendiri ke folder {0} tiap habis nyatet.', r.h.name) + (r.waktu ? ' ' + tr('Terakhir {0}, jam {1}.', tglPendek(new Date(r.waktu)), p2(new Date(r.waktu).getHours()) + '.' + p2(new Date(r.waktu).getMinutes())) : '') : tr('Pilih satu folder di HP, nanti cadangannya ditulis sendiri ke situ tiap habis nyatet. Gak lewat internet.') }));
+    e.append(r && masalahFolder() || '', el('p', { kelas: 'kecil', teks: tr('Isinya gak dikunci, dan kalau HP-nya hilang foldernya ikut hilang. Sesekali salin juga ke luar HP.') }),
+      el('div', { kelas: 'baris-tb' }, tb(r ? tr('Ganti folder') : tr('Pilih folder'), 'nada', pilihFolder), r ? tb(tr('Berhenti'), 'nada merah', async function () { if (!confirm(tr('Berhenti nulis ke folder ini? Berkas yang udah ada gak dihapus.'))) return; clearTimeout(jamFolder); try { await Folder.lepas(); } catch (x) {} keadaanFolder(''); }) : ''));
+    return e;
   }
   async function pulihkan(s) {
     var kunci = null; try { kunci = JSON.parse(s); } catch (e) {} if (Sandi.terkunci(kunci)) { bukaTerkunci(kunci); return false; }
@@ -1761,7 +1815,8 @@
     bahasai(); warnai(); gambar(); kirimOtomatis(); ambilAnggaran();
     try { var v = await Simpanan.ambil(KUNCI + '-versi'), n = VERSI.split(' ')[0]; if (v && v !== n) roti(tr('Udah update ke versi {0}.', n)); if (v !== n) await Simpanan.taruh(n, KUNCI + '-versi'); } catch (e) {}
     ambilBagikan();
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) ambilAnggaran(); });
+    Folder.muat().then(function (r) { if (r) keFolder(); }, function () {});
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) ambilAnggaran(); else jadwalFolder(true); });
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', warnai);
   })();
 })();

@@ -16,4 +16,10 @@ Butuh situs lain? Pakai akun GitHub lain, atau hosting dengan domain yang beda.
 
 Telanjur ada situs lain yang nyala? Matiin dulu, terus jalankan `resetKunci` dan `kodeSambung` di editor Apps Script, dan sambungin ulang HP-nya. Kunci yang lama langsung gak berlaku.
 
+## Lisensi
+
+[GPL-3.0](LICENSE). Kamu bebas pakai, ubah, dan bagiin. Kalau yang kamu bagiin itu versi ubahanmu, kodenya harus ikut dibuka dengan lisensi yang sama. Gak ada jaminan apa pun.
+
+Karya orang lain yang dipakai ada di [PIHAK-KETIGA.md](PIHAK-KETIGA.md).
+
 Catatan buat yang ngerjain kodenya ada di [AGENTS.md](AGENTS.md).

@@ -16,6 +16,7 @@ import android.os.Bundle;
 import android.provider.DocumentsContract;
 import android.provider.MediaStore;
 import android.util.AtomicFile;
+import android.util.Log;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
@@ -173,7 +174,7 @@ public class Utama extends Activity {
                     String j = getContentResolver().getType(g);
                     if (j != null && j.startsWith("image/")) return new WebResourceResponse(j, null, new ByteArrayInputStream(bacaGambar(g)));
                 }
-            } catch (IOException | RuntimeException e) { /* ditolak di bawah */ }
+            } catch (IOException | RuntimeException e) { Log.w("catat-yuk", "gak kebaca: " + jalan, e); }
             return new WebResourceResponse("text/plain", "utf-8", 404, "Tidak ada", Collections.emptyMap(), new ByteArrayInputStream(new byte[0]));
         }
 

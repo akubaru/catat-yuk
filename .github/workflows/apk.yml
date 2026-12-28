@@ -33,7 +33,7 @@ jobs:
           export CATAT_KUNCI="$RUNNER_TEMP/key.p12"
           printf '%s' "$APK_KEY" | base64 -di > "$CATAT_KUNCI"
           trap 'rm -f "$CATAT_KUNCI"' EXIT
-          cd android && gradle --no-daemon assembleRelease lintRelease
+          cd android && ./gradlew --no-daemon assembleRelease lintRelease
           cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/catat-yuk-$V.apk"
       - name: Check the signature and that there is no internet permission
         run: |

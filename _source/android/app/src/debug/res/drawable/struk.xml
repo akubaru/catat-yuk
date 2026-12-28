@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Ikon app Uji: warna lain dan tulisan BETA, biar gak ketuker sama yang asli. -->
+<!-- Ikon app Beta: warna lain dan badge BETA, biar gak ketuker sama yang asli. Struknya dibolongin di sekitar badge. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#7a4100" android:pathData="M0,61h108v47H0z" />
-    <group android:translateX="36" android:translateY="22" android:scaleX="1.5" android:scaleY="1.5">
-        <path android:fillColor="#7a4100" android:strokeColor="#7a4100" android:strokeWidth="1.9" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M6,3h12v18l-3,-2 -3,2 -3,-2 -3,2z" />
-        <path android:strokeColor="#ffe0b0" android:strokeWidth="1.9" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M9.2,8h5.6M9.2,12h5.6" />
+    <group>
+        <clip-path android:pathData="M0,0h108v108h-108zM43,68.5a9.5,9.5 0,0 0,0 19h22a9.5,9.5 0,0 0,0 -19z" />
+        <group android:translateX="27.6" android:translateY="22.4" android:scaleX="2.2" android:scaleY="2.2">
+            <path android:fillColor="#7a4100" android:strokeColor="#7a4100" android:strokeWidth="1.9" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M6,3h12v18l-3,-2 -3,2 -3,-2 -3,2z" />
+            <path android:strokeColor="#ffe0b0" android:strokeWidth="1.9" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M9.2,8h5.6M9.2,12h5.6" />
+        </group>
     </group>
-    <group android:translateX="35.1" android:translateY="66">
-        <path android:strokeColor="#ffe0b0" android:strokeWidth="2.3" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M0,0v10h4a2.6,2.6 0,0 0,0 -5.2H0M4,4.8a2.4,2.4 0,0 0,0 -4.8H0M16.8,0h-6v10h6M10.8,5h5M20.4,0h7M23.9,0v10M30.6,10L34.2,0L37.8,10M32,6.6h4.4" />
+    <path android:fillColor="#c62828" android:pathData="M43,71h22a7,7 0,0 1,0 14h-22a7,7 0,0 1,0 -14z" />
+    <group android:translateX="40.4" android:translateY="74.4" android:scaleX="0.72" android:scaleY="0.72">
+        <path android:strokeColor="#ffffff" android:strokeWidth="2.4" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M0,0v10h4a2.6,2.6 0,0 0,0 -5.2H0M4,4.8a2.4,2.4 0,0 0,0 -4.8H0M16.8,0h-6v10h6M10.8,5h5M20.4,0h7M23.9,0v10M30.6,10L34.2,0L37.8,10M32,6.6h4.4" />
     </group>
 </vector>

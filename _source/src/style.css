@@ -285,7 +285,7 @@ body:has(.lembar:not([hidden])) .roti{bottom:calc(104px + env(safe-area-inset-bo
 @keyframes muncul{from{opacity:0}}
 @keyframes gambar-garis{from{stroke-dashoffset:1}}
 /* Dua jalan masuk utama di halaman depan */
-.mulai{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.mulai{display:grid;grid-template-columns:1fr 76px;gap:4px}
 .mulai .tb{min-height:56px;padding:8px 10px;gap:8px;font-size:var(--tulis-3)}
 .mulai .tb:first-child{border-radius:var(--sudut-5) var(--sudut-2) var(--sudut-2) var(--sudut-5)}
 .mulai .tb:last-child{border-radius:var(--sudut-2) var(--sudut-5) var(--sudut-5) var(--sudut-2)}

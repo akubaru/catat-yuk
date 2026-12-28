@@ -402,8 +402,8 @@
     atasan.catat = [[tr('Hari ini'), rp(jumlah(belanja(hari)))], hA && hA.hAng ? [hA.masih < 0 ? tr('Lewat jatah harian') : tr('Sisa jatah harian'), rp(Math.abs(hA.masih)), hA.masih < 0] : [tr('Periode ini'), rp(jumlah(belanja(bln)))]];
     var isi = [peringatan(),
       el('header', { kelas: 'atas' }, el('p', { kelas: 'label', teks: tr('Hari ini') }), el('p', { kelas: 'gede angka', id: 'gede', teks: rp(jumlah(belanja(hari))) }), el('p', { kelas: 'kecil', teks: tr('Periode ini {0}', dua(bln)) }), hA && hA.hAng ? el('p', { kelas: 'kecil' + (hA.masih < 0 ? ' lebih-t' : ''), id: 'jatah', teks: hA.masih >= 0 ? tr('Jatah harian masih {0} dari {1}', rp(hA.masih), rp(hA.jatah)) : tr('Jatah harian kelewat {0} dari {1}', rp(-hA.masih), rp(hA.jatah)) }) : ''),
-      el('div', { kelas: 'mulai' }, el('label', { kelas: 'tb utama besar pilih-g' }, ikon('gambar'), el('span', { teks: 'Screenshot' }), berkas),
-        tb(tr('Scan struk'), 'wadah besar', bukaScan, { id: 'scan' }, 'kamera')),
+      el('div', { kelas: 'mulai' }, el('label', { kelas: 'tb utama besar pilih-g' }, ikon('gambar'), el('span', { teks: tr('Pilih gambar') }), berkas),
+        tb('', 'wadah besar', bukaScan, { id: 'scan', 'aria-label': tr('Scan struk') }, 'kamera')),
       el('div', { kelas: 'info petunjuk', id: 'petunjuk', hidden: true })];
     if (S.url) {
       var bk = belumKirim().length + antrean();
@@ -431,8 +431,8 @@
   }
   function bukaPanduan() {
     var isi = [
-      ['layar', tr('Dari screenshot'), tr('Screenshot riwayat transaksi di aplikasi bank atau bukti QRIS, terus pencet tombol Screenshot. Beberapa gambar sekaligus juga bisa.')],
-      ['struk', tr('Dari struk belanja'), tr('Pencet Scan struk, terus foto struknya atau ambil dari galeri. Barang dan harganya ikut kecatat.')],
+      ['layar', tr('Dari screenshot'), tr('Screenshot riwayat transaksi di aplikasi bank atau bukti QRIS, terus pencet Pilih gambar. Beberapa gambar sekaligus juga bisa.')],
+      ['struk', tr('Dari struk belanja'), tr('Pencet tombol kamera, terus foto struknya. Yang udah ada di galeri bisa lewat Pilih gambar juga, nanti dikenali sendiri.')],
       ['ketik', tr('Ketik cepat'), tr('Buat jajan tunai, ketik nama dan harganya di kolom bawah. Pisahin pakai koma kalau lebih dari satu.')],
       ['cek', tr('Cek, baru simpan'), tr('Gak ada yang langsung kesimpan. Yang perlu dilihat lagi dikasih tanda. Gambarnya sendiri gak disimpan di aplikasi ini.')]];
     var hal = isi.map(function (x, i) { return el('section', { 'aria-label': tr('{0} dari {1}', i + 1, isi.length) }, Panduan.gambar(x[0]), el('h2', { teks: x[1] }), el('p', { teks: x[2] })); }), kini = -1;
@@ -1544,13 +1544,16 @@
   // foto: dari tombol Foto struk atau Struk dari galeri, jadi dibaca sebagai kertas kasir. Gambarnya gak disimpan di app.
   async function bacaBerkas(fs, foto) {
     var ul = ulangan && ulangan.g.el.isConnected ? ulangan : null, batal = false, bar = el('div'); ulangan = null; var ket = el('p', { kelas: 'label', teks: tr('Nyiapin pembaca'), role: 'status' }), grup = [], layar = pindai(function (t) { ket.textContent = fs.length > 1 && !foto ? tr('Gambar {0}', kini + 1) + ': ' + t : t; }), kini = 0;
-    lembar(foto ? tr('Baca struk') : tr('Baca screenshot'), [el('div', { kelas: 'muat' }, layar.el, ket, el('div', { kelas: 'maju' }, bar), el('p', { kelas: 'kecil', teks: tr('Dibaca di HP ini. Yang pertama agak lama.') }))], tb(tr('Batal'), 'nada besar', function () { tutup(); }), function () { batal = true; Pembaca.batal(); }, gambarJudul(foto ? 'catat' : 'gambar'), true);
+    lembar(foto ? tr('Baca struk') : tr('Baca gambar'), [el('div', { kelas: 'muat' }, layar.el, ket, el('div', { kelas: 'maju' }, bar), el('p', { kelas: 'kecil', teks: tr('Dibaca di HP ini. Yang pertama agak lama.') }))], tb(tr('Batal'), 'nada besar', function () { tutup(); }), function () { batal = true; Pembaca.batal(); }, gambarJudul(foto ? 'catat' : 'gambar'), true);
     for (var i = 0; i < fs.length && !batal; i++) {
       kini = i; var g = { url: '', no: ul ? ul.g.no : i + 1, item: [] };
       try {
         var m = await Pembaca.muat(fs[i]); g.url = m.url;
         var maju = function (x) { layar.kabar({ apa: 'maju', f: x }); bar.style.transform = 'scaleX(' + (i + 0.15 + x * 0.8) / fs.length + ')'; };
-        var h = foto ? await Pembaca.struk(m, maju, layar.kabar) : await Pembaca.baca(m, maju, false, layar.kabar), u = foto ? h : Urai.urai(h.kata); if (!foto && !batal) { layar.kabar({ apa: 'kata', w: h.w, h: h.h, kata: h.kata }); await layar.kabar({ apa: 'baris', w: h.w, h: h.h, item: u.item, sebentar: fs.length > 2 }); } if (foto) { g.kasir = h.item; g.foto = true; g.sebab = h.sebab; } g.kata = h.kata; g.w = h.w; g.h = h.h; g.jenis = u.jenis; g.item = u.item;
+        var h = foto ? await Pembaca.struk(m, maju, layar.kabar) : await Pembaca.baca(m, maju, false, layar.kabar), u = foto ? h : Urai.urai(h.kata), kertas = foto;
+        // Struk kertas yang masuk lewat Pilih gambar: dibaca ulang pakai cara struk, soalnya fotonya perlu dilurusin dan dibersihin dulu.
+        if (!foto && !batal && (u.jenis === 'kasir' || (!u.item.length && !/\b(berhasil|sukses|mutasi|transfer|saldo)\b/i.test(h.kata.map(function (q) { return q.t; }).join(' '))))) { var hs = await Pembaca.struk(m, maju, layar.kabar); if (hs.item.length) { h = u = hs; kertas = true; } }
+        if (!kertas && !batal) { layar.kabar({ apa: 'kata', w: h.w, h: h.h, kata: h.kata }); await layar.kabar({ apa: 'baris', w: h.w, h: h.h, item: u.item, sebentar: fs.length > 2 }); } if (kertas) { g.kasir = h.item; g.foto = true; g.sebab = h.sebab; } g.kata = h.kata; g.w = h.w; g.h = h.h; g.jenis = u.jenis; g.item = u.item;
       } catch (e) { g.galat = e; }
       grup.push(g);
     }

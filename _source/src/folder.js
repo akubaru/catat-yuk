@@ -1,5 +1,9 @@
 // Folder cadangan di HP: dipilih sendiri lewat browser, dan yang disentuh cuma berkas bernama catat-yuk-* di dalamnya. Gak ada yang ke internet.
 // Pegangan foldernya disimpan di IndexedDB sendiri, terpisah dari catatan. Boleh enggaknya dibaca lagi tiap app dibuka itu urusan browser.
+// Di APK, HP itu jembatan ke Android. Yang butuh waktu dijawab lewat jawabHP().
+var tungguHP = {}, nomorHP = 0;
+function mintaHP(aksi, a, b) { return new Promise(function (ok, no) { var id = String(++nomorHP); tungguHP[id] = [ok, no]; HP.minta(id, aksi, a || '', b || ''); }); }
+function jawabHP(id, galat, isi) { var t = tungguHP[id]; if (!t) return; delete tungguHP[id]; if (!galat) return t[0](isi); var e = new Error(isi || galat); e.name = galat === 'batal' ? 'AbortError' : 'HPError'; t[1](e); }
 var Folder = (function () {
   var NAMA = 'catat-yuk-cadangan.json', SEBELUM = 'catat-yuk-cadangan-sebelumnya.json', DB = 'catatan-pengeluaran-v1-folder', r = null;
   function bisa() { try { return 'showDirectoryPicker' in window && !!window.indexedDB && !!(window.crypto && crypto.subtle); } catch (e) { return false; } }
@@ -17,6 +21,19 @@ var Folder = (function () {
     var w = await (await r.h.getFileHandle(nama || NAMA, { create: true })).createWritable();
     try { await w.write(isi); await w.close(); } catch (e) { try { await w.abort(); } catch (g) {} throw e; }
     if (await baca(nama) !== isi) throw new Error('isinya beda');
+  }
+  // Di APK foldernya dipegang Android, dan izinnya tetep berlaku habis app ditutup. Lihat android/.
+  if (window.HP) {
+    var simpanR = async function () { if (r) { if (!HP.taruh('folder', JSON.stringify(r))) throw new Error('penuh'); } else HP.buang('folder'); }, baca2 = function (nama) { return mintaHP('baca', nama || NAMA); };
+    return {
+      NAMA: NAMA, SEBELUM: SEBELUM, bisa: function () { return true; }, sidik: sidik, catat: simpanR, baca: baca2,
+      tulis: async function (isi, nama) { await mintaHP('tulis', nama || NAMA, isi); if (await baca2(nama) !== isi) throw new Error('isinya beda'); },
+      ada: function () { return r; },
+      muat: async function () { try { r = JSON.parse(HP.ambil('folder')); } catch (e) { r = null; } return r; },
+      pilih: async function () { var n = await mintaHP('pilih'); r = { h: { name: n }, sidik: '', hari: '', waktu: 0 }; await simpanR(); return r; },
+      lepas: async function () { r = null; await simpanR(); return mintaHP('lepas'); },
+      izin: async function (minta) { if (await mintaHP('izin')) return true; if (!minta) return false; await this.pilih(); return true; }
+    };
   }
   return {
     NAMA: NAMA, SEBELUM: SEBELUM, bisa: bisa, sidik: sidik, baca: baca, tulis: tulis, catat: catat,

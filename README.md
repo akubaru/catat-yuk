@@ -45,6 +45,8 @@ npm run build
 npm test
 ```
 
+The Android app in `_source/android` wraps the same page and has no internet permission. After `npm run build`, run `gradle assembleDebug` there; it needs JDK 21 and the Android SDK.
+
 `index.html` and `sw.js` in the root are build output, the source is in `_source/`. Names and comments inside the code are in Indonesian.
 
 ## Contributing

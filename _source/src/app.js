@@ -72,6 +72,7 @@
   var Simpanan = {
     cara: '', db: null, penuh: false,
     siap: async function () {
+      if (window.HP) { this.cara = 'hp'; return; }
       try { localStorage.setItem(KUNCI + '-tes', '1'); if (localStorage.getItem(KUNCI + '-tes') !== '1') throw 0; localStorage.removeItem(KUNCI + '-tes'); this.cara = 'local'; }
       catch (e) {
         // Gagal nulis belum tentu simpanannya ditolak, bisa jadi cuma penuh. Selama catatannya masih ada di sini, jangan pindah.
@@ -90,15 +91,18 @@
       try { return await new Promise(function (ok, no) { var t = db.transaction('k', buang ? 'readwrite' : 'readonly'), r = buang ? t.objectStore('k').delete('d') : t.objectStore('k').get('d'); t.oncomplete = function () { ok(r.result || null); }; t.onerror = t.onabort = no; }); } finally { db.close(); }
     },
     buang: async function (nama) {
+      if (this.cara === 'hp') return HP.buang(nama);
       if (this.cara === 'local') localStorage.removeItem(nama);
       else if (this.cara === 'idb') { var db = this.db; await new Promise(function (ok, no) { var t = db.transaction('k', 'readwrite'); t.objectStore('k').delete(nama); t.oncomplete = ok; t.onerror = t.onabort = no; }); }
     },
     ambil: async function (nama) {
+      if (this.cara === 'hp') return HP.ambil(nama || KUNCI);
       if (this.cara === 'local') return localStorage.getItem(nama || KUNCI);
       if (this.cara === 'idb') { var db = this.db; return new Promise(function (ok, no) { var r = db.transaction('k').objectStore('k').get(nama || 'd'); r.onsuccess = function () { ok(r.result); }; r.onerror = no; }); }
       return null;
     },
     taruh: async function (s, nama) {
+      if (this.cara === 'hp') { this.penuh = !HP.taruh(nama || KUNCI, s); if (this.penuh) throw new Error('penuh'); return; }
       if (this.cara === 'local') { try { localStorage.setItem(nama || KUNCI, s); this.penuh = false; } catch (e) { this.penuh = true; throw e; } return; }
       if (this.cara === 'idb') { var db = this.db; return new Promise(function (ok, no) { var t = db.transaction('k', 'readwrite'); t.objectStore('k').put(s, nama || 'd'); t.oncomplete = ok; t.onerror = t.onabort = no; }); }
     }
@@ -273,16 +277,20 @@
     var pindah = []; tiap(function (e, k, y) { var d = dulu[k] === undefined ? null : Math.round(dulu[k] - y); if (d !== 0) pindah.push([e, d]); });
     Promise.all(pindah.map(function (x) { return gerak(x[0], x[1] === null ? [{ opacity: 0 }, { opacity: 1 }] : [{ transform: 'translateY(' + x[1] + 'px)' }, { transform: 'none' }], x[1] === null ? 'efek' : 'biasa'); })).then(function () { if (kini === selipKe) p.classList.remove('selip'); });
   }
-  // Bagian yang ditulis langsung di halaman.html. Sisanya ikut ganti waktu digambar ulang.
+  // Bagian yang ditulis langsung di page.html. Sisanya ikut ganti waktu digambar ulang.
   function bahasai() {
     Bahasa.kini = data.bahasa === 'en' ? 'en' : 'id'; Bahasa.sebut = function (p) { return punya(data.nama, p) ? data.nama[p] : ''; }; document.documentElement.lang = Bahasa.kini;
     var n = document.querySelector('nav'), t = { catat: 'Catat', ringkas: 'Ringkasan', data: 'Setelan' }; n.setAttribute('aria-label', tr('Menu utama')); $('atasan').replaceChildren(); isiMenu();
     n.querySelectorAll('button').forEach(function (b) { b.querySelector('span').textContent = tr(t[b.dataset.tab]); });
     $('lembar').setAttribute('aria-label', tr('Isi catatan')); $('lihat').setAttribute('aria-label', tr('Lihat gambar'));
   }
-  function warnai() { document.documentElement.style.setProperty('--h', data.warna); var m = document.querySelector('meta[name=theme-color]'); m.content = getComputedStyle(document.body).backgroundColor; }
+  function warnai() { document.documentElement.style.setProperty('--h', data.warna); var m = document.querySelector('meta[name=theme-color]'); m.content = getComputedStyle(document.body).backgroundColor; if (window.HP) warnaHP(m.content); }
+  // Android minta warnanya angka, sedangkan CSS bisa ngasih oklch.
+  function warnaHP(w) { var k = document.createElement('canvas').getContext('2d'); k.fillStyle = w; k.fillRect(0, 0, 1, 1); var d = k.getImageData(0, 0, 1, 1).data; HP.warna('#' + [0, 1, 2].map(function (i) { return ('0' + d[i].toString(16)).slice(-2); }).join(''), matchMedia('(prefers-color-scheme: dark)').matches); }
   // Dibuka di penampil bawaan aplikasi lain (WebView atau bingkai): pemilih gambar dan simpanan sering dimatiin di situ.
-  var DIDALAM = /; wv\)/.test(navigator.userAgent) || window.top !== window.self;
+  // APK yang gak punya izin internet: sambungan ke sheet gak ditawarin.
+  var NET = !window.HP || HP.internet();
+  var DIDALAM = !window.HP && /; wv\)/.test(navigator.userAgent) || window.top !== window.self;
   function peringatan() {
     if (DIDALAM) return el('div', { kelas: 'info', teks: tr('Halaman ini kebuka di dalam aplikasi lain, jadi milih gambar dan nyimpen catatan bisa gak jalan. Buka filenya lewat Chrome: dari folder Download, tekan lama, terus pilih buka dengan Chrome.') });
     if (!Simpanan.cara) return el('div', { kelas: 'info' }, tr('Chrome gak ngasih halaman ini nyimpen data. Catatanmu ilang kalau halaman ditutup, jadi simpan cadangan tiap selesai nyatet dan buka lagi cadangannya pas mulai. '), tb(tr('Buka cadangan'), 'teks', function () { $('pulih').click(); }));
@@ -828,8 +836,8 @@
           var a = ambil(); if (!a.length) return roti(tr('Gak ada catatan buat diunduh.'));
           unduh('pengeluaran-' + iso(new Date()) + '.csv', '\ufeff' + [['Keterangan', 'Tanggal', 'Pos', 'Jumlah', 'Catatan']].concat(a.map(kolom)).map(function (b) { return b.map(function (s) { s = String(s); return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(','); }).join('\r\n'), 'text/csv');
         }))]; },
-      cadangan: function () { return [el('p', { kelas: 'kecil', teks: tr('Catatan ini cuma ada di Chrome HP ini. Kalau data Chrome dihapus atau HP ganti, balikinnya dari berkas cadangan. ') }),
-        el('div', { kelas: 'baris-tb' }, tb(tr('Simpan cadangan'), 'utama', simpanCadangan), tb(tr('Buka cadangan'), 'nada', function () { $('pulih').click(); })), tb(tr('Simpan yang terkunci'), 'teks', cadanganTerkunci), blokFolder(),
+      cadangan: function () { return [el('p', { kelas: 'kecil', teks: window.HP && Folder.ada() ? tr('Catatanmu ada di dalam aplikasi ini, dan salinannya di folder pilihanmu.') : window.HP ? tr('Catatan ini cuma ada di dalam aplikasi ini. Kalau aplikasinya dicopot atau HP ganti, balikinnya dari berkas cadangan. ') : tr('Catatan ini cuma ada di Chrome HP ini. Kalau data Chrome dihapus atau HP ganti, balikinnya dari berkas cadangan. ') }),
+        el('div', { kelas: 'baris-tb' }, tb(tr('Simpan cadangan'), 'utama', simpanCadangan), tb(tr('Buka cadangan'), 'nada', function () { $('pulih').click(); })), window.HP ? el('div', { kelas: 'baris-tb' }, tb(tr('Simpan ke…'), 'teks', cadanganKe), tb(tr('Simpan yang terkunci'), 'teks', cadanganTerkunci)) : tb(tr('Simpan yang terkunci'), 'teks', cadanganTerkunci), blokFolder(),
         salinan.length ? el('div', { kelas: 'info', id: 'salinan-rusak' }, el('span', { teks: tr('Ada salinan data lama yang rusak. Hapus kalau udah gak perlu.') }), el('div', { kelas: 'baris-tb' }, tb(tr('Unduh salinannya'), 'teks', function () { salinan.forEach(function (x) { unduhMentah(x.mentah); }); }), rusak ? '' : tb(tr('Hapus salinannya'), 'teks merah', async function () { if (!confirm(tr('Hapus salinan data lama dari HP ini?'))) return; for (var i = 0; i < salinan.length; i++) try { await Simpanan.buang(salinan[i].kunci); } catch (e) {} await bacaSalinan(); gambar(); }))) : '',
         el('details', {}, el('summary', { teks: tr('Tombolnya gak jalan?') }), el('p', { kelas: 'kecil', teks: tr('Salin isi cadangan lalu simpan di catatan HP. Buat balikin, tempel di kotak ini.') }), tb(tr('Salin isi cadangan'), 'nada', async function () { teks.value = isiCadangan(); roti(await salinTeks(teks.value) ? tr('Isi cadangan disalin.') : tr('Isi cadangan ada di kotak, salin manual ya.')); }), teks, el('div', { kelas: 'baris-tb' }, tb(tr('Balikin dari teks ini'), 'nada', function () { pulihkan(teks.value); })))]; },
       bank: blokBank,
@@ -847,13 +855,13 @@
     };
     var bagian = function (j, a) { return el('section', { kelas: 'kelompok' }, el('h2', { kelas: 'hari-j', teks: j }), el('div', { kelas: 'daftar' }, a)); };
     return [el('h1', { kelas: 'judul', teks: tr('Setelan') }),
-      bagian('Google Sheets', [baris('sheet', tr('Sambungan')), baris('salin', tr('Salin manual'))]),
+      NET ? bagian('Google Sheets', [baris('sheet', tr('Sambungan')), baris('salin', tr('Salin manual'))]) : '',
       bagian(tr('Pencatatan'), [baris('pos', tr('Pos'), aturPos), baris('rutin', tr('Pengeluaran rutin'), aturRutin), baris('tunai', tr('Uang tunai'), bukaDompet), baris('bank', tr('Bank dan biaya transfer'))]),
       // Judulnya dua bahasa, biar tetep ketemu kalau bahasa yang kepasang gak dimengerti.
       bagian(tr('Tampilan'), [baris('bahasa', 'Bahasa / Language'), baris('warna', tr('Warna')),
         navigator.vibrate ? el('div', { id: 'getaran' }, el('label', { kelas: 'setel pilih' }, ikon('getar'), el('span', {}, el('b', { teks: tr('Getaran') }), el('i', { teks: tr('Waktu dipencet, disimpan, atau ada yang salah') })), el('input', { type: 'checkbox', checked: data.getar, on: { change: function () { data.getar = this.checked; simpan(); getar('jadi'); } } }))) : '']),
-      bagian(tr('Data dan aplikasi'), [baris('cadangan', tr('Cadangan')), baris('versi', tr('Versi {0}', VERSI.replace(/[A-Z][a-z]+/, function (b) { return tr(b); })), /^https?:$/.test(location.protocol) ? cekVersi : function () {}), baris('hapus', tr('Hapus semua'))]),
-      el('p', { kelas: 'kecil kosong', teks: tr('Halaman ini jalan tanpa internet. Screenshot dibaca di HP dan gak disimpan. Yang keluar cuma dua: nama toko kalau kamu pencet Cari di Google, dan baris pengeluaran ke sheet kamu sendiri kalau udah kamu sambungin.') + ' ' + tr('Kalau nyalin teksnya pakai Google Lens, gambarnya bisa kekirim ke Google.') })];
+      bagian(tr('Data dan aplikasi'), [baris('cadangan', tr('Cadangan')), NET ? '' : baris('salin', tr('Salin ke tabel')), baris('versi', tr('Versi {0}', VERSI.replace(/[A-Z][a-z]+/, function (b) { return tr(b); })), window.HP ? function () { HP.rilis(); } : /^https?:$/.test(location.protocol) ? cekVersi : function () {}), baris('hapus', tr('Hapus semua'))]),
+      el('p', { kelas: 'kecil kosong', teks: !NET ? tr('Aplikasi ini gak punya izin internet, jadi gak bisa ngirim apa pun. Kalau kamu pencet Cari di Google atau Cek versi baru, yang kebuka browser HP-mu.') : tr('Halaman ini jalan tanpa internet. Screenshot dibaca di HP dan gak disimpan. Yang keluar cuma dua: nama toko kalau kamu pencet Cari di Google, dan baris pengeluaran ke sheet kamu sendiri kalau udah kamu sambungin.') + ' ' + tr('Kalau nyalin teksnya pakai Google Lens, gambarnya bisa kekirim ke Google.') })];
   }
   function gantiBahasa(b) { data.bahasa = b; simpan(); bahasai(); $('roti').hidden = true; gambar(); var t = document.querySelector('#bahasa [aria-checked=true]'); if (t) t.focus({ preventScroll: true }); }
   function gantiWarna(h) { data.warna = h; simpan(); warnai(); gambar(); }
@@ -877,10 +885,14 @@
     var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} a.remove(); return ok;
   }
   function unduh(nama, isi, jenis) {
-    var u = URL.createObjectURL(new Blob([isi], { type: jenis })), a = el('a', { href: u, download: nama }); document.body.append(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
+    if (window.HP) { var ok = HP.unduh(nama, isi, jenis); roti(ok ? tr('Udah disimpan di folder Download.') : tr('Gagal disimpan ke folder Download. Cek memorinya masih cukup.')); return ok; }
+    var u = URL.createObjectURL(new Blob([isi], { type: jenis })), a = el('a', { href: u, download: nama }); document.body.append(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000); return true;
   }
   function isiCadangan() { return JSON.stringify(Object.assign({ aplikasi: 'catatan-pengeluaran' }, data)); }
-  function simpanCadangan() { data.cadangan = Date.now(); unduh('cadangan-pengeluaran-' + iso(new Date()) + '.json', isiCadangan(), 'application/json'); simpan(); if (!Simpanan.cara) belumDisimpan = false; gambar(); roti(tr('Cadangan diunduh. Cek di folder Download.')); }
+  function simpanCadangan() { if (!unduh('cadangan-pengeluaran-' + iso(new Date()) + '.json', isiCadangan(), 'application/json')) return; data.cadangan = Date.now(); simpan(); if (!Simpanan.cara) belumDisimpan = false; gambar(); roti(tr('Cadangan diunduh. Cek di folder Download.')); }
+  // Cuma di APK: tempatnya dipilih lewat layar Android, termasuk Drive kalau aplikasinya ada di HP.
+  async function simpanKe(nama, isi) { try { await mintaHP('simpan', nama, isi); return true; } catch (e) { if (e.name !== 'AbortError') roti(tr('Gagal disimpan ke situ. Coba tempat lain.')); return false; } }
+  async function cadanganKe() { if (!await simpanKe('cadangan-pengeluaran-' + iso(new Date()) + '.json', isiCadangan())) return; data.cadangan = Date.now(); await simpan(); gambar(); roti(tr('Cadangannya udah disimpan.')); }
   // ---------- Cadangan terkunci ----------
   function kolomSandi(label, baru) { var i = el('input', { type: 'password', autocomplete: baru ? 'new-password' : 'current-password', autocapitalize: 'none', spellcheck: 'false', maxLength: 200 }); i.addEventListener('input', function () { i.classList.remove('galat'); }); return { i: i, el: el('label', { kelas: 'penuh' }, label, i) }; }
   function lihatSandi(a) { return el('label', { kelas: 'pilih' }, el('input', { type: 'checkbox', on: { change: function () { var c = this.checked; a.forEach(function (k) { k.i.type = c ? 'text' : 'password'; }); } } }), el('span', { teks: tr('Lihat passphrase') })); }
@@ -898,7 +910,7 @@
           var isi = JSON.stringify(Object.assign(JSON.parse(isiCadangan()), { cadangan: Date.now() })), t = await Sandi.tutup(isi, p);
           // Dibuka lagi dulu, biar gak ada cadangan yang ternyata gak bisa dibuka.
           if (await Sandi.buka(JSON.parse(t), p) !== isi) throw 0; if (!tbl.isConnected || L.hidden) return;
-          unduh('cadangan-terkunci-' + iso(new Date()) + '.json', t, 'application/json'); data.cadangan = Date.now(); a.i.value = b.i.value = ''; await simpan(); if (!Simpanan.cara) belumDisimpan = false; tutup(true); gambar(); roti(tr('Cadangan terkunci diunduh. Cek di folder Download.'));
+          if (!window.HP) unduh('cadangan-terkunci-' + iso(new Date()) + '.json', t, 'application/json'); else if (!await simpanKe('cadangan-terkunci-' + iso(new Date()) + '.json', t)) { tbl.disabled = false; tbl.lastChild.textContent = tr('Kunci dan simpan'); return; } data.cadangan = Date.now(); a.i.value = b.i.value = ''; await simpan(); if (!Simpanan.cara) belumDisimpan = false; tutup(true); gambar(); roti(window.HP ? tr('Cadangannya udah disimpan.') : tr('Cadangan terkunci diunduh. Cek di folder Download.'));
         } catch (e) { tbl.disabled = false; tbl.lastChild.textContent = tr('Kunci dan simpan'); salah(null, tr('Gagal ngunci cadangannya. Belum ada yang diunduh.')); }
       }), null, gambarJudul('cadangan'), true);
   }
@@ -953,12 +965,12 @@
   async function gabungFolder() { if (folder.luar && await pulihkan(folder.luar)) { folder.luar = ''; await keFolder(true); } }
   function folderTelat() { var w = Folder.ada().waktu || 0; return Date.now() - w >= 3 * 864e5 && data.trx.some(function (t) { return t.ubah > w; }); }
   function masalahFolder() {
-    var k = folder.keadaan, a = { izin: [tr('Chrome minta izin lagi tiap aplikasinya dibuka. Catatanmu aman di HP, cuma cadangannya yang nunggu diizinin.'), tr('Izinin'), izinFolder], beda: [tr('Berkas di folder cadangan punya catatan yang gak ada di sini. Belum ada yang ditimpa.'), tr('Gabungin'), gabungFolder], gagal: [tr('Cadangan ke folder gagal ditulis. Foldernya mungkin udah dipindah atau dihapus.'), tr('Coba lagi'), function () { keFolder(); }] }[k];
+    var k = folder.keadaan, a = { izin: window.HP ? [tr('Izin ke folder ini udah dicabut. Catatanmu aman di aplikasi. Pilih foldernya lagi biar ditulis lagi.'), tr('Pilih folder'), pilihFolder] : [tr('Chrome minta izin lagi tiap aplikasinya dibuka. Catatanmu aman di HP, cuma cadangannya yang nunggu diizinin.'), tr('Izinin'), izinFolder], beda: [tr('Berkas di folder cadangan punya catatan yang gak ada di sini. Belum ada yang ditimpa.'), tr('Gabungin'), gabungFolder], gagal: [tr('Cadangan ke folder gagal ditulis. Foldernya mungkin udah dipindah atau dihapus.'), tr('Coba lagi'), function () { keFolder(); }] }[k];
     return a && el('div', { kelas: 'info', 'data-folder': k }, el('span', { teks: a[0] }), tb(a[1], 'teks', a[2]));
   }
   function blokFolder() {
     var r = Folder.ada(), e = el('div', { id: 'folder-cadangan' }); if (!Folder.bisa()) return e;
-    e.append(el('h2', { teks: tr('Folder cadangan') }), el('p', { kelas: 'kecil', teks: r ? tr('Ditulis sendiri ke folder {0} tiap habis nyatet.', r.h.name) + (r.waktu ? ' ' + tr('Terakhir {0}, jam {1}.', tglPendek(new Date(r.waktu)), p2(new Date(r.waktu).getHours()) + '.' + p2(new Date(r.waktu).getMinutes())) : '') : tr('Pilih satu folder di HP, nanti cadangannya ditulis sendiri ke situ tiap habis nyatet. Gak lewat internet.') }));
+    e.append(el('h2', { teks: tr('Folder cadangan') }), el('p', { kelas: 'kecil', teks: r ? tr('Ditulis sendiri ke folder {0} tiap habis nyatet.', r.h.name) + (r.waktu ? ' ' + tr('Terakhir {0}, jam {1}.', tglPendek(new Date(r.waktu)), p2(new Date(r.waktu).getHours()) + '.' + p2(new Date(r.waktu).getMinutes())) : '') : window.HP ? tr('Pilih satu folder di HP, nanti catatanmu ikut ditulis ke situ tiap habis nyatet, dan tetep ada walau aplikasinya dicopot.') : tr('Pilih satu folder di HP, nanti cadangannya ditulis sendiri ke situ tiap habis nyatet. Gak lewat internet.') }));
     e.append(r && masalahFolder() || '', el('p', { kelas: 'kecil', teks: tr('Isinya gak dikunci, dan kalau HP-nya hilang foldernya ikut hilang. Sesekali salin juga ke luar HP.') }),
       el('div', { kelas: 'baris-tb' }, tb(r ? tr('Ganti folder') : tr('Pilih folder'), 'nada', pilihFolder), r ? tb(tr('Berhenti'), 'nada merah', async function () { if (!confirm(tr('Berhenti nulis ke folder ini? Berkas yang udah ada gak dihapus.'))) return; clearTimeout(jamFolder); try { await Folder.lepas(); } catch (x) {} keadaanFolder(''); }) : ''));
     return e;
@@ -1426,10 +1438,10 @@
   // ---------- Ambil dan baca screenshot ----------
   function pesanGalat(e) {
     var t = e && e.tahap, k = e && e.kode ? tr(' (kode: {0})', String(e.kode).slice(0, 40)) : '';
-    if (t === 'berkas') return tr('Chrome gak dikasih izin baca gambar ini. Pilih ulang, atau ambil lewat Files{0}.', k);
-    if (t === 'heic') return tr('Format HEIC gak bisa dibuka Chrome. Ubah dulu ke JPG, atau screenshot fotonya.');
+    if (t === 'berkas') return window.HP ? tr('Gambar ini gak bisa diambil. Pilih ulang, atau ambil lewat Files{0}.', k) : tr('Chrome gak dikasih izin baca gambar ini. Pilih ulang, atau ambil lewat Files{0}.', k);
+    if (t === 'heic') return window.HP ? tr('Format HEIC gak bisa dibuka. Ubah dulu ke JPG, atau screenshot fotonya.') : tr('Format HEIC gak bisa dibuka Chrome. Ubah dulu ke JPG, atau screenshot fotonya.');
     if (t === 'gambar') return tr('Berkas ini gak bisa dibuka sebagai gambar. Pakai PNG, JPG, atau WebP{0}.', k);
-    if (t === 'mesin') return tr('Pembaca tulisannya gagal nyala di Chrome ini. Gambarnya tetep bisa kamu lihat sambil isi manual{0}.', k);
+    if (t === 'mesin') return window.HP ? tr('Pembaca tulisannya gagal nyala. Coba perbarui Android System WebView. Gambarnya tetep bisa kamu lihat sambil isi manual{0}.', k) : tr('Pembaca tulisannya gagal nyala di Chrome ini. Gambarnya tetep bisa kamu lihat sambil isi manual{0}.', k);
     return tr('Gambar ini gagal dibaca. Coba lagi, atau isi manual sambil lihat gambarnya{0}.', k);
   }
   // Kalau ditekan tapi pemilih gambar gak muncul, kasih tau. Tandanya: halaman gak pernah kehilangan fokus.
@@ -1446,9 +1458,9 @@
     lembar(tr('Cara lain buka gambar'), [el('div', { kelas: 'blok' }, el('h2', { teks: tr('Lewat Files') }), el('p', { kelas: 'kecil', teks: tr('Screenshot biasanya ada di Pictures atau DCIM, folder Screenshots.') }), el('label', { kelas: 'tb utama pilih-g' }, ikon('gambar'), el('span', { teks: tr('Pilih lewat Files') }), berkas2)),
       el('div', { kelas: 'blok' }, el('h2', { teks: tr('Tempel gambar') }), el('p', { kelas: 'kecil', teks: tr('Habis screenshot, pencet salin di pratinjaunya, terus tempel di sini.') }), tb(tr('Tempel gambar'), 'nada', async function () {
         try { var a = await navigator.clipboard.read(), h = []; for (var i = 0; i < a.length; i++) { var t = a[i].types.filter(function (x) { return x.indexOf('image/') === 0; })[0]; if (t) h.push(await a[i].getType(t)); } if (!h.length) return roti(tr('Belum ada gambar yang disalin.')); bacaBerkas(h); }
-        catch (e) { roti(tr('Chrome gak ngasih izin nempel gambar di sini.')); }
+        catch (e) { roti(window.HP ? tr('Gambarnya gak bisa ditempel di sini. Pakai tombol Bagikan dari galeri.') : tr('Chrome gak ngasih izin nempel gambar di sini.')); }
       })),
-      el('div', { kelas: 'blok' }, el('h2', { teks: tr('Masih gak bisa?') }), el('p', { kelas: 'kecil', teks: tr('Pastiin halamannya kebuka di Chrome, bukan di pratinjau aplikasi lain. Cirinya, ada kolom alamat Chrome di atas.') }))], null, null, gambarJudul('gambar'));
+      window.HP ? '' : el('div', { kelas: 'blok' }, el('h2', { teks: tr('Masih gak bisa?') }), el('p', { kelas: 'kecil', teks: tr('Pastiin halamannya kebuka di Chrome, bukan di pratinjau aplikasi lain. Cirinya, ada kolom alamat Chrome di atas.') }))], null, null, gambarJudul('gambar'));
   }
   addEventListener('paste', function (e) { var f = Array.from((e.clipboardData && e.clipboardData.files) || []).filter(function (x) { return /^image\//.test(x.type); }); if (f.length && !lapis.some(function (l) { return l.penting; })) { e.preventDefault(); bacaBerkas(f); } });
   // Animasi baca struk: kertasnya digarisin, latarnya diredupin, kertasnya lepas jadi lurus, terus tulisan yang kebaca nyala satu-satu.
@@ -1508,6 +1520,21 @@
     tinjau(grup);
   }
   // Screenshot dari menu Bagikan, dititipin sw.js. Titipannya selalu dihapus begitu halaman kebuka, kepakai atau nggak.
+  async function ambilTitipan() {
+    var n = HP.titipan().split(','), f = []; if (!+n[0]) return;
+    for (var i = 0; i < +n[0]; i++) try { var r = await fetch('bagikan/' + i); if (r.ok) f.push(await r.blob()); } catch (e) {}
+    HP.titipanBeres(); if (f.length) bacaBerkas(f); var lewat = +n[1] + (+n[0] - f.length);
+    if (!f.length) roti(tr('Gambar yang dibagikan gagal diambil. Coba bagikan lagi, atau pilih dari sini.')); else if (lewat) roti(tr('{0} gambar dilewat. Sekali bagikan maksimal 10 gambar, masing-masing 15 MB.', lewat));
+  }
+  // Pertama kali dibuka di APK: catatannya mau di dalam aplikasi aja, atau ditulis juga ke folder sendiri.
+  function pilihTempat() {
+    var pilih = function (gambarnya, judul, ket, f) { return el('button', { type: 'button', kelas: 'setel', on: { click: function () { tutup(true); f(); } } }, ikon(gambarnya), el('span', {}, el('b', { teks: judul }), el('i', { teks: ket })), ikon('kanan')); };
+    lembar(tr('Catatannya mau disimpan di mana?'), [el('div', { kelas: 'daftar', id: 'tempat' },
+      pilih('cadangan', tr('Di dalam aplikasi'), tr('Aplikasi lain gak bisa baca. Hilang kalau aplikasinya dicopot.'), function () {}),
+      pilih('salin', tr('Juga di folder pilihanku'), tr('Tetep ada walau aplikasinya dicopot. Aplikasi lain yang boleh baca berkas bisa lihat isinya.'), pilihFolder)),
+      el('p', { kelas: 'kecil', teks: tr('Bisa diganti kapan aja di Setelan, bagian Cadangan.') + ' ' + tr('Udah punya catatan dari versi web? Buka cadangannya di situ juga.') })], null, null, gambarJudul('cadangan'));
+    Simpanan.taruh('1', KUNCI + '-tempat').catch(function () {});
+  }
   async function ambilBagikan() {
     if (!('caches' in window) || !/^https?:$/.test(location.protocol)) return;
     // Angka di alamat bisa diisi siapa aja lewat link, jadi dibatasi lagi di sini.
@@ -1776,7 +1803,7 @@
   }
   var versiBaru = false, tawarin = function () { roti(tr('Versi baru udah siap.'), tr('Muat ulang'), function () { location.reload(); }); };
   function pasangAplikasi() {
-    if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
+    if (window.HP || !('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
     [['manifest', 'manifest.webmanifest'], ['icon', 'ikon-192.png']].forEach(function (x) { var l = document.createElement('link'); l.rel = x[0]; l.href = x[1]; document.head.append(l); });
     var lama = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (r) {
@@ -1824,7 +1851,7 @@
     try { A = saringA(JSON.parse(await Simpanan.ambil(SIMPAN_A) || 'null')); } catch (e) {}
     bahasai(); warnai(); gambar(); kirimOtomatis(); ambilAnggaran();
     try { var v = await Simpanan.ambil(KUNCI + '-versi'), n = VERSI.split(' ')[0]; if (v && v !== n) roti(tr('Udah update ke versi {0}.', n)); if (v !== n) await Simpanan.taruh(n, KUNCI + '-versi'); } catch (e) {}
-    ambilBagikan();
+    if (window.HP) { window.adaTitipan = ambilTitipan; await ambilTitipan(); if (!lapis.length && !rusak && !data.trx.length && !await Simpanan.ambil(KUNCI + '-tempat')) pilihTempat(); } else ambilBagikan();
     Folder.muat().then(function (r) { if (r) keFolder(); }, function () {});
     document.addEventListener('visibilitychange', function () { if (!document.hidden) ambilAnggaran(); else jadwalFolder(true); });
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', warnai);

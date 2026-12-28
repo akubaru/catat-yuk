@@ -177,7 +177,30 @@ var Bahasa = {
     'Unduh salinannya': 'Download the copy',
     'Hapus salinannya': 'Delete the copy',
     'Hapus salinan data lama dari HP ini?': 'Delete the copy of the old data from this phone?',
-    'Skrip di sheet masih versi {0}. Hapus dan ubah tetep jalan, tapi yang baru lebih aman: HP cuma bisa nyambung pakai kode darimu.': 'The sheet script is still version {0}. Deleting and editing still work, but the new one is safer: a phone can only connect with a code from you.'
+    'Skrip di sheet masih versi {0}. Hapus dan ubah tetep jalan, tapi yang baru lebih aman: HP cuma bisa nyambung pakai kode darimu.': 'The sheet script is still version {0}. Deleting and editing still work, but the new one is safer: a phone can only connect with a code from you.',
+    // APK
+    'Catatanmu ada di dalam aplikasi ini, dan salinannya di folder pilihanmu.': 'Your entries are inside this app, with a copy in the folder you chose.',
+    'Salin ke tabel': 'Copy to a table',
+    'Aplikasi ini gak punya izin internet, jadi gak bisa ngirim apa pun. Kalau kamu pencet Cari di Google atau Cek versi baru, yang kebuka browser HP-mu.': 'This app has no internet permission, so it can\'t send anything. Search on Google and Check for updates open your phone\'s browser.',
+    'Udah disimpan di folder Download.': 'Saved in the Download folder.',
+    'Gagal disimpan ke folder Download. Cek memorinya masih cukup.': 'Couldn\'t save to the Download folder. Check that there is enough space.',
+    'Gagal disimpan ke situ. Coba tempat lain.': 'Couldn\'t save there. Try another place.',
+    'Cadangannya udah disimpan.': 'The backup is saved.',
+    'Catatan ini cuma ada di dalam aplikasi ini. Kalau aplikasinya dicopot atau HP ganti, balikinnya dari berkas cadangan. ': 'These entries exist only inside this app. If you uninstall it or change phones, restore them from a backup file. ',
+    'Simpan ke…': 'Save to…',
+    'Izin ke folder ini udah dicabut. Catatanmu aman di aplikasi. Pilih foldernya lagi biar ditulis lagi.': 'Access to this folder was removed. Your entries are safe in the app. Choose the folder again to keep writing there.',
+    'Pilih satu folder di HP, nanti catatanmu ikut ditulis ke situ tiap habis nyatet, dan tetep ada walau aplikasinya dicopot.': 'Choose one folder on the phone. Your entries are also written there after each change, and stay even if you uninstall the app.',
+    'Gambar ini gak bisa diambil. Pilih ulang, atau ambil lewat Files{0}.': 'This image couldn\'t be opened. Choose it again, or pick it through Files{0}.',
+    'Format HEIC gak bisa dibuka. Ubah dulu ke JPG, atau screenshot fotonya.': 'HEIC images can\'t be opened. Convert it to JPG first, or take a screenshot of the photo.',
+    'Pembaca tulisannya gagal nyala. Coba perbarui Android System WebView. Gambarnya tetep bisa kamu lihat sambil isi manual{0}.': 'The text reader didn\'t start. Try updating Android System WebView. You can still look at the image while filling it in yourself{0}.',
+    'Gambarnya gak bisa ditempel di sini. Pakai tombol Bagikan dari galeri.': 'The image can\'t be pasted here. Use Share from your gallery.',
+    'Catatannya mau disimpan di mana?': 'Where should your entries be kept?',
+    'Di dalam aplikasi': 'Inside the app',
+    'Aplikasi lain gak bisa baca. Hilang kalau aplikasinya dicopot.': 'Other apps can\'t read them. Gone if you uninstall the app.',
+    'Juga di folder pilihanku': 'Also in a folder I choose',
+    'Tetep ada walau aplikasinya dicopot. Aplikasi lain yang boleh baca berkas bisa lihat isinya.': 'They stay even if you uninstall the app. Other apps with access to your files can read them.',
+    'Bisa diganti kapan aja di Setelan, bagian Cadangan.': 'You can change this any time in Settings, under Backup.',
+    'Udah punya catatan dari versi web? Buka cadangannya di situ juga.': 'Already have entries in the web version? Open its backup there too.'
   },
   // Jawaban skrip yang ada nama file atau jumlahnya.
   skrip: [

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sengaja gak minta izin internet. Yang diminta cuma getar. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <queries>
+        <intent><action android:name="android.media.action.IMAGE_CAPTURE" /></intent>
+    </queries>
+    <!-- Cadangan otomatis Android dimatiin, biar catatannya gak diam-diam naik ke akun Google. -->
+    <application
+        android:label="@string/nama"
+        android:icon="@mipmap/ikon"
+        android:theme="@style/Tema"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/tanpa_cadangan"
+        android:fullBackupContent="false"
+        android:enableOnBackInvokedCallback="false"
+        android:supportsRtl="false">
+        <meta-data android:name="android.webkit.WebView.MetricsOptOut" android:value="true" />
+        <meta-data android:name="android.webkit.WebView.EnableSafeBrowsing" android:value="false" />
+        <activity
+            android:name=".Utama"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|locale|layoutDirection|fontScale">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+        </activity>
+        <!-- Tempat kamera naruh foto struk sebentar. Gak dibuka buat aplikasi lain. -->
+        <provider android:name=".Foto" android:authorities="${applicationId}.foto" android:exported="false" android:grantUriPermissions="true" />
+    </application>
+</manifest>

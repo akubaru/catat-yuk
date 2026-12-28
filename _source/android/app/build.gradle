@@ -1,0 +1,38 @@
+plugins { id 'com.android.application' }
+
+// Nomor versinya ikut ../version.txt, jadi web dan APK selalu sama.
+def versi = file('../../version.txt').text.trim().split(' ')[0]
+def (a, b) = versi.tokenize('.')*.toInteger()
+
+android {
+    namespace 'io.github.akubaru.catatyuk'
+    compileSdk 36
+    buildToolsVersion '36.0.0'
+    defaultConfig {
+        applicationId 'io.github.akubaru.catatyuk'
+        minSdk 29
+        targetSdk 36
+        versionCode a * 1000 + b
+        versionName versi
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    sourceSets { main { assets.srcDirs = ['../../dist/apk'] } }
+    // Kunci tanda tangan cuma ada di komputer pemiliknya, dibaca dari variabel lingkungan.
+    signingConfigs {
+        rilis {
+            if (System.getenv('CATAT_KUNCI')) {
+                storeFile file(System.getenv('CATAT_KUNCI'))
+                storePassword System.getenv('CATAT_SANDI')
+                keyAlias 'catat-yuk'
+                keyPassword System.getenv('CATAT_SANDI')
+            }
+        }
+    }
+    // Yang debug namanya beda, jadi bisa dipasang barengan sama yang asli.
+    buildTypes {
+        debug { applicationIdSuffix '.uji'; resValue 'string', 'nama', 'Catat Yuk Uji' }
+        release { resValue 'string', 'nama', 'Catat Yuk'; minifyEnabled false; if (System.getenv('CATAT_KUNCI')) signingConfig signingConfigs.rilis }
+    }
+    // Daftar pustaka buat Play Store: gak ada pustakanya, dan isinya terenkripsi punya Google.
+    dependenciesInfo { includeInApk false; includeInBundle false }
+}

@@ -13,6 +13,8 @@ const isi={CSP:csp,GAYA:gaya,WASM:zlib.gzipSync(fs.readFileSync(nm+'tesseract.js
 const ver=crypto.createHash('sha256').update(JSON.stringify([app,gaya,mesin,inti,isi.SKRIP,r('src/page.html')])).digest('hex').slice(0,12);isi.RILIS=ver;
 const h=r('src/page.html').replace(/%([A-Z]+)%/g,(m,k)=>k in isi?isi[k]:m);fs.mkdirSync('dist',{recursive:true});fs.writeFileSync('dist/catatan-pengeluaran.html',h);console.log((h.length/1e6).toFixed(2)+' MB');
 
+// Versi APK: halaman yang sama, tapi gak boleh nyambung ke mana-mana. 'self' itu isi APK-nya sendiri.
+fs.mkdirSync('dist/apk',{recursive:true});fs.writeFileSync('dist/apk/index.html',h.replace(csp,csp.replace(/connect-src [^;]*/,"connect-src 'self'")));
 // Versi PWA: halaman yang sama plus sw.js. Manifest dan ikonnya diambil dari akar repo.
 fs.mkdirSync('dist/pwa',{recursive:true});fs.writeFileSync('dist/pwa/index.html',h);
 fs.writeFileSync('dist/pwa/sw.js',r('pwa/sw.js').replace('%VER%',ver));

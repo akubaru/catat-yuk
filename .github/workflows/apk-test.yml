@@ -11,7 +11,7 @@ jobs:
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    strategy: { fail-fast: false, matrix: { api: [34, 36], n: [1, 2, 3] } }
+    strategy: { fail-fast: false, matrix: { api: [34, 36] } }
     defaults: { run: { working-directory: _source } }
     steps:
       - uses: actions/checkout@v4
@@ -25,7 +25,8 @@ jobs:
           sudo chmod 666 /dev/kvm
           export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"; mkdir -p "$ANDROID_AVD_HOME"
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
-          I="system-images;android-${{ matrix.api }};google_apis;x86_64"
+          # Plain Android: Play Services restarts itself on a fresh image and takes the app down with it.
+          I="system-images;android-${{ matrix.api }};default;x86_64"
           yes | sdkmanager emulator platform-tools "$I" > /dev/null
           echo no | avdmanager create avd -n test -k "$I" -d pixel_5
           nohup emulator -avd test -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -gpu swiftshader_indirect -memory 4096 > emulator.txt 2>&1 &

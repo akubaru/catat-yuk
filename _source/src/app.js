@@ -402,8 +402,8 @@
     atasan.catat = [[tr('Hari ini'), rp(jumlah(belanja(hari)))], hA && hA.hAng ? [hA.masih < 0 ? tr('Lewat jatah harian') : tr('Sisa jatah harian'), rp(Math.abs(hA.masih)), hA.masih < 0] : [tr('Periode ini'), rp(jumlah(belanja(bln)))]];
     var isi = [peringatan(),
       el('header', { kelas: 'atas' }, el('p', { kelas: 'label', teks: tr('Hari ini') }), el('p', { kelas: 'gede angka', id: 'gede', teks: rp(jumlah(belanja(hari))) }), el('p', { kelas: 'kecil', teks: tr('Periode ini {0}', dua(bln)) }), hA && hA.hAng ? el('p', { kelas: 'kecil' + (hA.masih < 0 ? ' lebih-t' : ''), id: 'jatah', teks: hA.masih >= 0 ? tr('Jatah harian masih {0} dari {1}', rp(hA.masih), rp(hA.jatah)) : tr('Jatah harian kelewat {0} dari {1}', rp(-hA.masih), rp(hA.jatah)) }) : ''),
-      el('div', { kelas: 'mulai' }, el('label', { kelas: 'tb utama besar pilih-g' }, ikon('gambar'), el('span', {}, el('b', { teks: tr('Pilih screenshot') }), el('i', { teks: tr('Mutasi atau QRIS') })), berkas),
-        el('button', { type: 'button', kelas: 'tb wadah besar', id: 'scan', on: { click: bukaScan } }, ikon('kamera'), el('span', {}, el('b', { teks: tr('Scan struk') }), el('i', { teks: tr('Kamera atau galeri') })))),
+      el('div', { kelas: 'mulai' }, el('label', { kelas: 'tb utama besar pilih-g' }, ikon('gambar'), el('span', { teks: 'Screenshot' }), berkas),
+        tb(tr('Scan struk'), 'wadah besar', bukaScan, { id: 'scan' }, 'kamera')),
       el('div', { kelas: 'info petunjuk', id: 'petunjuk', hidden: true })];
     if (S.url) {
       var bk = belumKirim().length + antrean();
@@ -431,7 +431,7 @@
   }
   function bukaPanduan() {
     var isi = [
-      ['layar', tr('Dari screenshot'), tr('Screenshot riwayat transaksi di aplikasi bank atau bukti QRIS, terus pencet Pilih screenshot. Beberapa gambar sekaligus juga bisa.')],
+      ['layar', tr('Dari screenshot'), tr('Screenshot riwayat transaksi di aplikasi bank atau bukti QRIS, terus pencet tombol Screenshot. Beberapa gambar sekaligus juga bisa.')],
       ['struk', tr('Dari struk belanja'), tr('Pencet Scan struk, terus foto struknya atau ambil dari galeri. Barang dan harganya ikut kecatat.')],
       ['ketik', tr('Ketik cepat'), tr('Buat jajan tunai, ketik nama dan harganya di kolom bawah. Pisahin pakai koma kalau lebih dari satu.')],
       ['cek', tr('Cek, baru simpan'), tr('Gak ada yang langsung kesimpan. Yang perlu dilihat lagi dikasih tanda. Gambarnya sendiri gak disimpan di aplikasi ini.')]];

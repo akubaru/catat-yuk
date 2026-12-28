@@ -286,11 +286,9 @@ body:has(.lembar:not([hidden])) .roti{bottom:calc(104px + env(safe-area-inset-bo
 @keyframes gambar-garis{from{stroke-dashoffset:1}}
 /* Dua jalan masuk utama di halaman depan */
 .mulai{display:grid;grid-template-columns:1fr 1fr;gap:4px}
-.mulai .tb{flex-direction:column;align-items:flex-start;justify-content:space-between;gap:12px;min-height:108px;padding:16px;text-align:left;font-size:var(--tulis-4);line-height:1.25}
+.mulai .tb{min-height:56px;padding:8px 10px;gap:8px;font-size:var(--tulis-3)}
 .mulai .tb:first-child{border-radius:var(--sudut-5) var(--sudut-2) var(--sudut-2) var(--sudut-5)}
 .mulai .tb:last-child{border-radius:var(--sudut-2) var(--sudut-5) var(--sudut-5) var(--sudut-2)}
-.mulai b{display:block;font-weight:650}
-.mulai i{display:block;font-style:normal;font-weight:500;font-size:var(--tulis-1);margin-top:2px}
 /* Panduan */
 .kenalan{background:var(--kertas);border-radius:var(--sudut-5);padding:12px;margin-top:14px;text-align:center}
 .kenalan h2,.panduan h2{font-size:var(--tulis-5);margin:16px 8px 6px}

@@ -7,7 +7,7 @@ await c.addInitScript(()=>{window.G=[];Object.defineProperty(Navigator.prototype
 const p=await c.newPage();p.setDefaultTimeout(12000);p.on('pageerror',e=>ok(false,'error '+e.message));p.on('dialog',x=>x.accept());
 const jeda=n=>p.waitForTimeout(n),ambil=async()=>{await jeda(500);return p.evaluate(()=>window.G.splice(0).join(' '))},cek=async(mau,m)=>{const v=await ambil();ok(v===mau,m+': '+(v||'(diam)'))},tun=()=>p.waitForSelector('#lembar',{state:'hidden'});
 const P='10',J='12-70-22',X='30-50-30-50-30',H='35',SI='18';
-await p.goto(HAL);await p.waitForSelector('text=Pilih screenshot');await cek('','baru dibuka');
+await p.goto(HAL);await p.waitForSelector('.mulai');await cek('','baru dibuka');
 await keTab(p,'Ringkasan','tap');await cek(P,'pindah tab');await keTab(p,'Setelan','tap');await cek(P,'pindah lagi');await p.tap('.tab.aktif h1');await cek('','pencet tulisan biasa');await keTab(p,'Catat','tap');await ambil();
 await p.fill('#cepat','halo');await ambil();await p.tap('#kirim');await cek(P+' '+X,'gak ada angkanya');
 await p.fill('#cepat','bakso 20rb, parkir 5rb');await p.tap('#kirim');await jeda(500);await ambil();await p.tap('.kaki button');await tun();await cek(P+' '+J,'disimpan');
@@ -17,9 +17,9 @@ const geser=async(n,dx)=>{const b=await p.locator('.trx',{hasText:n}).boundingBo
 await jeda(300);await geser('Parkir',-60);await cek('','geser dikit terus dilepas');await geser('Parkir',-200);await cek(SI+' '+H,'geser sampai kehapus');
 await keTab(p,'Setelan','tap');await ambil();const k=p.locator('#getaran input');ok(await k.isChecked(),'awalnya nyala');await p.locator('#getaran').scrollIntoViewIfNeeded();await jeda(300);await p.locator('#getaran').screenshot({path:S+'g1.png'});
 await p.locator('#getaran label').tap();ok(!await k.isChecked(),'dimatiin');await cek(P,'pencetan terakhir');await keTab(p,'Catat','tap');await cek('','habis dimatiin: diam');
-await p.reload();await p.waitForSelector('text=Pilih screenshot');await keTab(p,'Setelan','tap');await cek('','dibuka lagi: tetep diam');ok(!await k.isChecked(),'pilihannya keinget');await p.locator('#getaran label').tap();await cek(J,'dinyalain: langsung kerasa');
+await p.reload();await p.waitForSelector('.mulai');await keTab(p,'Setelan','tap');await cek('','dibuka lagi: tetep diam');ok(!await k.isChecked(),'pilihannya keinget');await p.locator('#getaran label').tap();await cek(J,'dinyalain: langsung kerasa');
 // data lama belum punya pilihannya
-await p.evaluate(()=>{const K='catatan-pengeluaran-v1',d=JSON.parse(localStorage.getItem(K));delete d.getar;localStorage.setItem(K,JSON.stringify(d))});await p.reload();await p.waitForSelector('text=Pilih screenshot');await keTab(p,'Ringkasan','tap');await cek(P,'data lama: nyala');
+await p.evaluate(()=>{const K='catatan-pengeluaran-v1',d=JSON.parse(localStorage.getItem(K));delete d.getar;localStorage.setItem(K,JSON.stringify(d))});await p.reload();await p.waitForSelector('.mulai');await keTab(p,'Ringkasan','tap');await cek(P,'data lama: nyala');
 // browser yang gak bisa getar
 const c2=await br.newContext({...devices['Pixel 7'],locale:'id-ID'});await c2.addInitScript(()=>{delete Navigator.prototype.vibrate});const q=await c2.newPage();q.on('pageerror',e=>ok(false,'error '+e.message));await q.goto(HAL);await keTab(q,'Setelan','tap');await q.waitForSelector('#versi');ok(await q.locator('#getaran').count()===0,'HP yang gak bisa getar: pilihannya gak muncul');
 await br.close();console.log(g?g+' GAGAL':'semua lolos');process.exit(0)

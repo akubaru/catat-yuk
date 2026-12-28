@@ -2,7 +2,7 @@ import { HAL, S, TMP, CHROME, setel, keTab } from './helpers.mjs';
 import { chromium, devices } from 'playwright'; import fs from 'fs';
 const F=HAL;let g=0;const ok=(c,m)=>{if(!c)g++;console.log(c?'ok  ':'GAGAL',m)};
 const br=await chromium.launch({executablePath:CHROME,args:['--no-sandbox']});
-async function hal(o={},init,url=F){const c=await br.newContext({...devices['Pixel 7'],locale:'id-ID',timezoneId:'Asia/Jakarta',acceptDownloads:true,...o});if(init)await c.addInitScript(init);const p=await c.newPage();p.on('pageerror',e=>ok(false,'error '+e.message));p.on('console',m=>{if(m.type()=='error'&&!m.text().includes('blob:null/salah'))ok(false,'konsol '+m.text())});p.on('dialog',d=>d.accept());await p.goto(url);await p.waitForSelector('text=Pilih screenshot');return p}
+async function hal(o={},init,url=F){const c=await br.newContext({...devices['Pixel 7'],locale:'id-ID',timezoneId:'Asia/Jakarta',acceptDownloads:true,...o});if(init)await c.addInitScript(init);const p=await c.newPage();p.on('pageerror',e=>ok(false,'error '+e.message));p.on('console',m=>{if(m.type()=='error'&&!m.text().includes('blob:null/salah'))ok(false,'konsol '+m.text())});p.on('dialog',d=>d.accept());await p.goto(url);await p.waitForSelector('.mulai');return p}
 const cek='h1:text-is("Cek dulu")';
 await Promise.all([(async()=>{ // penampil gambar
  const p=await hal();await p.screenshot({path:S+'n1.png'});

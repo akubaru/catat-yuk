@@ -19,7 +19,7 @@ await p.goto(HAL);
 await catat('bakso 20rb, parkir 5rb');await tab('Ringkasan');ok(await tot()=='Rp25.000','awal '+await tot());await tab('Catat');await hapus('Parkir');await tab('Ringkasan');ok(await tot()=='Rp20.000','tanpa sheet: Ringkasan ikut turun '+await tot());
 await p.locator('.tab.aktif select.kotak').selectOption('25');await tab('Setelan');await setel(p,'sheet');await p.locator('.tab.aktif button:has-text("Sambungin")').click();await p.fill('#lembar input[type=url]',U);await p.click('.kaki button');await p.waitForSelector('text=Udah nyambung');await p.goBack();await tun();
 await setel(p,'sheet');await p.locator('text=Kirim otomatis').click();await jeda(800);await tab('Catat');await catat('kopi 40rb, sate 60rb, bensin 70rb');await jeda(900);ok(jan.s.getLastRow()==39,'kekirim ke sheet');
-const muat=async()=>{await p.clock.fastForward(7e5);await p.reload();await p.waitForSelector('text=Pilih screenshot');await jeda(1200)};await muat();
+const muat=async()=>{await p.clock.fastForward(7e5);await p.reload();await p.waitForSelector('.mulai');await jeda(1200)};await muat();
 await tab('Ringkasan');ok(await tot()=='Rp220.000','sheet dan HP '+await tot());
 await tab('Catat');await hapus('Sate');await tab('Ringkasan');ok(await tot()=='Rp160.000','udah kekirim terus dihapus: Ringkasan langsung turun '+await tot());
 if(process.argv[2]=='awal'){await br.close();srv.s.close();process.exit(0)}

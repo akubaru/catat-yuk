@@ -3,7 +3,7 @@ import { HAL, S, TMP, CHROME, setel, keTab } from './helpers.mjs';
 import { chromium, devices } from 'playwright'; import fs from 'fs';
 const F=HAL;let g=0;const ok=(c,m)=>{if(!c)g++;console.log(c?'ok  ':'GAGAL',m)};
 const br=await chromium.launch({executablePath:CHROME,args:['--no-sandbox']});
-async function hal(init,o={}){const c=await br.newContext({...devices['Pixel 7'],locale:'id-ID',timezoneId:'Asia/Jakarta',acceptDownloads:true,...o});if(init)await c.addInitScript(init);const p=await c.newPage();p.on('pageerror',e=>{ok(false,'error '+e.message)});p.on('dialog',d=>d.accept());await p.goto(F);await p.waitForSelector('text=Pilih screenshot');return p}
+async function hal(init,o={}){const c=await br.newContext({...devices['Pixel 7'],locale:'id-ID',timezoneId:'Asia/Jakarta',acceptDownloads:true,...o});if(init)await c.addInitScript(init);const p=await c.newPage();p.on('pageerror',e=>{ok(false,'error '+e.message)});p.on('dialog',d=>d.accept());await p.goto(F);await p.waitForSelector('.mulai');return p}
 const tolakLS=()=>Object.defineProperty(window,'localStorage',{get(){throw new DOMException('x','SecurityError')}});
 await Promise.all([(async()=>{
  const p=await hal(tolakLS);await p.fill('#cepat','kopi 20rb');await p.click('#kirim');await p.click('.kaki button');await p.waitForSelector('text=Catatan pertama');await p.reload();await p.waitForSelector('.trx');ok(true,'localStorage ditolak: pindah ke IndexedDB, tetep kesimpen');

@@ -15,7 +15,7 @@ const hapus=async n=>{await p.locator('.trx',{hasText:n}).first().click();await 
 const ubah=async(n,f)=>{await p.locator('.trx',{hasText:n}).first().click();await f();await p.click('text=Simpan perubahan');await tun();await jeda(1300)};
 const jml=v=>()=>p.locator('#lembar .jml').fill(v),nm=v=>()=>p.locator('.isian input').first().fill(v),brs=()=>jan.s.g.slice(34).filter(r=>r[0]!=='').map(r=>r[0]+' '+r[3]).join(', '),simp=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('catatan-pengeluaran-v1'))),roti=()=>p.locator('#roti').textContent();
 const tot=async(n,m)=>{await tab('Ringkasan');const t=await p.locator('.tab.aktif .gede').textContent();ok(+t.replace(/\D/g,'')===n,m+' '+t);await tab('Catat')};
-const lewat=async()=>{await p.clock.fastForward(9000);await jeda(1300)},muat=async()=>{await p.clock.fastForward(7e5);await p.reload();await p.waitForSelector('text=Pilih screenshot');await jeda(1500)};
+const lewat=async()=>{await p.clock.fastForward(9000);await jeda(1300)},muat=async()=>{await p.clock.fastForward(7e5);await p.reload();await p.waitForSelector('.mulai');await jeda(1500)};
 // nyambung ke skrip lama, catatannya udah kekirim
 await p.goto(HAL);await tab('Ringkasan');await p.locator('.tab.aktif select.kotak').selectOption('25');await tab('Setelan');await setel(p,'sheet');await p.locator('.tab.aktif button:has-text("Sambungin")').click();await p.fill('#lembar input[type=url]',U);await p.click('.kaki button');await p.waitForSelector('text=Udah nyambung');await p.goBack();await tun();
 await setel(p,'sheet');await p.locator('text=Kirim otomatis').click();await jeda(500);await setel(p,'sheet');ok(await p.locator('#skrip-lama').count()==1,'skrip lama: ditawarin perbarui');

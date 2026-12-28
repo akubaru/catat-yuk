@@ -1,0 +1,35 @@
+# Tries the Android app on real Android versions, with made-up data.
+name: APK test
+on:
+  workflow_dispatch:
+  push:
+    paths: ['_source/android/**', '_source/test/android.mjs', '.github/workflows/apk-test.yml']
+permissions:
+  contents: read
+concurrency: { group: apk-test, cancel-in-progress: true }
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy: { fail-fast: false, matrix: { api: [34, 36] } }
+    defaults: { run: { working-directory: _source } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci && npm run build && cd android && gradle --no-daemon -q assembleDebug lintRelease
+      - name: Start Android
+        run: |
+          sudo chmod 666 /dev/kvm
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          I="system-images;android-${{ matrix.api }};google_apis;x86_64"
+          yes | sdkmanager emulator platform-tools "$I" > /dev/null
+          echo no | avdmanager create avd -n test -k "$I" -d pixel_5
+          nohup emulator -avd test -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -gpu swiftshader_indirect -memory 4096 > emulator.txt 2>&1 &
+          timeout 300 adb wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done; sleep 15; input keyevent 82' || { tail -20 emulator.txt; exit 1; }
+      - run: node test/android.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "screens-${{ matrix.api }}", path: _source/tmp/android }

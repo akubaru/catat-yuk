@@ -6,6 +6,7 @@ import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.Insets;
@@ -97,6 +98,14 @@ public class Utama extends Activity {
         WebView.setWebContentsDebuggingEnabled((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0);
         if (lama == null) terima(getIntent());
         web.loadUrl(RUMAH);
+        cekWebView();
+    }
+
+    // Tampilan dan pembaca gambarnya butuh mesin yang lumayan baru. Yang lama tetep dicoba, tapi dikasih tau.
+    private void cekWebView() {
+        PackageInfo p = WebView.getCurrentWebViewPackage();
+        try { if (p == null || Integer.parseInt(p.versionName.split("\\.")[0]) >= 113) return; } catch (NumberFormatException e) { return; }
+        new AlertDialog.Builder(this).setMessage(R.string.webview_lama).setPositiveButton(android.R.string.ok, null).show();
     }
 
     private boolean gelap() {

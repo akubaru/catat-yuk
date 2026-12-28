@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="webview_lama">Android System WebView di HP ini udah lama, jadi ada bagian yang bisa gak jalan. Perbarui dulu lewat toko aplikasi.\n\nAndroid System WebView on this phone is outdated, so some parts may not work. Please update it.</string>
     <color name="mint">#d9f7e8</color>
     <style name="Tema" parent="@android:style/Theme.DeviceDefault.DayNight">
         <item name="android:windowNoTitle">true</item>

@@ -147,6 +147,7 @@
       h.trx.push({ id: teks(t.id, 40) || acak(), nama: teks(t.nama, 200), tgl: t.tgl, pos: teks(t.pos, 60), jml: Math.round(+t.jml), cat: teks(t.cat, 500), ubah: +t.ubah || 0, salin: !!t.salin, kirim: !!t.kirim, kw: +t.kw || 0 }); if (typeof t.utk === 'string') h.trx[h.trx.length - 1].utk = t.utk.slice(0, 220); if (typeof t.struk === 'string') h.trx[h.trx.length - 1].struk = t.struk.slice(0, 200); if (t.dompet === true) h.trx[h.trx.length - 1].dompet = true; if (t.bank === true) h.trx[h.trx.length - 1].bank = true; if (Array.isArray(t.brg)) { var br = rapiBrg(t.brg); if (br.length) { h.trx[h.trx.length - 1].brg = br; if (+t.pot > 0 && +t.pot < 1e12) h.trx[h.trx.length - 1].pot = Math.round(+t.pot); } } if (typeof t.kid === 'string' && t.kid) h.trx[h.trx.length - 1].kid = t.kid.slice(0, 40); if (typeof t.ks === 'string') { h.trx[h.trx.length - 1].ks = t.ks.slice(0, 200); h.trx[h.trx.length - 1].cs = teks(t.cs, 500); }
     });
     for (var k in o.anggaran || {}) if (!kotor(k) && +o.anggaran[k] > 0) h.anggaran[k.slice(0, 60)] = Math.round(+o.anggaran[k]);
+    if (o.angSheet && typeof o.angSheet === 'object' && /^\d{4}-\d\d-\d\d$/.test(o.angSheet.a)) { h.angSheet = { a: o.angSheet.a, pos: {} }; for (k in o.angSheet.pos || {}) if (!kotor(k) && +o.angSheet.pos[k] > 0) h.angSheet.pos[k.slice(0, 60)] = Math.round(+o.angSheet.pos[k]); }
     for (k in o.target || {}) if (!kotor(k) && +o.target[k] > 0) h.target[k.slice(0, 60)] = Math.round(+o.target[k]);
     for (k in o.tujuan || {}) if (!kotor(k) && o.tujuan[k]) h.tujuan[k.slice(0, 60)] = { akhir: Math.max(0, Math.round(+o.tujuan[k].akhir) || 0), saldo: Math.max(0, Math.round(+o.tujuan[k].saldo) || 0), kapan: +o.tujuan[k].kapan || 0 };
     for (k in o.ingat || {}) if (!kotor(k) && typeof o.ingat[k] === 'string') h.ingat[k.slice(0, 200)] = o.ingat[k].slice(0, 60);
@@ -920,7 +921,21 @@
     if (window.HP) { var ok = HP.unduh(nama, isi, jenis); roti(ok ? tr('Udah disimpan di folder Download.') : tr('Gagal disimpan ke folder Download. Cek memorinya masih cukup.')); return ok; }
     var u = URL.createObjectURL(new Blob([isi], { type: jenis })), a = el('a', { href: u, download: nama }); document.body.append(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000); return true;
   }
-  function isiCadangan() { return JSON.stringify(Object.assign({ aplikasi: 'catatan-pengeluaran' }, data)); }
+  // Kalau nyambung ke sheet, anggarannya ada di sana. Ditulis ke tempat anggaran biasa, jadi app yang gak nyambung dan versi lama juga ngerti.
+  function bekalSheet() {
+    if (!S.url || !A) return null;
+    var r = { anggaran: Object.assign({}, data.anggaran), tambahan: data.tambahan.slice(), angSheet: { a: A.a, pos: {} } }, m = +A.a.slice(8), ada = tiapPos();
+    A.pos.forEach(function (x) { var p = dariSheet(x.pos); if (!p || nabung(p)) return; if (!(x.anggaran > 0)) { delete r.anggaran[p]; return; } r.anggaran[p] = r.angSheet.pos[p] = Math.round(x.anggaran); if (ada.indexOf(p) < 0 && r.tambahan.indexOf(p) < 0) r.tambahan.push(p); });
+    if (m <= 28) r.mulai = m; return r;
+  }
+  function isiCadangan() { return JSON.stringify(Object.assign({ aplikasi: 'catatan-pengeluaran' }, data, bekalSheet())); }
+  // Yang diisi sendiri di HP ini menang. Yang dulu datang dari sheet dan belum diubah ikut angka yang lebih baru. Balikannya: berapa yang berubah.
+  function pakaiAnggaran(o) {
+    var lama = data.angSheet, baru_ = o.angSheet, segar = baru_ && (!lama || baru_.a >= lama.a), n = 0, asli = function (p) { return lama && lama.pos[p] === data.anggaran[p]; };
+    Object.keys(o.anggaran).forEach(function (p) { if (data.anggaran[p] === o.anggaran[p] || (data.anggaran[p] && !(segar && asli(p)))) return; data.anggaran[p] = o.anggaran[p]; n++; });
+    if (segar) { if (lama) Object.keys(lama.pos).forEach(function (p) { if (asli(p) && !baru_.pos[p] && !o.anggaran[p]) { delete data.anggaran[p]; n++; } }); data.angSheet = baru_; }
+    return n;
+  }
   function simpanCadangan() { if (!unduh('cadangan-pengeluaran-' + iso(new Date()) + '.json', isiCadangan(), 'application/json')) return; data.cadangan = Date.now(); simpan(); if (!Simpanan.cara) belumDisimpan = false; gambar(); roti(tr('Cadangan diunduh. Cek di folder Download.')); }
   // Cuma di APK: tempatnya dipilih lewat layar Android, termasuk Drive kalau aplikasinya ada di HP.
   async function simpanKe(nama, isi) { try { await mintaHP('simpan', nama, isi); return true; } catch (e) { if (e.name !== 'AbortError') roti(tr('Gagal disimpan ke situ. Coba tempat lain.')); return false; } }
@@ -1015,7 +1030,7 @@
     var pertama = !data.trx.length, ada = {}, masuk = 0; data.trx.forEach(function (t) { ada[t.id] = t; });
     o.trx.forEach(function (t) { var l = ada[t.id]; if (!l) { data.trx.push(t); ada[t.id] = t; masuk++; } else if (t.ubah > l.ubah) Object.assign(l, t); });
     var kosong = !Object.keys(data.anggaran).length;
-    data.anggaran = Object.assign({}, o.anggaran, data.anggaran); data.target = Object.assign({}, o.target, data.target); data.tujuan = Object.assign({}, o.tujuan, data.tujuan); data.ingat = Object.assign({}, o.ingat, data.ingat); data.abaikan = Object.assign({}, o.abaikan, data.abaikan); if (kosong && data.mulai === 1) data.mulai = o.mulai;
+    var isian = pakaiAnggaran(o); data.target = Object.assign({}, o.target, data.target); data.tujuan = Object.assign({}, o.tujuan, data.tujuan); data.ingat = Object.assign({}, o.ingat, data.ingat); data.abaikan = Object.assign({}, o.abaikan, data.abaikan); if (kosong && data.mulai === 1) data.mulai = o.mulai;
     o.tambahan.forEach(function (p) { if (data.tambahan.indexOf(p) >= 0) return; var n = o.nama[p]; if (!pertama && n && !pemakai(n, p)) data.nama[p] = n; if (!pertama && punya(o.tetap, p)) data.tetap[p] = o.tetap[p]; data.tambahan.push(p); });
     o.tunai.forEach(function (x) { if (!cariTunai(x.tgl, x.jml)) data.tunai.push(x); });
     o.rutin.forEach(function (r) { var l = cariRutin(r.id); if (l) { if (r.sampai > l.sampai) l.sampai = r.sampai; } else if (!data.rutin.some(function (x) { return x.jml === r.jml && x.tgl === r.tgl && kunciNama(x.nama) === kunciNama(r.nama); })) data.rutin.push(r); });
@@ -1030,7 +1045,7 @@
       if (t && !x.beres) return false; if (t) kirimUlang(t); return tau[x.id] = true;
     });
     data.cadangan = Math.max(data.cadangan, o.cadangan);
-    var jadi = await simpan(); gambar(); if (jadi) roti(masuk ? tr('{0} catatan balik dari cadangan.', masuk) : tr('Semua isi cadangan udah ada di sini.')); return jadi;
+    var jadi = await simpan(); gambar(); if (jadi) roti(masuk ? tr('{0} catatan balik dari cadangan.', masuk) : isian && !S.url ? tr('Anggarannya diperbarui dari cadangan.') : tr('Semua isi cadangan udah ada di sini.')); return jadi;
   }
 
   // ---------- Sambungan ke sheet ----------

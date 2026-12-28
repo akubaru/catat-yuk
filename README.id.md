@@ -31,4 +31,4 @@ Silakan kirim pull request. Kalau perubahannya besar, buka issue dulu. Semua pul
 - satu perubahan saja per pull request, dan semua tes lolos
 - jangan nambahin pelacak, iklan, atau sambungan ke server lain
 - catatan yang disimpan versi lama harus tetap kebaca
-- jangan masukin screenshot, angka, nama, atau nomor rekening asli, pakai yang karangan
+- pakai data karangan di kode, tes, issue, dan pull request. Repo ini publik, jadi jangan unggah screenshot atau angka aslimu ke sini. (Di app-nya sendiri, silakan pakai data asli: datanya tetap di HP-mu, kecuali kamu sambungin ke Google Sheet.)

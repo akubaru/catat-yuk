@@ -54,7 +54,7 @@ Pull requests are welcome. For anything bigger than a fix, open an issue first. 
 - keep it to one change, with all tests passing
 - add no trackers, ads, or connections to other servers
 - keep entries saved by older versions readable
-- never include real screenshots, amounts, names, or account numbers, use made-up ones
+- use made-up data in code, tests, issues, and pull requests. This repo is public, so don't post your own screenshots or amounts here. (In the app itself, real data is fine: it stays on your phone unless you connect a Google Sheet.)
 
 ## Licence
 

@@ -120,7 +120,7 @@ var Bahasa = {
     'Di folder ini ada cadangan dengan {0} catatan yang belum ada di HP ini. Gabungin?': 'This folder has a backup with {0} {0:entry|entries} that {0:isn\'t|aren\'t} on this phone. Merge?',
     'Beres. Cadangannya ditulis ke folder {0}.': 'Done. The backup is written to the folder {0}.',
     'Belum diizinin, jadi cadangannya belum ditulis.': 'Not allowed yet, so the backup wasn\'t written.',
-    'Folder cadangan perlu diizinin lagi. Catatanmu aman di HP, cuma cadangannya yang belum diperbarui.': 'The backup folder needs permission again. Your entries are safe on this phone, only the backup is out of date.',
+    'Chrome minta izin lagi tiap aplikasinya dibuka. Catatanmu aman di HP, cuma cadangannya yang nunggu diizinin.': 'Chrome asks again each time the app is opened. Your entries are safe on this phone, only the backup is waiting for permission.', 'Nunggu diizinin buat folder {0}': 'Waiting for permission for the folder {0}',
     'Izinin': 'Allow',
     'Berkas di folder cadangan punya catatan yang gak ada di sini. Belum ada yang ditimpa.': 'The file in the backup folder has entries that aren\'t here. Nothing has been overwritten.',
     'Cadangan ke folder gagal ditulis. Foldernya mungkin udah dipindah atau dihapus.': 'Couldn\'t write the backup to the folder. It may have been moved or deleted.',

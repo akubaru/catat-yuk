@@ -291,7 +291,8 @@
     if (Simpanan.penuh) return el('div', { kelas: 'info', id: 'penuh', role: 'alert' }, tr('Simpanan di HP penuh, jadi catatan baru belum bisa disimpan. Simpan cadangan dulu, terus kosongin memori HP. '), tb(tr('Simpan cadangan'), 'teks', simpanCadangan));
     if (titipan) return el('div', { kelas: 'info', id: 'titipan' }, tr('Ada {0} catatan dari waktu simpanan HP-mu penuh. ', titipan.n), tb(tr('Gabungin'), 'teks', async function () { var m = titipan.mentah; if (!await pulihkan(m)) return; titipan = null; try { await Simpanan.titipan(true); } catch (e) {} gambar(); }));
     if (versiBaru) return el('div', { kelas: 'info baru' }, el('span', { teks: tr('Versi baru udah siap.') }), tb(tr('Muat ulang'), 'teks', function () { location.reload(); }));
-    var mf = masalahFolder(); if (mf) return mf; if (folder.keadaan === 'jalan') return;
+    // Chrome minta izin folder lagi tiap app dibuka. Itu biasa, jadi baru diingetin di depan kalau cadangannya udah ketinggalan.
+    var mf = masalahFolder(); if (mf && (folder.keadaan !== 'izin' || folderTelat())) return mf; if (folder.keadaan) return;
     var umur = data.trx.filter(function (t) { return t.ubah > data.cadangan; }).length;
     if (umur >= 15 && Date.now() - data.cadangan > 7 * 864e5) return el('div', { kelas: 'info' }, tr('Ada {0} catatan yang belum masuk cadangan. ', umur), tb(tr('Simpan cadangan'), 'teks', simpanCadangan));
   }
@@ -792,7 +793,7 @@
   function ketSetel(k) {
     if (k === 'sheet') return !S.url ? tr('Belum nyambung') : skripLama() ? tr('Nyambung, skripnya versi lama') : S.otomatis ? tr('Nyambung, otomatis') : tr('Nyambung, kirim manual');
     if (k === 'salin') { var n = belanja(data.trx).filter(function (t) { return !t.salin; }).length; return n ? tr('{0} belum disalin', n) : tr('Udah disalin semua'); }
-    if (k === 'cadangan' && folder.keadaan) return folder.keadaan === 'jalan' ? tr('Otomatis ke folder {0}', Folder.ada().h.name) : tr('Folder cadangan perlu dicek');
+    if (k === 'cadangan' && folder.keadaan) return folder.keadaan === 'jalan' ? tr('Otomatis ke folder {0}', Folder.ada().h.name) : folder.keadaan === 'izin' ? tr('Nunggu diizinin buat folder {0}', Folder.ada().h.name) : tr('Folder cadangan perlu dicek');
     if (k === 'cadangan') return data.cadangan ? tr('Terakhir disimpan {0}.', tglPendek(new Date(data.cadangan))).replace(/\.$/, '') : tr('Belum pernah disimpan.').replace(/\.$/, '');
     if (k === 'pos') return tr('{0} pengeluaran, {1} tabungan', posBelanja().length, posTabungan().length);
     if (k === 'rutin') return data.rutin.length ? tr('{0} tagihan diingetin tiap bulan.', data.rutin.length).replace(/\.$/, '') : tr('Belum ada tagihan');
@@ -950,8 +951,9 @@
   }
   async function izinFolder() { try { if (await Folder.izin(true)) return keFolder(); } catch (e) {} roti(tr('Belum diizinin, jadi cadangannya belum ditulis.')); }
   async function gabungFolder() { if (folder.luar && await pulihkan(folder.luar)) { folder.luar = ''; await keFolder(true); } }
+  function folderTelat() { var w = Folder.ada().waktu || 0; return Date.now() - w >= 3 * 864e5 && data.trx.some(function (t) { return t.ubah > w; }); }
   function masalahFolder() {
-    var k = folder.keadaan, a = { izin: [tr('Folder cadangan perlu diizinin lagi. Catatanmu aman di HP, cuma cadangannya yang belum diperbarui.'), tr('Izinin'), izinFolder], beda: [tr('Berkas di folder cadangan punya catatan yang gak ada di sini. Belum ada yang ditimpa.'), tr('Gabungin'), gabungFolder], gagal: [tr('Cadangan ke folder gagal ditulis. Foldernya mungkin udah dipindah atau dihapus.'), tr('Coba lagi'), function () { keFolder(); }] }[k];
+    var k = folder.keadaan, a = { izin: [tr('Chrome minta izin lagi tiap aplikasinya dibuka. Catatanmu aman di HP, cuma cadangannya yang nunggu diizinin.'), tr('Izinin'), izinFolder], beda: [tr('Berkas di folder cadangan punya catatan yang gak ada di sini. Belum ada yang ditimpa.'), tr('Gabungin'), gabungFolder], gagal: [tr('Cadangan ke folder gagal ditulis. Foldernya mungkin udah dipindah atau dihapus.'), tr('Coba lagi'), function () { keFolder(); }] }[k];
     return a && el('div', { kelas: 'info', 'data-folder': k }, el('span', { teks: a[0] }), tb(a[1], 'teks', a[2]));
   }
   function blokFolder() {

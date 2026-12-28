@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ikon app Uji: warna lain dan tulisan BETA, biar gak ketuker sama yang asli. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#7a4100" android:pathData="M0,61h108v47H0z" />
+    <group android:translateX="36" android:translateY="22" android:scaleX="1.5" android:scaleY="1.5">
+        <path android:fillColor="#7a4100" android:strokeColor="#7a4100" android:strokeWidth="1.9" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M6,3h12v18l-3,-2 -3,2 -3,-2 -3,2z" />
+        <path android:strokeColor="#ffe0b0" android:strokeWidth="1.9" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M9.2,8h5.6M9.2,12h5.6" />
+    </group>
+    <group android:translateX="35.1" android:translateY="66">
+        <path android:strokeColor="#ffe0b0" android:strokeWidth="2.3" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M0,0v10h4a2.6,2.6 0,0 0,0 -5.2H0M4,4.8a2.4,2.4 0,0 0,0 -4.8H0M16.8,0h-6v10h6M10.8,5h5M20.4,0h7M23.9,0v10M30.6,10L34.2,0L37.8,10M32,6.6h4.4" />
+    </group>
+</vector>

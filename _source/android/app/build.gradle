@@ -30,7 +30,7 @@ android {
     }
     // Yang debug namanya beda, jadi bisa dipasang barengan sama yang asli.
     buildTypes {
-        debug { applicationIdSuffix '.uji'; resValue 'string', 'nama', 'Catat Yuk Uji' }
+        debug { applicationIdSuffix '.uji'; resValue 'string', 'nama', 'Catat Yuk Beta' }
         release { resValue 'string', 'nama', 'Catat Yuk'; minifyEnabled false; if (System.getenv('CATAT_KUNCI')) signingConfig signingConfigs.rilis }
     }
     // Daftar pustaka buat Play Store: gak ada pustakanya, dan isinya terenkripsi punya Google.

@@ -257,12 +257,19 @@ var Urai = (function () {
   // Huruf printer kasir yang suka ketuker, disamain dulu sebelum dibandingin: M kebaca H, N, atau K.
   function rangka(s) { return s.toUpperCase().replace(/[HNKW]/g, 'M').replace(/[1LJ|]/g, 'I').replace(/[0Q]/g, 'O').replace(/[^A-Z]/g, ''); }
   var MERK = [['Alfamart', 'ALFAMART', 'SUMBERALFARIA'], ['Alfamidi', 'ALFAMIDI'], ['Indomaret', 'INDOMARET', 'INDOMARCO'], ['FamilyMart', 'FAMILYMART', 'FAJARMITRAINDAH'], ['Lawson', 'LAWSONSTATION'], ['Circle K', 'CIRCLEK'], ['Superindo', 'SUPERINDO'], ['Hypermart', 'HYPERMART'], ['Transmart', 'TRANSMART'], ['Guardian', 'GUARDIAN'], ['Watsons', 'WATSONS']].map(function (m) { return [m[0], m.slice(1).map(rangka)]; });
+  function meleset(s, m) { // beda huruf paling sedikit antara m dan potongan mana aja dari s
+    var a = [], i, j; for (j = 0; j <= s.length; j++) a[j] = 0;
+    for (i = 1; i <= m.length; i++) { var b = [i]; for (j = 1; j <= s.length; j++) b[j] = Math.min(a[j - 1] + (s[j - 1] === m[i - 1] ? 0 : 1), a[j] + 1, b[j - 1] + 1); a = b; }
+    return Math.min.apply(0, a);
+  }
   function merk(brs) {
     for (var i = 0; i < brs.length; i++) { var r = rangka(brs[i].s); for (var j = 0; j < MERK.length; j++) if (MERK[j][1].some(function (m) { return r.indexOf(m) >= 0; })) return MERK[j][0]; }
+    // Kertas kusut atau logonya gambar: nama yang khas di kaki struk boleh meleset dua huruf. Baris barang gak ikut, biar Indomie gak dikira tokonya.
+    for (i = 0; i < brs.length; i++) if (!brs[i].uang.length) { r = rangka(brs[i].s); for (j = 0; j < 3; j++) if (MERK[j][1].some(function (m) { return m.length > 8 && meleset(r, m) < 3; })) return MERK[j][0]; }
     return '';
   }
   // Barang yang dibeli: baris di tengah yang ada harganya. Namanya bisa sebaris sama harga, atau di baris atasnya ("18,400 X 1   18,400").
-  var B_STOP = /^\W*(grand\s*|sub\s*)?(?:[tjlo]{0,3}|la)tal\b|\b(total|tal|[il1]?)\s*ite[mnh]\b|\bsub\s*total\b|\bharga jual\b|\btagihan\b/i, B_BUKAN = /\b(vou?cher|\w?is[ck]|dis[ck]\w*|diskon|potongan|hemat|npwp|telp?|sms|kasir|cashier|bon|store|rct|nota|order|meja|shift|harga|volume|pulau|operator|ppn|pb1|pajak|tax|service|tunai|cash|kembali\w*|paid|changes?|sold)\b/i;
+  var B_STOP = /^\W*(grand\s*|sub\s*)?(?:[tjlo]{0,3}|la)tal\b|\b(total|tal|[il1]?)\s*ite[mnh]\b|\bsub\s*total\b|\bharga jual\b|\btagihan\b/i, B_BUKAN = /\b(total belanja|vou?cher|\w?is[ck]|dis[ck]\w*|diskon|potongan|hemat|npwp|telp?|sms|kasir|cashier|bon|store|rct|nota|order|meja|shift|harga|volume|pulau|operator|ppn|pb1|pajak|tax|service|tunai|cash|kembali\w*|paid|changes?|sold)\b/i;
   function bil(t) { t = t.replace(/^[^\d|lI]+|[^\d|lI]+$/g, ''); if (/^[|lI]$/.test(t)) return 1; if (/^0[.,]\d+$|^\d+[.,]\d{1,2}$/.test(t)) return parseFloat(t.replace(',', '.')); return +t.replace(/\D/g, '') || 0; }
   // Berapa banyak dan berapa harganya. a dan b: angka sebelum jumlah akhir, bisa banyaknya dulu atau harga satuannya dulu.
   function takaran(a, b, j, sebaris) {
@@ -277,7 +284,7 @@ var Urai = (function () {
   function barang(brs, kini) {
     var h = [], atas = null, H = /(?<![\d.,])\d{1,3}(?:[.,]\s?\d{3})+\W*$/;
     for (var i = 0; i < brs.length; i++) {
-      var r = brs[i], s = r.asli || r.s, m, n = '', c = r, yk = 99, tk = null, ak = '';
+      var r = brs[i], s = r.asli || r.s, m, n = '', c = r, yk = 99, tk = null, ak = '', sisa = ''; // sisa: angka yang masih bagian nama, kayak "80 G" yang kebaca "80 6"
       if ((m = /nama produk\W+([A-Za-z].*)/i.exec(s))) { h.push({ n: m[1].trim(), c: 60, q: 1, s: '', j: 0 }); continue; }
       if (B_STOP.test(s)) break;
       // Potongan harga nempel ke barang di atasnya.
@@ -287,7 +294,7 @@ var Urai = (function () {
       else if (H.test(s)) { m = /^\W*(\d+)\s*[x×]\s*/i.exec(s); n = m ? s.slice(m[0].length) : s; ak = m ? m[1] : ''; atas = null; }
       else { atas = r.huruf > 2 ? r : null; continue; }
       if (c.k && c.k.length) { var kc = c.k.filter(function (k) { return /[A-Za-z]{2}/.test(k.t); }); yk = kc.length ? kc.reduce(function (z, k) { return z + k.c; }, 0) / kc.length : 0; if (yk < 40) continue; }
-      n = n.replace(/^\W*\|\s*/, '').replace(/(\d) ?HL\b/, '$1 ML').replace(/((?:\s+\W*(?:rp\W*)?(?:[\d.,]+|[|lI](?=\s))\W*)+)$/i, function (z) { if (!tk) { var v = z.replace(/([.,])\s(?=\d{3})/g, '$1').trim().split(/\s+/).map(bil).filter(Boolean), j = v.pop() || 0; tk = takaran(+ak || v[0] || 0, ak ? v[0] || 0 : v[1] || 0, j, true); if (ak && !v.length) tk.q = +ak; } return ''; }).replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9)]+$/g, '');
+      n = n.replace(/^\W*\|\s*/, '').replace(/(\d) ?HL\b/, '$1 ML').replace(/((?:\s+\W*(?:rp\W*)?(?:[\d.,]+|[|lI](?=\s))\W*)+)$/i, function (z) { if (!tk) { var v = z.replace(/([.,])\s(?=\d{3})/g, '$1').trim().split(/\s+/).map(bil).filter(Boolean), j = v.pop() || 0; if (!ak && v.length > 2 && Math.abs(v[v.length - 2] * v[v.length - 1] - j) < 1) { sisa = ' ' + v.slice(0, -2).join(' '); v = v.slice(-2); } tk = takaran(+ak || v[0] || 0, ak ? v[0] || 0 : v[1] || 0, j, true); if (ak && !v.length) tk.q = +ak; } return sisa; }).replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9)&]+$/g, '').replace(/([A-Za-z]\W+\d{2,3})\W{0,2}[6G&]$/, '$1 G').replace(/\W+$/, '');
       if ((n.match(/[A-Za-z]/g) || []).length > 2 && /[A-Za-z]{2}/.test(n)) h.push(Object.assign({ n: n, c: yk }, tk || { q: 1, s: '', j: 0 }));
     }
     return h;
@@ -319,11 +326,16 @@ var Urai = (function () {
     var seia = 0, byk = {}; h.forEach(function (q) { if (q.barang.length) byk[q.barang.length] = (byk[q.barang.length] || 0) + 1; });
     var pj = +Object.keys(byk).sort(function (a, b) { return byk[b] - byk[a] || b - a; })[0] || 0, daftar = h.filter(function (q) { return q.barang.length === pj; }).map(function (q) { return q.barang; });
     x.barang = pj ? daftar[0].map(function (s, i) {
+      // Beratnya ("80 G") sering ilang di sebagian bacaan, jadi dipisah dulu, diadu sendiri, terus ditempelin lagi.
+      var br = {}, tb = ''; daftar.forEach(function (d) { var m = /^(.*[A-Za-z].*?)\W+(\d{2,3})( G)?$/.exec(d[i].n); if (!m) return; d[i].n = m[1]; br[m[2]] = br[m[2]] || { n: 0, g: '' }; br[m[2]].n++; br[m[2]].g = br[m[2]].g || m[3] || ''; if (!tb || br[m[2]].n > br[tb].n) tb = m[2]; });
       var sm = {}, kuat = function (g) { return Math.max.apply(0, g.map(function (t) { return t.c; })); }; daftar.forEach(function (d) { var r = rangka(d[i].n); (sm[r] = sm[r] || []).push(d[i]); });
       var kel = Object.keys(sm).sort(function (a, b) { return sm[b].length - sm[a].length || kuat(sm[b]) - kuat(sm[a]); })[0], g = sm[kel].sort(function (a, b) { return b.c - a.c; }).filter(function (t) { return t.n.length === sm[kel][0].n.length; });
       if (g.length > 1) seia++;
       var su = {}, nk = 0, tk = daftar[0][i]; daftar.forEach(function (d) { var z = [d[i].q, d[i].s, d[i].j, d[i].d || 0].join('|'); su[z] = (su[z] || 0) + 1; if (su[z] > nk) { nk = su[z]; tk = d[i]; } });
-      return { q: tk.q, s: tk.s, j: tk.j, d: tk.d || 0, n: g[0].n.split('').map(function (c, j) { return g.some(function (t) { return t.n[j] === 'M'; }) ? 'M' : c; }).join(''), c: g[0].c };
+      var nm = g[0].n.split('').map(function (c, j) { return g.some(function (t) { return t.n[j] === 'M'; }) ? 'M' : c; }).join('');
+      if ((nm.match(/[A-Z]/g) || []).length > (nm.match(/[a-z]/g) || []).length) nm = nm.toUpperCase();
+      if (tb) nm += ' ' + tb + br[tb].g;
+      return { q: tk.q, s: tk.s, j: tk.j, d: tk.d || 0, n: nm, c: g[0].c };
     }) : [];
     var tk = {}; h.forEach(function (q) { var t = q.toko || (q.barang.length ? '' : q.nama); if (t) tk[t] = (tk[t] || 0) + (MERK.some(function (m) { return m[0] === t; }) ? 3 : 1); });
     var toko = Object.keys(tk).sort(function (a, b) { return tk[b] - tk[a]; })[0] || '';
@@ -346,11 +358,14 @@ var Urai = (function () {
       else if (K_BAYAR.test(s)) { bayar = u; dukung(u.n, 1, r, u.c, 'bayar'); }
     }
     if (bayar && kembali && bayar.n > kembali.n) dukung(bayar.n - kembali.n, 4, null, Math.min(bayar.c, kembali.c), 'hitung');
+    // Jumlah harga semua barang ikut nguatin, asal angkanya emang ketulis di struknya. Yang cuma cocok sama subtotal gak dihitung, soalnya mungkin masih ada pajak. Ini cuma bantu milih, gak bikin hasilnya dianggap yakin.
+    var brg = barang(brs, kini), jb = brg.reduce(function (z, b) { return z + (b.j || NaN); }, 0), sj = suara[jb]; if (sj && Object.keys(sj.asal).some(function (a) { return a !== 'sub'; })) dukung(jb, 3, null, 0, 'barang');
     var h = Object.keys(suara).map(function (k) { return suara[k]; }).sort(function (a, b) { return b.b - a.b || b.c - a.c; })[0]; if (!h) return [];
     if (!h.r) h.r = brs.filter(function (q) { return /\btotal\b/i.test(q.s) && !K_BUKAN.test(q.s); })[0] || brs[brs.length - 1];
     // Cuma dianggap jelas kalau ada dua tulisan yang nyebut angka yang sama. Angka buram suka salah baca di dua tempat sekaligus,
     // jadi yang buram harus cocok juga sama hitungan bayar dikurangi kembalian.
-    var yakin = Object.keys(h.asal).length > 1 && (h.asal.hitung || h.c >= 80) && h.n >= 1000 ? Math.max(85, h.c) : Math.min(70, h.c);
+    var yakin = Object.keys(h.asal).filter(function (a) { return a !== 'barang'; }).length > 1 && (h.asal.hitung || h.c >= 80) && h.n >= 1000 ? Math.max(85, h.c) : Math.min(70, h.c);
+    if (h.asal.barang && !h.asal.total && Object.keys(suara).some(function (k) { return suara[k].asal.total; })) yakin = Math.min(70, yakin); // tulisan TOTAL-nya nyebut angka lain
     var tgl = '', lebih = new Date(kini.getFullYear(), kini.getMonth(), kini.getDate() + 1), batas = lebih.getFullYear() + '-' + p2(lebih.getMonth() + 1) + '-' + p2(lebih.getDate());
     var RT = /(?<!\d)\d{1,2}\s?[\/\-.]\s?(\d{1,2}|[A-Za-z]{3,9})\s?[\/\-.]\s?(20)?\d\d(?!\d)|(?<!\d)20\d\d-\d\d-\d\d|(?<!\d)\d{1,2}\s+[A-Za-z]{3,9}\.?\s+(20)?\d\d(?!\d)/;
     for (i = 0; i < brs.length && !tgl; i++) { var m = RT.exec(brs[i].asli || brs[i].s); if (m) { tgl = cariTanggal(m[0].replace(/\s?([\/\-.])\s?/g, '$1'), kini); if (tgl > batas) tgl = ''; } }
@@ -365,7 +380,7 @@ var Urai = (function () {
       nama = s;
     }
     var atas = h.r.y0, bawah = h.r.y1; if (h.r.k) { atas = Math.min.apply(0, h.r.k.map(function (k) { return k.ya === undefined ? k.y0 : k.ya; })); bawah = Math.max.apply(0, h.r.k.map(function (k) { return k.yz === undefined ? k.y1 : k.yz; })); }
-    var brg = barang(brs, kini), toko = merk(brs) || bersihNama(nama || cad);
+    var toko = merk(brs) || bersihNama(nama || cad);
     return [{ nama: namaBarang(brg) || toko, toko: brg.length ? toko : '', barang: brg, tanggal: tgl, jumlah: h.n, masuk: false, transfer: false, isi: false, struk: true, kontan: !!(bayar && kembali && kembali.n > 0 && bayar.n - kembali.n === h.n), yakin: yakin, y0: Math.max(0, atas - 20), y1: bawah + 20 }];
   }
   function jenis(brs) {

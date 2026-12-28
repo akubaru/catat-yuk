@@ -66,6 +66,7 @@ public class Utama extends Activity {
     private Folder folder;
     private ValueCallback<Uri[]> tungguBerkas;
     private String tungguId, isiSimpan;
+    private int papan;
 
     @Override protected void onCreate(Bundle lama) {
         super.onCreate(lama);
@@ -75,15 +76,21 @@ public class Utama extends Activity {
         alas = new FrameLayout(this);
         web = new WebView(this);
         web.setBackgroundColor(Color.TRANSPARENT);
-        alas.setBackgroundColor(gelap() ? 0xff0c1113 : 0xfff5fbf6);
+        alas.setBackgroundColor(getPreferences(MODE_PRIVATE).getInt(gelap() ? "gelap" : "terang", gelap() ? 0xff0c1113 : 0xfff5fbf6)); // warna terakhir, biar gak kedip
         alas.addView(web, new FrameLayout.LayoutParams(-1, -1));
         setContentView(alas);
         getWindow().setNavigationBarContrastEnforced(false);
-        if (Build.VERSION.SDK_INT >= 35) alas.setOnApplyWindowInsetsListener((v, w) -> {
-            Insets i = w.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
-            v.setPadding(i.left, i.top, i.right, i.bottom);
-            return WindowInsets.CONSUMED;
-        });
+        // Halamannya gak dikecilin waktu keyboard naik, cuma dikasih tau tingginya. Jadi daftar di belakang keyboard tetep kegambar. Android 10 masih cara lama.
+        if (Build.VERSION.SDK_INT >= 30) {
+            if (Build.VERSION.SDK_INT < 35) getWindow().setDecorFitsSystemWindows(false);
+            alas.setOnApplyWindowInsetsListener((v, w) -> {
+                Insets i = w.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+                v.setPadding(i.left, i.top, i.right, i.bottom);
+                int t = Math.max(0, w.getInsets(WindowInsets.Type.ime()).bottom - i.bottom);
+                if (t != papan) { papan = t; web.evaluateJavascript("window.papanHP&&papanHP(" + Math.round(t / getResources().getDisplayMetrics().density) + ")", null); }
+                return WindowInsets.CONSUMED;
+            });
+        }
 
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -296,7 +303,7 @@ public class Utama extends Activity {
             int c;
             try { c = Color.parseColor(w); } catch (IllegalArgumentException e) { return; }
             runOnUiThread(() -> {
-                alas.setBackgroundColor(c);
+                alas.setBackgroundColor(c); getPreferences(MODE_PRIVATE).edit().putInt(gelap() ? "gelap" : "terang", c).apply();
                 if (Build.VERSION.SDK_INT < 35) { getWindow().setStatusBarColor(c); getWindow().setNavigationBarColor(c); }
                 if (Build.VERSION.SDK_INT >= 30) {
                     int m = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
@@ -304,6 +311,9 @@ public class Utama extends Activity {
                 } else getWindow().getDecorView().setSystemUiVisibility(gelap ? 0 : View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
             });
         }
+
+        /** Warna utama dari wallpaper (Material You), atau kosong kalau HP-nya belum punya. */
+        @JavascriptInterface public String aksen() { return Build.VERSION.SDK_INT < 31 ? "" : String.format("#%06x", getColor(android.R.color.system_accent1_500) & 0xffffff); }
 
         @JavascriptInterface public void rilis() { runOnUiThread(() -> bukaLuar(Uri.parse("https://github.com/akubaru/catat-yuk/releases"))); }
 

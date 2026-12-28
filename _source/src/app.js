@@ -14,7 +14,7 @@
   var ATUR = ['nama', 'sembunyi', 'urut', 'tetap', 'bank', 'admin', 'umum'];
   // HP yang belum pernah dipakai: nama posnya umum dan banknya belum ditebak.
   var UMUM = { 'Uang istri': 'Keluarga', 'YouTube Premium': 'Langganan', 'Kebutuhan bayi': 'Kebutuhan anak' };
-  function perdana() { return Object.assign(baru(), { nama: Object.assign({}, UMUM), bank: '', umum: true }); }
+  function perdana() { return Object.assign(baru(), { nama: Object.assign({}, UMUM), bank: '', umum: true, ikutHP: ronaHP() !== null }); }
   function el(tag, p) {
     var e = document.createElement(tag), i;
     for (var k in p || {}) { var v = p[k]; if (v === undefined || v === null || v === false) continue; if (k === 'on') for (var n in v) e.addEventListener(n, v[n]); else if (k === 'teks') e.textContent = v; else if (k === 'kelas') e.className = v; else if (k in e && k !== 'list' && k !== 'spellcheck') e[k] = v; else e.setAttribute(k, v); }
@@ -28,7 +28,7 @@
     kirim: 'M12 19V5M6 11l6-6 6 6', petir: 'M13 3L5 14h6l-1 7 8-11h-6z', rumah: 'M4 11l8-7 8 7v9H4zM10 20v-6h4v6', hati: 'M12 20C5 15 4 11.500 4 9a4 4 0 0 1 8-1.500A4 4 0 0 1 20 9c0 2.500-1 6-8 11z', orang: 'M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM3 20c0-4 2.500-6 6-6s6 2 6 6M16 4.500a3.500 3.500 0 0 1 0 6M18 14.500c2 .8 3 2.700 3 5.500', kartu: 'M3 6h18v12H3zM3 10h18M7 14.500h3',
     perisai: 'M12 3l8 3v6c0 4.500-3 7.500-8 9-5-1.500-8-4.500-8-9V6zM12 8.500v6M9 11.500h6', sinyal: 'M3 9.500a13 13 0 0 1 18 0M6.500 13a8 8 0 0 1 11 0M9.800 16.500a3.500 3.500 0 0 1 4.400 0M12 20h.01', putar: 'M3 6h18v12H3zM10 9.500v5l4.500-2.500z', makan: 'M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-2.500 1.500-3.500 4.500-3.500 10H17', botol: 'M8 10h8v9a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2zM9 10V7.500h6V10M11 7.500V4h2v3.500M8 15h3',
     mobil: 'M5 11l2-5h10l2 5M4 11h16v6H4zM7 17v2M17 17v2M7.500 14h.01M16.500 14h.01', keranjang: 'M3 10h18l-2 10H5zM8 10l3-6M16 10l-3-6', baju: 'M8 4L3 8l2.500 3L7 10v10h10V10l1.500 1L21 8l-5-4c-1 2-7 2-8 0z', kilap: 'M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z', senyum: 'M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17zM8.500 14.500c2 2.300 5 2.300 7 0M9 9.500h.01M15 9.500h.01', payung: 'M12 3v2M4 13a8 8 0 0 1 16 0zM12 13v5a2 2 0 0 0 4 0', koin: 'M5 7c0-1.700 3-3 7-3s7 1.300 7 3-3 3-7 3-7-1.300-7-3zM5 7v10c0 1.700 3 3 7 3s7-1.300 7-3V7M5 12c0 1.700 3 3 7 3s7-1.300 7-3', tanya: 'M9 9a3 3 0 1 1 4.500 2.600c-1 .6-1.500 1.200-1.500 2.400M12 18h.01',
-    sheet: 'M5 4h14v16H5zM5 9.500h14M5 14.500h14M10.500 9.500V20', salin: 'M9 8h11v12H9zM15 8V4H4v12h5', cadangan: 'M12 4v11M7.500 11l4.500 4.500 4.500-4.500M5 20h14', pos: 'M4 4h8l8 8-8 8-8-8zM8.500 8.500h.01', rutin: 'M5 6h14v14H5zM5 11h14M9 3.500V7M15 3.500V7', bank: 'M4 9.500L12 4l8 5.500zM6 13v4M12 13v4M18 13v4M4 20h16', bahasa: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM4 12h16M12 4c-5 5-5 11 0 16M12 4c5 5 5 11 0 16', warna: 'M12 4c4 4.500 6 7 6 10a6 6 0 0 1-12 0c0-3 2-5.500 6-10z', getar: 'M8.500 4h7v16h-7zM5 9v6M19 9v6', versi: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 11.500V16M12 8.200h.01', hapus: 'M5 7h14M9.500 7V4h5v3M7 7l1 13h8l1-13'
+    sheet: 'M5 4h14v16H5zM5 9.500h14M5 14.500h14M10.500 9.500V20', salin: 'M9 8h11v12H9zM15 8V4H4v12h5', cadangan: 'M12 4v11M7.500 11l4.500 4.500 4.500-4.500M5 20h14', pos: 'M4 4h8l8 8-8 8-8-8zM8.500 8.500h.01', tema: 'M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z', rutin: 'M5 6h14v14H5zM5 11h14M9 3.500V7M15 3.500V7', bank: 'M4 9.500L12 4l8 5.500zM6 13v4M12 13v4M18 13v4M4 20h16', bahasa: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM4 12h16M12 4c-5 5-5 11 0 16M12 4c5 5 5 11 0 16', warna: 'M12 4c4 4.500 6 7 6 10a6 6 0 0 1-12 0c0-3 2-5.500 6-10z', getar: 'M8.500 4h7v16h-7zM5 9v6M19 9v6', versi: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 11.500V16M12 8.200h.01', hapus: 'M5 7h14M9.500 7V4h5v3M7 7l1 13h8l1-13'
   };
   function ikon(n) { var N = 'http://www.w3.org/2000/svg', s = document.createElementNS(N, 'svg'), p = document.createElementNS(N, 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'ikon'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', IKON[n]); s.append(p); return s; }
   // Pegas ala Material 3 Expressive. Angkanya dihitung waktu halaman dibikin dan ditaruh di CSS.
@@ -166,7 +166,7 @@
     if (o.mulai >= 1 && o.mulai <= 28) h.mulai = Math.round(o.mulai);
     h.tunai = (Array.isArray(o.tunai) ? o.tunai : []).filter(function (x) { return x && typeof x === 'object' && /^\d{4}-\d\d-\d\d$/.test(x.tgl) && +x.jml > 0 && +x.jml <= 1e12 && punya(CARA_TUNAI, x.cara); }).slice(-300).map(function (x) { var r = { tgl: x.tgl, jml: Math.round(+x.jml), cara: x.cara }; if (+x.m > 0 && +x.m <= r.jml) r.m = Math.round(+x.m); return r; });
     h.dompet = Math.abs(+o.dompet) <= 1e12 ? Math.round(+o.dompet) : 0;
-    h.getar = o.getar !== false; h.cadangan = +o.cadangan || 0; h.dicoba = !!o.dicoba; if (o.warna >= 0 && o.warna <= 360) h.warna = Math.round(o.warna); if (o.bahasa === 'en') h.bahasa = 'en';
+    h.getar = o.getar !== false; h.cadangan = +o.cadangan || 0; h.dicoba = !!o.dicoba; if (o.warna >= 0 && o.warna <= 360) h.warna = Math.round(o.warna); if (o.bahasa === 'en') h.bahasa = 'en'; if (o.tema === 'terang' || o.tema === 'gelap') h.tema = o.tema; h.ikutHP = o.ikutHP === true;
     return h;
   }
 
@@ -284,9 +284,14 @@
     n.querySelectorAll('button').forEach(function (b) { b.querySelector('span').textContent = tr(t[b.dataset.tab]); });
     $('lembar').setAttribute('aria-label', tr('Isi catatan')); $('lihat').setAttribute('aria-label', tr('Lihat gambar'));
   }
-  function warnai() { document.documentElement.style.setProperty('--h', data.warna); var m = document.querySelector('meta[name=theme-color]'); m.content = getComputedStyle(document.body).backgroundColor; if (window.HP) warnaHP(m.content); }
+  // Warna: ikut wallpaper (Android 12 ke atas, cuma di aplikasi) atau pilihan sendiri. Yang diambil cuma ronanya, jadi kontrasnya tetep terjaga.
+  function ronaHP() { var w = window.HP && HP.aksen ? HP.aksen() : ''; return /^#[0-9a-f]{6}$/i.test(w) ? Math.round(okl(parseInt(w.slice(1, 3), 16), parseInt(w.slice(3, 5), 16), parseInt(w.slice(5), 16)).rona) : null; }
+  function gelapkah() { return data.tema === 'gelap' || (data.tema !== 'terang' && matchMedia('(prefers-color-scheme: dark)').matches); }
+  function warnai() { var h = data.ikutHP ? ronaHP() : null, akar = document.documentElement; akar.style.setProperty('--h', h === null ? data.warna : h); if (data.tema) akar.dataset.tema = data.tema; else delete akar.dataset.tema;
+    try { data.tema ? localStorage.setItem('catat-tema', data.tema) : localStorage.removeItem('catat-tema'); } catch (e) {} // buat skrip kecil di kepala halaman, biar gak kedip waktu dibuka
+    var m = document.querySelector('meta[name=theme-color]'); m.content = getComputedStyle(document.body).backgroundColor; if (window.HP) warnaHP(m.content); }
   // Android minta warnanya angka, sedangkan CSS bisa ngasih oklch.
-  function warnaHP(w) { var k = document.createElement('canvas').getContext('2d'); k.fillStyle = w; k.fillRect(0, 0, 1, 1); var d = k.getImageData(0, 0, 1, 1).data; HP.warna('#' + [0, 1, 2].map(function (i) { return ('0' + d[i].toString(16)).slice(-2); }).join(''), matchMedia('(prefers-color-scheme: dark)').matches); }
+  function warnaHP(w) { var k = document.createElement('canvas').getContext('2d'); k.fillStyle = w; k.fillRect(0, 0, 1, 1); var d = k.getImageData(0, 0, 1, 1).data; HP.warna('#' + [0, 1, 2].map(function (i) { return ('0' + d[i].toString(16)).slice(-2); }).join(''), gelapkah()); }
   // Dibuka di penampil bawaan aplikasi lain (WebView atau bingkai): pemilih gambar dan simpanan sering dimatiin di situ.
   // APK yang gak punya izin internet: sambungan ke sheet gak ditawarin.
   var NET = !window.HP || HP.internet();
@@ -808,7 +813,8 @@
     if (k === 'bank') return (data.bank || tr('Bank belum dipilih')) + ', ' + (data.admin ? rp(data.admin) : tr('gratis'));
     if (k === 'tunai') return rp(saldoTunai());
     if (k === 'bahasa') return data.bahasa === 'en' ? 'English' : 'Indonesia';
-    if (k === 'warna') { var w = Object.keys(WARNA).filter(function (n) { return WARNA[n] === data.warna; })[0]; return w ? tr(w) : tr('Dari gambar'); }
+    if (k === 'tema') return data.tema === 'terang' ? tr('Terang') : data.tema === 'gelap' ? tr('Gelap') : tr('Ikut HP');
+    if (k === 'warna') { if (data.ikutHP && ronaHP() !== null) return tr('Ikut wallpaper'); var w = Object.keys(WARNA).filter(function (n) { return WARNA[n] === data.warna; })[0]; return w ? tr(w) : tr('Dari gambar'); }
     if (k === 'versi') return tr('Cek versi baru');
     return tr('Catatan, anggaran, dan tagihan di HP ini');
   }
@@ -843,10 +849,12 @@
       bank: blokBank,
       bahasa: function () { return [el('p', { kelas: 'kecil', teks: tr('Pilih bahasa tampilan. Catatan, sheet, dan cadanganmu gak berubah.') }),
         el('div', { kelas: 'baris-tb', role: 'radiogroup', 'aria-label': 'Bahasa / Language' }, [['id', 'Indonesia'], ['en', 'English']].map(function (b) { var ini = data.bahasa === b[0]; return tb(b[1], ini ? 'utama' : 'nada', function () { gantiBahasa(b[0]); }, { role: 'radio', 'aria-checked': String(ini), lang: b[0] }, ini ? 'cek' : ''); }))]; },
-      warna: function () { return [el('p', { kelas: 'kecil', teks: tr('Halaman ini gak bisa ngintip wallpaper HP. Pilih warna sendiri, atau ambil dari gambar wallpaper-mu.') }),
-        el('div', { kelas: 'warna', role: 'radiogroup', 'aria-label': tr('Warna') }, Object.keys(WARNA).map(function (n) { var b = el('button', { type: 'button', role: 'radio', 'aria-checked': String(data.warna === WARNA[n]), 'aria-label': tr(n), on: { click: function () { gantiWarna(WARNA[n]); } } }, data.warna === WARNA[n] ? ikon('cek') : ''); b.style.setProperty('--h', WARNA[n]); return b; })),
+      tema: function () { return [el('div', { kelas: 'baris-tb', role: 'radiogroup', 'aria-label': tr('Tema') }, [['', tr('Ikut HP')], ['terang', tr('Terang')], ['gelap', tr('Gelap')]].map(function (b) { var ini = (data.tema || '') === b[0]; return tb(b[1], ini ? 'utama' : 'nada', function () { if (b[0]) data.tema = b[0]; else delete data.tema; simpan(); warnai(); gambar(); var t = document.querySelector('#tema [aria-checked=true]'); if (t) t.focus({ preventScroll: true }); }, { role: 'radio', 'aria-checked': String(ini) }, ini ? 'cek' : ''); }))]; },
+      warna: function () { var bisa = ronaHP() !== null, ikut = bisa && data.ikutHP; return [el('p', { kelas: 'kecil', teks: bisa ? tr('Ikut warna wallpaper HP-mu, atau pilih sendiri.') : tr('Halaman ini gak bisa ngintip wallpaper HP. Pilih warna sendiri, atau ambil dari gambar wallpaper-mu.') }),
+        bisa ? tb(tr('Ikut wallpaper'), (ikut ? 'utama' : 'nada') + ' ikut-hp', function () { gantiWarna('hp'); }, { 'aria-pressed': String(ikut) }, ikut ? 'cek' : 'warna') : '',
+        el('div', { kelas: 'warna', role: 'radiogroup', 'aria-label': tr('Warna') }, Object.keys(WARNA).map(function (n) { var b = el('button', { type: 'button', role: 'radio', 'aria-checked': String(!ikut && data.warna === WARNA[n]), 'aria-label': tr(n), on: { click: function () { gantiWarna(WARNA[n]); } } }, !ikut && data.warna === WARNA[n] ? ikon('cek') : ''); b.style.setProperty('--h', WARNA[n]); return b; })),
         el('label', { kelas: 'tb nada pilih-g' }, ikon('gambar'), el('span', { teks: tr('Ambil dari gambar') }), el('input', { type: 'file', accept: 'image/*', kelas: 'berkas', id: 'wallpaper', on: { change: async function () { var f = this.files[0]; this.value = ''; if (!f) return; try { var m = await Pembaca.muat(f), h = await ronaGambar(m.url); if (m.url.slice(0, 5) === 'blob:') URL.revokeObjectURL(m.url); if (h === null) return roti(tr('Gambarnya hampir hitam putih, pilih yang lebih berwarna.')); gantiWarna(h); } catch (e) { roti(pesanGalat(e)); } } } }))]; },
-      hapus: function () { return [el('p', { kelas: 'kecil', teks: tr('Semua catatan, anggaran, dan tagihan rutin di HP ini dihapus, pengaturan posnya tetep. Simpan cadangan dulu kalau masih perlu.') }), tb(tr('Hapus semua catatan'), 'nada merah', function () { if (!confirm(tr('Hapus {0} catatan, semua anggaran, target, dan tagihan rutin dari HP ini?', data.trx.length))) return; var d0 = data; data = Object.assign(baru(), { warna: d0.warna, bahasa: d0.bahasa, tambahan: d0.tambahan, dibuang: d0.dibuang, getar: d0.getar }); ATUR.forEach(function (k) { data[k] = d0[k]; }); simpan(); gambar(); roti(tr('Semua catatan dihapus.')); })]; }
+      hapus: function () { return [el('p', { kelas: 'kecil', teks: tr('Semua catatan, anggaran, dan tagihan rutin di HP ini dihapus, pengaturan posnya tetep. Simpan cadangan dulu kalau masih perlu.') }), tb(tr('Hapus semua catatan'), 'nada merah', function () { if (!confirm(tr('Hapus {0} catatan, semua anggaran, target, dan tagihan rutin dari HP ini?', data.trx.length))) return; var d0 = data; data = Object.assign(baru(), { warna: d0.warna, ikutHP: d0.ikutHP, bahasa: d0.bahasa, tambahan: d0.tambahan, dibuang: d0.dibuang, getar: d0.getar }); if (d0.tema) data.tema = d0.tema; ATUR.forEach(function (k) { data[k] = d0[k]; }); simpan(); gambar(); roti(tr('Semua catatan dihapus.')); })]; }
     };
     isiSetel = ISI;
     var baris = function (k, judul, f) {
@@ -858,21 +866,25 @@
       NET ? bagian('Google Sheets', [baris('sheet', tr('Sambungan')), baris('salin', tr('Salin manual'))]) : '',
       bagian(tr('Pencatatan'), [baris('pos', tr('Pos'), aturPos), baris('rutin', tr('Pengeluaran rutin'), aturRutin), baris('tunai', tr('Uang tunai'), bukaDompet), baris('bank', tr('Bank dan biaya transfer'))]),
       // Judulnya dua bahasa, biar tetep ketemu kalau bahasa yang kepasang gak dimengerti.
-      bagian(tr('Tampilan'), [baris('bahasa', 'Bahasa / Language'), baris('warna', tr('Warna')),
+      bagian(tr('Tampilan'), [baris('bahasa', 'Bahasa / Language'), baris('tema', tr('Tema')), baris('warna', tr('Warna')),
         navigator.vibrate ? el('div', { id: 'getaran' }, el('label', { kelas: 'setel pilih' }, ikon('getar'), el('span', {}, el('b', { teks: tr('Getaran') }), el('i', { teks: tr('Waktu dipencet, disimpan, atau ada yang salah') })), el('input', { type: 'checkbox', checked: data.getar, on: { change: function () { data.getar = this.checked; simpan(); getar('jadi'); } } }))) : '']),
       bagian(tr('Data dan aplikasi'), [baris('cadangan', tr('Cadangan')), NET ? '' : baris('salin', tr('Salin ke tabel')), baris('versi', tr('Versi {0}', VERSI.replace(/[A-Z][a-z]+/, function (b) { return tr(b); })), window.HP ? function () { HP.rilis(); } : /^https?:$/.test(location.protocol) ? cekVersi : function () {}), baris('hapus', tr('Hapus semua'))]),
       el('p', { kelas: 'kecil kosong', teks: !NET ? tr('Aplikasi ini gak punya izin internet, jadi gak bisa ngirim apa pun. Kalau kamu pencet Cari di Google atau Cek versi baru, yang kebuka browser HP-mu.') : tr('Halaman ini jalan tanpa internet. Screenshot dibaca di HP dan gak disimpan. Yang keluar cuma dua: nama toko kalau kamu pencet Cari di Google, dan baris pengeluaran ke sheet kamu sendiri kalau udah kamu sambungin.') + ' ' + tr('Kalau nyalin teksnya pakai Google Lens, gambarnya bisa kekirim ke Google.') })];
   }
   function gantiBahasa(b) { data.bahasa = b; simpan(); bahasai(); $('roti').hidden = true; gambar(); var t = document.querySelector('#bahasa [aria-checked=true]'); if (t) t.focus({ preventScroll: true }); }
-  function gantiWarna(h) { data.warna = h; simpan(); warnai(); gambar(); }
+  function gantiWarna(h) { if (h === 'hp') data.ikutHP = true; else { data.warna = h; data.ikutHP = false; } simpan(); warnai(); gambar(); }
+  function okl(r, g, b) {
+    var l = function (v) { v /= 255; return v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; r = l(r); g = l(g); b = l(b);
+    var L = Math.cbrt(.4122 * r + .5363 * g + .0515 * b), M = Math.cbrt(.2119 * r + .6807 * g + .1074 * b), S = Math.cbrt(.0883 * r + .2817 * g + .6300 * b), A = 1.978 * L - 2.4286 * M + .4506 * S, B = .0259 * L + .7828 * M - .8087 * S;
+    return { rona: (Math.atan2(B, A) * 180 / Math.PI + 360) % 360, pekat: Math.hypot(A, B) };
+  }
   // Rona paling dominan dari sebuah gambar, dihitung di HP.
   async function ronaGambar(url) {
     var i = new Image(); i.src = url; await i.decode();
     var k = document.createElement('canvas'), n = 64; k.width = k.height = n; var c = k.getContext('2d'); c.drawImage(i, 0, 0, n, n);
-    var d = c.getImageData(0, 0, n, n).data, bak = new Float64Array(36), x, l = function (v) { v /= 255; return v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); };
+    var d = c.getImageData(0, 0, n, n).data, bak = new Float64Array(36), x;
     for (x = 0; x < d.length; x += 4) {
-      var r = l(d[x]), g = l(d[x + 1]), b = l(d[x + 2]), L = Math.cbrt(.4122 * r + .5363 * g + .0515 * b), M = Math.cbrt(.2119 * r + .6807 * g + .1074 * b), S = Math.cbrt(.0883 * r + .2817 * g + .6300 * b);
-      var A = 1.978 * L - 2.4286 * M + .4506 * S, B = .0259 * L + .7828 * M - .8087 * S, cr = Math.hypot(A, B); if (cr > .035) bak[Math.floor(((Math.atan2(B, A) * 180 / Math.PI + 360) % 360) / 10)] += cr;
+      var o = okl(d[x], d[x + 1], d[x + 2]); if (o.pekat > .035) bak[Math.floor(o.rona / 10) % 36] += o.pekat;
     }
     var m = 0; for (x = 0; x < 36; x++) if (bak[x] + (bak[(x + 1) % 36] + bak[(x + 35) % 36]) / 2 > bak[m] + (bak[(m + 1) % 36] + bak[(m + 35) % 36]) / 2) m = x;
     return bak[m] > 2 ? m * 10 + 5 : null;
@@ -1820,22 +1832,32 @@
   pasangAplikasi();
 
   // ---------- Keyboard: tombol di bawah lembar naik ke atasnya, dan menu utama minggir dulu ----------
-  // Selama keyboard-nya naik, bekas halamannya diisi Android pakai background_color di manifest. CSS gak bisa ngatur itu.
+  // Halamannya gak ikut dikecilin: keyboard naik di atasnya, jadi daftar di belakangnya tetep kegambar sampai ketutup. Tinggi keyboard-nya
+  // dikabarin aplikasi Android (papanHP) atau Chrome (virtualKeyboard). Browser lain tetep ngecilin halaman, dan itu dihitung juga.
   (function () {
-    var penuh = 0, lebar = 0, v = window.visualViewport, akar = document.documentElement;
+    var penuh = 0, lebar = 0, v = window.visualViewport, vk = navigator.virtualKeyboard, luar = 0, akar = document.documentElement, dok = $('ketik');
     function ukur() {
       var putar = innerWidth !== lebar; if (putar) { lebar = innerWidth; penuh = 0; } penuh = Math.max(penuh, innerHeight);
-      // Browser yang gak ngecilin halamannya: tinggi keyboard dihitung dari bagian yang masih kelihatan.
-      var tutupan = v && v.scale < 1.05 ? Math.max(0, Math.round(innerHeight - v.height - v.offsetTop)) : 0, a = document.activeElement, f = a && /^(INPUT|TEXTAREA)$/.test(a.tagName);
-      var ngetik = !!f && penuh - innerHeight + tutupan > 140, tadi = akar.classList.contains('ngetik'), baru = ngetik && !tadi, dulu = baru && a === cepat && $('ketik').getBoundingClientRect().bottom;
-      akar.style.setProperty('--papan', (ngetik ? tutupan : 0) + 'px'); akar.classList.toggle('ngetik', ngetik);
+      var tutupan = Math.max(luar, v && v.scale < 1.05 ? Math.max(0, Math.round(innerHeight - v.height - v.offsetTop)) : 0), a = document.activeElement, f = a && /^(INPUT|TEXTAREA)$/.test(a.tagName);
+      var ngetik = !!f && penuh - innerHeight + tutupan > 140, papan = (ngetik ? tutupan : 0) + 'px', tadi = akar.classList.contains('ngetik'), sama = ngetik && a === cepat, dulu = akar.classList.contains('ngetik-cepat');
+      if (tadi === ngetik && dulu === sama && akar.style.getPropertyValue('--papan') === papan) { if (putar) pantau(); return; }
+      var r = sama || dulu ? dok.getBoundingClientRect() : null;
+      akar.style.setProperty('--papan', papan); akar.classList.toggle('ngetik', ngetik); akar.classList.toggle('ngetik-cepat', sama);
       if (tadi && !ngetik && !putar && a === cepat) cepat.blur(); // keyboard-nya ditutup: petunjuknya ikut pergi
-      if (putar) pantau();
-      if (dulu) gerak($('ketik'), [{ transform: 'translateY(' + (dulu - $('ketik').getBoundingClientRect().bottom) + 'px)' }, { transform: 'none' }], 'biasa');
-      if (baru) kelihatan(a);
+      if (putar) pantau(); else if (r && r.width) geserDok(r);
+      if (ngetik && (!tadi || a !== cepat)) kelihatan(a);
+    }
+    // Kolomnya jalan sekali dari tempat lama ke tempat baru, barengan sama keyboard-nya. Patokannya pinggir bawah, soalnya tingginya ikut berubah.
+    function geserDok(r) {
+      dok.getAnimations().forEach(function (x) { x.cancel(); }); var b = dok.getBoundingClientRect(); if (!b.width) return;
+      gerak(dok, [{ transform: 'translate(' + (r.left - b.left) + 'px,' + (r.bottom - b.bottom) + 'px)', width: r.width + 'px' }, { transform: 'none', width: b.width + 'px' }], 'biasa');
     }
     function kelihatan(a) { if (a !== cepat) a.scrollIntoView({ block: 'nearest' }); }
-    document.addEventListener('focusin', function (e) { if (akar.classList.contains('ngetik') && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) kelihatan(e.target); });
+    document.addEventListener('focusin', function (e) { if (akar.classList.contains('ngetik') && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) { ukur(); kelihatan(e.target); } });
+    // Selesai ngetik cepat: kolomnya turun barengan keyboard, gak nunggu kabar kalau keyboard-nya udah ilang.
+    cepat.addEventListener('blur', function () { setTimeout(ukur, 0); });
+    window.papanHP = function (t) { luar = t; ukur(); };
+    if (!window.HP && vk) try { vk.overlaysContent = true; vk.addEventListener('geometrychange', function () { luar = Math.round(vk.boundingRect.height); ukur(); }); } catch (e) {}
     ukur(); addEventListener('resize', ukur); if (v) { v.addEventListener('resize', ukur); v.addEventListener('scroll', ukur); }
   })();
   // ---------- Mulai ----------
@@ -1853,7 +1875,7 @@
     try { var v = await Simpanan.ambil(KUNCI + '-versi'), n = VERSI.split(' ')[0]; if (v && v !== n) roti(tr('Udah update ke versi {0}.', n)); if (v !== n) await Simpanan.taruh(n, KUNCI + '-versi'); } catch (e) {}
     if (window.HP) { window.adaTitipan = ambilTitipan; await ambilTitipan(); if (!lapis.length && !rusak && !data.trx.length && !await Simpanan.ambil(KUNCI + '-tempat')) pilihTempat(); } else ambilBagikan();
     Folder.muat().then(function (r) { if (r) keFolder(); }, function () {});
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) ambilAnggaran(); else jadwalFolder(true); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) { if (data.ikutHP) warnai(); ambilAnggaran(); } else jadwalFolder(true); });
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', warnai);
   })();
 })();

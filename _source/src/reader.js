@@ -124,9 +124,11 @@ var Pembaca = (function () {
       var kt = await potret(k, 900, 6), mutu = k.mutu ? k.mutu.m : [];
       // Hampir gak ada yang kebaca: gambarnya dijernihin dulu, dan cara yang paling manjur dipakai seterusnya.
       if (jelas(kt) < 12) { lihat({ apa: 'jernih', mutu: mutu }); for (var o = 0; o < 2; o++) { var kj = Object.assign({}, k, { olah: [[1, 0], [1, 8]][o] }), kh = await potret(kj, 900, 6); if (jelas(kh) > jelas(kt) + 2) { kt = kh; k = kj; } } }
-      for (var p = 1; p < 4 && jelas(kt) < 6; p++) { // fotonya rebah atau kebalik
-        var r = Object.assign({}, k, p < 3 ? { w: k.h, h: k.w, sudut: k.sudut + (p === 1 ? 1 : -1) * Math.PI / 2 } : { sudut: k.sudut + Math.PI }, { olah: k.olah || [1, 0] });
-        var kr = await potret(r, 900, 6); if (jelas(kr) >= 6) { kt = kr; k = r; }
+      if (jelas(kt) < 6) { // fotonya rebah atau kebalik. Tulisan terbalik kadang tetep "kebaca", jadi semua arah dicoba terus dipilih yang paling jelas.
+        var asal = k; for (var p = 1; p < 4 && (p < 3 || jelas(kt) < 12); p++) {
+          var r = Object.assign({}, asal, p < 3 ? { w: asal.h, h: asal.w, sudut: asal.sudut + (p === 1 ? 1 : -1) * Math.PI / 2 } : { sudut: asal.sudut + Math.PI }, { olah: asal.olah || [1, 0] });
+          var kr = await potret(r, 900, 6); if (jelas(kr) >= 6 && jelas(kr) > jelas(kt)) { kt = kr; k = r; }
+        }
       }
       if (jelas(kt) < 4) { sebab = sebab.concat(mutu); continue; }
       baca.push(kt); maju(1);
@@ -136,7 +138,7 @@ var Pembaca = (function () {
       var pasang = function (kata) { kata.forEach(function (q) { var y = rapi.h / 2 + ((q.asal[1] - k.y) * Math.cos(k.sudut) - (q.asal[0] - k.x) * Math.sin(k.sudut)) * gs, t = q.asal[2] * gs; q.ya = y - t; q.yz = y + t; }); return kata; };
       pasang(kt); lihat({ apa: 'lurus', no: i, foto: rapi, kertas: k, w: W, h: H });
       var ulang = [1080, 740, 1240], u;
-      for (var n = 0; n < ulang.length; n++) { u = Urai.gabungKasir(baca); if (baca.length > 1 && u && u.mantap) break; kt = pasang(await potret(k, ulang[n], n === 1 ? 11 : 6)); baca.push(kt); if (!n) lihat({ apa: 'kata', w: kv.width, h: kv.height, kata: kt.filter(function (q) { return q.c > 40 && /[A-Za-z0-9]{2}/.test(q.t); }) }); maju(Math.min(3, n + 2)); }
+      for (var n = 0; n < ulang.length; n++) { u = Urai.gabungKasir(baca); if (baca.length > 1 && u && u.mantap) break; kt = pasang(await potret(k.olah ? Object.assign({}, k, { olah: [[1, 8], [1, 0], [0, 0]][n] }) : k, ulang[n], n === 1 ? 11 : 6)); baca.push(kt); if (!n) lihat({ apa: 'kata', w: kv.width, h: kv.height, kata: kt.filter(function (q) { return q.c > 40 && /[A-Za-z0-9]{2}/.test(q.t); }) }); maju(Math.min(3, n + 2)); }
       u = Urai.gabungKasir(baca);
       // Belum meyakinkan: mungkin kertasnya kepotong bayangan. Fotonya dibaca utuh juga, terus ikut diadu.
       if (kertas.length === 1 && (!u || !u.tanggal || u.yakin < 80)) {

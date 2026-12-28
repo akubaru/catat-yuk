@@ -83,7 +83,7 @@ nav{width:var(--deret);height:var(--dok);touch-action:none;user-select:none;-web
 .ketik.isi .kirim{scale:1;visibility:visible}
 .bisik{flex:0 0 100%;display:grid;grid-template-rows:0fr;opacity:0}
 .bisik p{overflow:hidden;min-height:0;padding:0 12px}
-.ngetik .ketik:not(.isi):has(textarea:focus) .bisik{grid-template-rows:1fr;opacity:1}
+.ngetik-cepat .ketik:not(.isi) .bisik{grid-template-rows:1fr;opacity:1}
 nav button{flex:1 1 0;min-width:0;min-height:48px;overflow:hidden;border:0;background:none;font-weight:600;font-size:var(--tulis-1);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;border-radius:var(--sudut-4);padding:0}
 nav span{line-height:18px;height:18px}
 .ciut nav button:not([aria-current]){flex-grow:0;opacity:0;visibility:hidden}
@@ -99,8 +99,9 @@ nav button[aria-current=page]{color:var(--utama-t)}
 nav[data-di="1"] .pil{transform:translateX(100%)}
 nav[data-di="2"] .pil{transform:translateX(200%)}
 .ciut nav .pil{width:calc(100% - 12px);transform:none}
-.ngetik nav,.ngetik .ketik{display:none}
-.ngetik .ketik:focus-within{display:flex;width:var(--deret);translate:none;bottom:calc(10px + var(--papan,0px))}
+.ngetik nav{visibility:hidden;opacity:0}
+.ngetik:not(.ngetik-cepat) .ketik{display:none}
+.ngetik-cepat .ketik{width:var(--deret);translate:none;bottom:calc(10px + var(--papan,0px))}
 /* Tombol silangnya pas di atas tombol tambah. */
 .menu{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:8px;overflow-y:auto;padding:16px 16px calc(var(--alas) + var(--geser-y) + 6px) calc(var(--tepi) + var(--geser-x) + 6px);background:color-mix(in oklch,var(--latar) 88%,transparent)}
 .menu .tb{flex:none;min-height:60px}
@@ -263,12 +264,14 @@ textarea.kotak{min-height:160px;resize:vertical;margin:12px 0}
 .lipat{display:flow-root}
 .gerak{overflow:clip}
 .warna{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.ikut-hp{margin-bottom:12px}
 .warna button{width:48px;height:48px;border:0;border-radius:var(--sudut-4);background:oklch(.6 .13 var(--h));color:#fff;display:grid;place-items:center;padding:0}
 .warna button[aria-checked=true]{border-radius:var(--sudut-2);outline:3px solid var(--tinta);outline-offset:2px}
 summary{min-height:48px;display:flex;align-items:center;color:var(--utama);font-weight:600;cursor:pointer}
 .roti{position:fixed;left:16px;right:16px;bottom:calc(var(--alas) + var(--geser-y) + 72px);max-width:568px;margin:0 auto;background:var(--tinta);color:var(--latar);border-radius:var(--sudut-4);padding:10px 12px 10px 20px;min-height:56px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:20}
 body:has(.lembar:not([hidden])) .roti{bottom:calc(104px + env(safe-area-inset-bottom) + var(--papan,0px))}
-.ngetik body:has(#cepat:focus) .roti{bottom:calc(82px + var(--papan,0px))}
+.ngetik-cepat .roti{bottom:calc(82px + var(--papan,0px))}
+.ngetik-cepat body:has(.ketik:not(.isi)) .roti{bottom:calc(124px + var(--papan,0px))}
 .roti .tb{min-height:40px;padding:4px 14px;background:none;color:inherit;text-decoration:underline}
 .lihat{position:fixed;inset:0;z-index:15;background:#000}
 .lihat-g{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;padding:16px 0 120px;touch-action:pan-x pan-y}
@@ -302,8 +305,10 @@ body:has(.lembar:not([hidden])) .roti{bottom:calc(104px + env(safe-area-inset-bo
 .tarik .pil{transition:width var(--lama-biasa) var(--pegas-biasa),background-color var(--lama-efek)}
 .badan button{transition:flex-grow var(--lama-biasa) var(--pegas-biasa),opacity var(--lama-efek),visibility var(--lama-efek),color var(--lama-efek)}
 .ketik{transition:width var(--lama-biasa) var(--pegas-biasa),translate var(--lama-biasa) var(--pegas-biasa)}
-.ngetik .ketik{transition:none}
-.roti{transition:bottom var(--lama-biasa) var(--pegas-biasa)}
+/* Perpindahannya digerakin geserDok() di app.js, dua arah. */
+.ketik:focus-within,.ngetik .ketik{transition:none}
+nav{transition:opacity var(--lama-efek),visibility var(--lama-efek)}
+.roti,.kaki{transition:bottom var(--lama-biasa) var(--pegas-biasa)}
 nav button{transition:flex-grow var(--lama-biasa) var(--pegas-biasa),opacity var(--lama-efek),visibility var(--lama-efek)}
 nav span{transition:height var(--lama-biasa) var(--pegas-biasa),opacity var(--lama-efek)}
 .kirim{transition:scale var(--lama-cepat) var(--pegas-cepat),visibility var(--lama-efek),transform var(--lama-cepat) var(--pegas-cepat)}

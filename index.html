@@ -3,13 +3,13 @@
 <html lang="id" translate="no">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5I4vAt2uNxbI3SS/Qc0pDU76loktaJzcQBPCVF1j9Gk=' 'sha256-GR6jQcE8Hc8/R9Sk6MVNq73F3wacWzU4dWfSl6GK59M=' 'sha256-PpmByxfg6Mpj1v3SIZPL5uIPFjGX4Iq4T9xGF38mNE0=' 'sha256-SRhWV7sTQIwBBSusQ/1I5BUAliHhwZxDgZwxa+2JH8k=' 'wasm-unsafe-eval'; worker-src blob: 'self'; manifest-src 'self'; style-src 'sha256-YZ5hHnhXPjsaj1a6C+PNXzNPf+Tncsg5+vXASF7Z6Xk='; img-src blob: data: 'self'; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5I4vAt2uNxbI3SS/Qc0pDU76loktaJzcQBPCVF1j9Gk=' 'sha256-GR6jQcE8Hc8/R9Sk6MVNq73F3wacWzU4dWfSl6GK59M=' 'sha256-yUxWlrDTRAUq7PdQWGKjDHclOMvc7JZ3Nh2hqQWenls=' 'sha256-SRhWV7sTQIwBBSusQ/1I5BUAliHhwZxDgZwxa+2JH8k=' 'wasm-unsafe-eval'; worker-src blob: 'self'; manifest-src 'self'; style-src 'sha256-4ZVS/VNS6meDXwvpo1udKr4lb6Smdpu0p0spm3NYjog='; img-src blob: data: 'self'; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="google" content="notranslate">
 <meta name="theme-color" content="#eef3f1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<meta name="rilis" content="26f484f76e48">
+<meta name="rilis" content="8ab054bf87d9">
 <title>Catat Yuk</title>
 <script>try{var t=localStorage.getItem('catat-tema');if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
 <style>:root{color-scheme:light dark;--h:165;--pegas-cepat:linear(0,0.038,0.133,0.262,0.405,0.549,0.682,0.799,0.895,0.971,1.026,1.063,1.085,1.094,1.094,1.087,1.076,1.063,1.049,1.036,1.024,1.014,1.006,1,0.995,0.993,0.991,0.991,0.991,0.992,0.993,0.995,1);--lama-cepat:330ms;--pegas-biasa:linear(0,0.025,0.087,0.173,0.27,0.37,0.469,0.56,0.644,0.718,0.781,0.835,0.879,0.915,0.944,0.966,0.983,0.995,1.004,1.009,1.013,1.015,1.015,1.015,1.014,1.013,1.011,1.01,1.008,1.007,1.005,1.004,1);--lama-biasa:390ms;--pegas-pelan:linear(0,0.023,0.082,0.165,0.261,0.364,0.466,0.564,0.655,0.735,0.806,0.866,0.915,0.955,0.986,1.009,1.025,1.036,1.043,1.046,1.046,1.044,1.04,1.036,1.032,1.027,1.022,1.018,1.014,1.011,1.008,1.005,1);--lama-pelan:510ms;--pegas-efek:linear(0,0.026,0.09,0.173,0.264,0.355,0.442,0.522,0.594,0.657,0.713,0.76,0.801,0.835,0.864,0.888,0.908,0.925,0.939,0.95,0.96,0.967,0.973,0.979,0.983,0.986,0.989,0.991,0.993,0.994,0.995,0.996,1);--lama-efek:200ms;
@@ -180,7 +180,7 @@ section>.kartu:last-child,.isi-b>.kartu:last-child,.lembar-isi>.kartu{border-bot
 .kartu.ringkas>.isian label:not(.l-pos){display:none}
 .kartu.ringkas.lewat>.isian{display:none}
 .potong{display:block;border:0;padding:0;position:relative;overflow:hidden;border-radius:var(--sudut-2);background:var(--isian);margin-bottom:8px;width:100%;cursor:zoom-in}
-.potong img{position:absolute;left:0;width:100%;max-width:none}
+.potong img{position:absolute;left:0;top:0;width:100%;max-width:none}
 .pratinjau{height:200px}
 .kepala{display:grid;grid-template-columns:40px minmax(0,1fr) auto;column-gap:12px;align-items:center;width:100%;min-height:48px;padding:0;border:0;background:none;color:inherit;text-align:left;cursor:pointer;border-radius:var(--sudut-2)}
 .kepala .lambang-k{grid-row:1/3}
@@ -206,7 +206,8 @@ button.judul-b{min-height:48px;cursor:pointer;border-radius:var(--sudut-2)}
 .banyak .ringkas:not(.tahan)>:is(.bawah,.potong,.rinci,.isian,.jodoh,.tanya){display:none}
 .banyak .ringkas.lewat:not(.tahan)>.tanda{display:none}
 .banyak .tahan>.bawah{display:none}
-.banyak .ringkas.perlu-pos:not(.tahan)>.isian,.banyak .ringkas.perlu-dobel>.jodoh,.banyak .ringkas.perlu-tunai>.tanya,.banyak .ringkas.perlu-ragu>.potong{display:block}
+.banyak .ringkas.perlu-pos:not(.tahan)>.isian,.banyak .ringkas.perlu-dobel>.jodoh,.banyak .ringkas.perlu-tunai>.tanya,.banyak .ringkas:is(.perlu-pos,.perlu-dobel,.perlu-ragu,.perlu-tunai)>.potong{display:block}
+.banyak .ringkas>.potong{max-height:150px;margin-top:10px;box-shadow:0 0 0 1px var(--garis)}
 .banyak .ringkas.perlu-ragu>.tanya-r{display:flex}
 .banyak .ringkas.perlu-pos:not(.tahan):not(.pilih-lain)>.isian>.l-pos,.banyak .ringkas.perlu-pos:not(.tahan)>.isian>.bayar-t,.ringkas.perlu-pos:not(.pilih-lain) .cari-g,.pilih-lain .cip .lain{display:none}
 .cip>p{margin:0;font-size:var(--tulis-2);color:var(--tinta)}
@@ -1227,7 +1228,7 @@ var Bahasa = {
     // Cek hasil
     'Isi sekaligus': 'Fill all', 'Isi semua yang belum ada pos': 'Fill all without a category', '{0} baris diisi {1}.': '{0} {0:row|rows} set to {1}.', 'Pilih catatan dulu': 'Choose entries first', '{0} belum ketebak posnya': '{0} without a category',
     'Biaya transfer ini udah pernah dicatat, jadi gak dicentang.': 'This transfer fee is already logged, so it isn\'t ticked.', 'Transfernya udah pernah dicatat, jadi biayanya gak dicentang. Centang kalau biayanya belum.': 'The transfer is already logged, so the fee isn\'t ticked. Tick it if the fee isn\'t logged yet.', 'Tanggal itu udah ada {0} biaya admin yang dicatat. Centang kalau ini transfer yang beda.': '{0} admin {0:fee is|fees are} already logged on that date. Tick it if this is a different transfer.', 'bank {0}': '{0}', 'bank lain': 'another bank', 'Otomatis, soalnya transfernya ke {0}. Kalau gratis lepas centangnya, kalau beda pencet Ubah.': 'Added automatically because the transfer went to {0}. Untick it if it was free, or tap Edit if the fee differs.', 'Tanggal itu udah ada {0} biaya admin yang dicatat.': '{0} admin {0:fee is|fees are} already logged on that date.',
-    'Kayaknya uang masuk, jadi gak dicentang. Centang kalau ternyata pengeluaran.': 'Looks like incoming money, so it isn\'t ticked. Tick it if it was spending.', 'Uang masuk, jadi gak dicentang.': 'Incoming money, so it isn\'t ticked.', 'Statusnya bukan berhasil, jadi gak dicentang.': 'The status isn\'t successful, so it isn\'t ticked.', 'Isi saldo. Kalau belanjanya nanti kamu catat satu-satu, lepas centangnya biar gak dobel.': 'Top-up. If you log the purchases one by one later, untick this to avoid counting twice.', 'Dulu kamu tandain bukan pengeluaran. Kalau ini nabung, centang terus pilih tabungannya.': 'You marked this as not spending before. If it\'s savings, tick it and choose where it goes.', 'Udah pernah dicatat, jadi gak dicentang.': 'Already logged, so it isn\'t ticked.', 'Sama kayak di gambar {0}, jadi gak dicentang.': 'Same as in image {0}, so it isn\'t ticked.', 'Tanggalnya gak kebaca, diisi hari ini.': 'Couldn\'t read the date, set to today.', 'Angkanya kurang jelas, cocokin sama gambar.': 'The amount isn\'t clear, compare it with the image.', 'Masih diproses bank, jumlahnya bisa berubah.': 'Still being processed by the bank, the amount may change.',
+    'Kayaknya uang masuk, jadi gak dicentang. Centang kalau ternyata pengeluaran.': 'Looks like incoming money, so it isn\'t ticked. Tick it if it was spending.', 'Uang masuk, jadi gak dicentang.': 'Incoming money, so it isn\'t ticked.', 'Statusnya bukan berhasil, jadi gak dicentang.': 'The status isn\'t successful, so it isn\'t ticked.', 'Isi saldo. Kalau belanjanya nanti kamu catat satu-satu, yang ini jangan dicatat biar gak dobel.': 'A top-up. If you will log the purchases one by one, leave this one out so nothing counts twice.', 'Dulu kamu tandain bukan pengeluaran. Kalau ini nabung, centang terus pilih tabungannya.': 'You marked this as not spending before. If it\'s savings, tick it and choose where it goes.', 'Udah pernah dicatat, jadi gak dicentang.': 'Already logged, so it isn\'t ticked.', 'Sama kayak di gambar {0}, jadi gak dicentang.': 'Same as in image {0}, so it isn\'t ticked.', 'Tanggalnya gak kebaca, diisi hari ini.': 'Couldn\'t read the date, set to today.', 'Angkanya kurang jelas, cocokin sama gambar.': 'The amount isn\'t clear, compare it with the image.', 'Masih diproses bank, jumlahnya bisa berubah.': 'Still being processed by the bank, the amount may change.',
     'Catatan baru': 'New entry', 'Transfer ke bank lain?': 'Transfer to another bank?', 'Tambah biaya admin {0}': 'Add {0} admin fee', 'Biaya admin ditambahin jadi baris sendiri.': 'Admin fee added as its own row.', 'Ada biaya {0}, belum dihitung.': 'There\'s a {0} fee, not counted yet.', 'Tambahin': 'Add it',
     'tebakan, cek lagi': 'a guess, please check', 'kayak sebelumnya': 'same as before', 'ikut pilihanmu': 'follows your choice', 'Kayaknya nabung. Ke mana?': 'Looks like savings. Where to?', 'Bukan pengeluaran': 'Not spending', 'Cari di Google': 'Search Google', '{0} baris lain dengan nama sama ikut diisi.': '{0} other {0:row|rows} with the same name filled in too.', 'Gak dihitung, lain kali juga.': 'Not counted, now and next time.',
     'Cara baca gambar {0}': 'How to read image {0}', 'Daftar mutasi': 'Statement list', 'Satu struk': 'Single receipt', 'Gambar {0}': 'Image {0}', 'Gak ada nominal yang kebaca di gambar ini. Coba ganti cara bacanya di atas, atau isi manual lewat tombol di bawah.': 'No amounts found in this image. Try another reading mode above, or enter it manually with the button below.',
@@ -2174,12 +2175,18 @@ var Urai = (function () {
     var KEPALA = /^\W*(aktivitas|transaksi|lainnya|transaksi\W+lainnya|jan(uari)?|feb(ruari)?|mar(et)?|apr(il)?|mei|jun[i]?|jul[i]?|agustus|september|oktober|november|desember)(\s+20\d\d)?\W*$/i;
     var STATUS = /^\W*(berhasil|sukses|gagal|ditolak|dibatalkan|batal|kedaluwarsa|kadaluarsa|pending|(dalam|sedang)\s*(di)?proses|diproses|menunggu.*)\W*$/i;
     var idx = ada.map(function (r) { return brs.indexOf(r); }), awal = idx.map(function (i) { var r = brs[i], a = brs[i - 1]; return a && !a.uang.length && !KEPALA.test(a.s) && !STATUS.test(a.s) && Math.abs(a.k[0].x0 - r.k[0].x0) < lebar * 0.05 && r.y0 - a.y1 < (r.y1 - r.y0) * 2 ? i - 1 : i; });
+    // Nama panjang turun jadi dua atau tiga baris: baris di atasnya ikut, selama serapat baris sebelahnya dan bukan punya transaksi sebelumnya.
+    awal = awal.map(function (a, n) {
+      if (a === idx[n]) return a; var batas = n ? idx[n - 1] : -1, t = brs[a].y1 - brs[a].y0;
+      for (var j = a - 1, s = 0; j > batas && s < 2; j--, s++) { var q = brs[j], w = brs[j + 1]; if (q.uang.length || KEPALA.test(q.s) || STATUS.test(q.s) || Math.abs(q.k[0].x0 - w.k[0].x0) > lebar * 0.02 || w.y0 - q.y1 > t * 1.4 || Math.abs(q.y1 - q.y0 - t) > t * 0.5) break; a = j; }
+      return a;
+    });
     return ada.map(function (r, n) {
       var i = idx[n], u = r.uang.filter(function (x) { return x.rp; })[0] || r.uang[0], kt = kotak(r, u), a = awal[n], b = n + 1 < awal.length ? awal[n + 1] : brs.length;
       var bawah = brs.slice(i + 1, b).filter(function (q) { return q.y0 - r.y1 < (r.y1 - r.y0) * 8; }), st = bawah.filter(function (q) { return STATUS.test(q.s); })[0], jenisnya = bawah.filter(function (q) { return q !== st; }).map(function (q) { return q.s; }).join(' ');
       var y0 = brs[a].y0, y1 = bawah.length ? bawah[bawah.length - 1].y1 : r.y1, d = tg.filter(function (x) { return x.y0 < y1 + 40 && x.y1 > y0 && Math.abs((x.y0 + x.y1) / 2 - (r.y0 + r.y1) / 2) < (r.y1 - r.y0) * 5; }).sort(function (p, q) { return Math.abs(p.y0 - r.y0) - Math.abs(q.y0 - r.y0); })[0];
       var tf = /\b(transfer|trf)\b/i.test(jenisnya) || RE_KE.test(jenisnya), masuk = u.arah === 'masuk' || hijau(kt) || /\b(dari|diterima|masuk|refund|cashback)\b/i.test(jenisnya);
-      return catatBank({ nama: a === i ? '' : bersihNama(brs[a].s), tanggal: d ? d.t : '', jumlah: u.n, masuk: masuk, yakin: kt ? kt.c : 90, y0: y0, y1: Math.max(y1, d ? d.y1 : 0), tunda: !!st && /pending|proses|menunggu/i.test(st.s), gagal: !!st && /gagal|tolak|batal|luwarsa|luarsa/i.test(st.s), transfer: tf, isi: /\btop\s?-?up\b|\bisi saldo\b/i.test(jenisnya) }, bankTujuan(jenisnya));
+      return catatBank({ nama: a === i ? '' : bersihNama(brs.slice(a, i).map(function (q) { return q.s; }).join(' ')), tanggal: d ? d.t : '', jumlah: u.n, masuk: masuk, yakin: kt ? kt.c : 90, y0: y0, y1: Math.max(y1, d ? d.y1 : 0), tunda: !!st && /pending|proses|menunggu/i.test(st.s), gagal: !!st && /gagal|tolak|batal|luwarsa|luarsa/i.test(st.s), transfer: tf, isi: /\btop\s?-?up\b|\bisi saldo\b/i.test(jenisnya) || (a !== i && /virtual\s*account/i.test(jenisnya) && /^\W*(ovo|go-?\s?pay|dana|shopee\s?pay|link\s?aja|i\.?saku|astrapay)\b/i.test(brs[a].s)) }, bankTujuan(jenisnya));
     });
   }
 
@@ -2467,7 +2474,7 @@ var Panduan = (function () {
   var POS = ['Sewa', 'Uang istri', 'Orang tua', 'Cicilan utang', 'BPJS', 'Internet', 'Listrik', 'Air', 'YouTube Premium', 'Dapur & makan', 'Kebutuhan bayi', 'Transportasi', 'Kebutuhan rumah', 'Laundry', 'Jasa bersih-bersih', 'Hiburan & pribadi'];
   var TABUNGAN = ['Dana darurat', 'Tabungan anak', 'Dana tahunan'];
   var BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'], HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-  var VERSI = '1.47 (28 Des 2026)';
+  var VERSI = '1.48 (28 Des 2026)';
   var KUNCI = 'catatan-pengeluaran-v1', TANPA = 'Belum ada pos', WARNA = { Hijau: 165, Biru: 255, Ungu: 300, Merah: 20, Kuning: 85, Laut: 210 };
   var $ = function (id) { return document.getElementById(id); };
   var berkas = $('berkas'), berkas2 = $('berkas2'), kamera = $('kamera');
@@ -3756,6 +3763,7 @@ var Panduan = (function () {
   function tebakan(t) {
     if (Urai.tunai(t.nama)) return { pos: '', dari: '' };
     var o = { ingat: data.ingat, transfer: t.transfer }, g = Tebak.tebak(t.nama, o); if (g.dari !== 'ingat' && t.berita) { var b = Tebak.tebak(t.berita, { transfer: true }); if (b.nabung || nabung(b.pos)) g = b; }
+    if (t.isi && t.transfer && g.dari !== 'ingat') return { pos: '', dari: '' }; // isi saldo: belum ketauan nanti dipakai buat apa
     if (t.toko && semuaPos().indexOf(g.pos) < 0) g = Tebak.tebak(t.toko, o); // barangnya gak dikenal: ditebak dari tokonya
     return semuaPos().indexOf(g.pos) >= 0 ? g : { pos: '', dari: '', nabung: g.nabung };
   }
@@ -4146,7 +4154,7 @@ var Panduan = (function () {
       t.pos = g0.pos; if (x.berita || x.toko) t.cat = x.berita || x.toko;
       if (x.masuk) tanda.push(x.ragu ? tr('Kayaknya uang masuk, jadi gak dicentang. Centang kalau ternyata pengeluaran.') : tr('Uang masuk, jadi gak dicentang.'));
       if (x.gagal) { ikut = false; alasan = tr('Bukan berhasil'); tanda.push(tr('Statusnya bukan berhasil, jadi gak dicentang.')); }
-      if (x.isi && !x.masuk) tanda.push(tr('Isi saldo. Kalau belanjanya nanti kamu catat satu-satu, lepas centangnya biar gak dobel.'));
+      if (x.isi && !x.masuk) tanda.push(tr('Isi saldo. Kalau belanjanya nanti kamu catat satu-satu, yang ini jangan dicatat biar gak dobel.'));
       if (abai && ikut) { ikut = false; alasan = tr('Bukan pengeluaran'); tanda.push(tr('Dulu kamu tandain bukan pengeluaran. Kalau ini nabung, centang terus pilih tabungannya.')); }
       if (x.ketAdmin) tanda.push(x.ketAdmin); if (x.lepas) ikut = false;
       var ditarik = !x.manual && !x.masuk && !x.gagal && !x.transfer && Urai.tunai(x.nama), dulu = ditarik && cariTunai(t.tgl, t.jml), pas = null, lawan = null, sasaran = null, ajak = '', duga = null, sama0 = null, tanyaD = false, bank = !g.ketik && !x.manual && !x.struk && !x.tarikan;
@@ -4201,7 +4209,7 @@ var Panduan = (function () {
       var gb = x.foto || g; // struk: yang ditunjukin kertasnya aja, udah lurus
       if (gb.url && gb.w && x.y1 > x.y0) {
         var a = Math.max(0, x.y0 - 14), z = Math.min(gb.h, x.y1 + 14), im = el('img', { src: gb.url, alt: tr('Potongan screenshot') });
-        pot = el('button', { type: 'button', kelas: 'potong', 'aria-label': tr('Buka gambar'), on: { click: function () { lihat(gb.url, [a / gb.h, z / gb.h], pot); } } }, im); pot.style.aspectRatio = gb.w + ' / ' + (z - a); im.style.top = -(a / (z - a) * 100) + '%';
+        pot = el('button', { type: 'button', kelas: 'potong', 'aria-label': tr('Buka gambar'), on: { click: function () { lihat(gb.url, [a / gb.h, z / gb.h], pot); } } }, im); pot.style.aspectRatio = gb.w + ' / ' + (z - a); im.style.transform = 'translateY(' + -(a / gb.h * 100) + '%)';
       }
       k.el = el('div', { kelas: 'kartu' + (ikut ? '' : ' lewat') + (x.manual ? ' manual' : ' ringkas') }, x.manual ? manual ? '' : el('label', { kelas: 'pilih' }, k.cek, judul, uang) : [k.kepala, el('div', { kelas: 'bawah' }, ubah), pot, el('label', { kelas: 'pilih' }, k.cek, el('span', { teks: tr('Catat transaksi ini') }))], tanda.map(function (s) { return el('p', { kelas: 'tanda', teks: s }); }), x.mutu && !manual ? saranFoto(x.mutu, function () { return ulangi(g); }) : '', f.kotak, k.rinci ? k.rinci.el : '');
       if (ajak) tanyaJodoh(k, ajak); if (x.manual) jagaDuga(k);

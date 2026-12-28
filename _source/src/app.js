@@ -1603,11 +1603,11 @@
   }
   // Kayaknya udah dicatat: jumlahnya sama, tanggalnya hari itu atau selisih sehari. bank: barisnya dari mutasi. kontan: dibayar tunai.
   // Yang selisih sehari gak ditanya kalau dua-duanya dari mutasi, atau memang belanja rutin (nama dan jumlah yang sama di dua hari atau lebih).
-  function cariDuga(x, bank, kontan, struk) {
+  function cariDuga(x, bank, kontan, struk, dipakai) { // dipakai: catatan yang udah ketemu pasangannya di baris lain
     if (!(x.jml > 0) || !x.tgl) return null;
     var rutin = function (d) { var h = {}; data.trx.forEach(function (t) { if (t.jml === d.jml && mirip(t.nama, d.nama)) h[t.tgl] = 1; }); return Object.keys(h).length > 1; };
     return data.trx.filter(function (d) {
-      if (d.jml !== x.jml || Urai.tunai(d.nama) || (bank && (d.dompet || d.struk)) || (kontan && d.bank)) return false;
+      if (d.jml !== x.jml || (dipakai && dipakai.indexOf(d) >= 0) || Urai.tunai(d.nama) || (bank && (d.dompet || d.struk)) || (kontan && d.bank)) return false;
       // Dua-duanya ditulis sendiri: namanya harus mirip juga. Nama di bank dan di struk sering beda, jadi gak dipakai.
       if (!bank && !struk && !d.bank && typeof d.struk !== 'string' && !mirip(d.nama, x.nama)) return false;
       var n = Math.abs(bedaHari(d.tgl, x.tgl)); return !n || (n === 1 && !(bank && d.bank) && !rutin(d));
@@ -1685,7 +1685,7 @@
       if (x.isi && !x.masuk) tanda.push(tr('Isi saldo. Kalau belanjanya nanti kamu catat satu-satu, lepas centangnya biar gak dobel.'));
       if (abai && ikut) { ikut = false; alasan = tr('Bukan pengeluaran'); tanda.push(tr('Dulu kamu tandain bukan pengeluaran. Kalau ini nabung, centang terus pilih tabungannya.')); }
       if (x.ketAdmin) tanda.push(x.ketAdmin); if (x.lepas) ikut = false;
-      var ditarik = !x.manual && !x.masuk && !x.gagal && !x.transfer && Urai.tunai(x.nama), dulu = ditarik && cariTunai(t.tgl, t.jml), pas = null, lawan = null, sasaran = null, ajak = '', duga = null, tanyaD = false, bank = !g.ketik && !x.manual && !x.struk && !x.tarikan;
+      var ditarik = !x.manual && !x.masuk && !x.gagal && !x.transfer && Urai.tunai(x.nama), dulu = ditarik && cariTunai(t.tgl, t.jml), pas = null, lawan = null, sasaran = null, ajak = '', duga = null, sama0 = null, tanyaD = false, bank = !g.ketik && !x.manual && !x.struk && !x.tarikan;
       if (dulu && ikut) { ikut = false; alasan = tr('Udah pernah dicatat'); tanda.push(tr(CARA_TUNAI[dulu.cara])); }
       if (!x.manual && !x.admin) {
         var bisa = ikut && x.tanggal && !ditarik && !(x.yakin < 80), kerabat = function (k) { return k.x.tanggal && !k.jodoh && k.cek.checked && !k.x.masuk && !k.tunai && k.x.jumlah === x.jumlah; };
@@ -1704,9 +1704,9 @@
         if (lawan) lawan.jodoh = true; if ((pas || lawan) && !tanyaD) alasan = tr('Cocok sama "{0}"', (pas || lawan.x).nama || tr('Tanpa keterangan'));
         var kem = pas || lawan ? [] : data.trx.filter(function (d) { return d.tgl === t.tgl && d.jml === t.jml && !kartu.some(function (k) { return k.g === g && k.struk === d; }); }), sama = kem.filter(function (d) { return mirip(d.nama, t.nama) || (x.toko && typeof d.struk === 'string' && (mirip(d.cat || '-', x.toko) || barangSama(d.brg, x.barang))); })[0] || (bank && !pas && !lawan && data.trx.filter(function (d) { return d.struk && d.jml === t.jml && Math.abs(bedaHari(d.tgl, t.tgl)) < 2 && mirip(d.struk, x.nama || '-') && !kartu.some(function (k) { return k.struk === d; }); })[0]) || null;
         var lain = pas || lawan ? [] : kartu.filter(function (k) { return k.g !== g && k.x.jumlah === x.jumlah && (k.x.tanggal || hari) === t.tgl; }), samaL = lain.filter(function (k) { return mirip(k.x.nama, x.nama) || (x.toko && k.x.toko === x.toko); })[0];
-        if (sama || samaL) { if (ikut) tanda.push(sama ? tr('Udah pernah dicatat, jadi gak dicentang.') : tr('Sama kayak di gambar {0}, jadi gak dicentang.', samaL.g.no)); ikut = false; kembar = true; alasan = sama ? tr('Udah pernah dicatat') : tr('Sama kayak di gambar {0}', samaL.g.no); }
+        if (sama || samaL) { if (ikut) tanda.push(sama ? tr('Udah pernah dicatat, jadi gak dicentang.') : tr('Sama kayak di gambar {0}, jadi gak dicentang.', samaL.g.no)); ikut = false; kembar = true; sama0 = sama; alasan = sama ? tr('Udah pernah dicatat') : tr('Sama kayak di gambar {0}', samaL.g.no); }
         else if (ikut && !pas && !lawan && !tanyaD && !ditarik) {
-          duga = cariDuga(t, bank, !!x.kontan || t.dompet, !!x.struk); if (duga && !g.ketik) sasaran = duga;
+          duga = cariDuga(t, bank, !!x.kontan || t.dompet, !!x.struk, kartu.map(function (k) { return k.struk || k.pas || k.sama; })); if (duga && !g.ketik) sasaran = duga;
           if (!duga) { var ls = lain.filter(function (k) { return k.cek.checked; })[0]; if (ls) duga = { id: '', nama: ls.x.nama, jml: t.jml, tgl: t.tgl }; }
           if (duga) { tanyaD = true; ajak = kalimatDuga(duga); }
         }
@@ -1714,7 +1714,7 @@
         if (x.yakin < 80) tanda.push(tr('Angkanya kurang jelas, cocokin sama gambar.'));
         if (x.tunda) tanda.push(tr('Masih diproses bank, jumlahnya bisa berubah.'));
       }
-      var f = isian(t), k = { x: x, g: g, f: f, dari: g0.dari, lemah: g0.lemah, kembar: kembar, luar: Urai.luar(x, data.bank), struk: x.struk ? null : pas, pas: x.struk ? pas : null, jodoh: !!lawan, lawan: lawan, sasaran: sasaran, duga: duga, tanyaD: tanyaD, bank: bank, alasan: alasan, ragu: !x.manual && (!x.tanggal || x.yakin < 80) }, judul = el('b', { teks: x.manual ? tr('Catatan baru') : x.nama || tr('Tanpa keterangan') }), uang = el('span', { kelas: 'angka' }), tgl = el('span'), tebakanE = el('em', { teks: tr('tebakan') }), lamb = el('span', { kelas: 'lambang-k' }), posL;
+      var f = isian(t), k = { x: x, g: g, f: f, dari: g0.dari, lemah: g0.lemah, kembar: kembar, luar: Urai.luar(x, data.bank), struk: x.struk ? null : pas, pas: x.struk ? pas : null, jodoh: !!lawan, lawan: lawan, sasaran: sasaran, duga: duga, sama: sama0, tanyaD: tanyaD, bank: bank, alasan: alasan, ragu: !x.manual && (!x.tanggal || x.yakin < 80) }, judul = el('b', { teks: x.manual ? tr('Catatan baru') : x.nama || tr('Tanpa keterangan') }), uang = el('span', { kelas: 'angka' }), tgl = el('span'), tebakanE = el('em', { teks: tr('tebakan') }), lamb = el('span', { kelas: 'lambang-k' }), posL;
       var segar = function (q) {
         if (typeof q !== 'string') q = perlu(k); uang.textContent = rp(nilai(f.jml)); var p = f.pos.value, c = k.cek.checked, a = [f.tgl.value ? tglPendek(dariIso(f.tgl.value)) : ''];
         if (g.no && grup.length > 1) a.push(tr('gambar {0}', g.no)); if (x.toko && f.cat.value) a.push(f.cat.value);

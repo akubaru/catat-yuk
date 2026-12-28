@@ -7,8 +7,6 @@
             <path android:strokeColor="#000000" android:strokeWidth="1.9" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M9.2,8h5.6M9.2,12h5.6" />
         </group>
     </group>
-    <path android:strokeColor="#000000" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M55.5,67.5h19a6,6 0,0 1,0 12h-19a6,6 0,0 1,0 -12z" />
-    <group android:translateX="52.9" android:translateY="70.3" android:scaleX="0.64" android:scaleY="0.64">
-        <path android:strokeColor="#000000" android:strokeWidth="2.4" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M0,0v10h4a2.6,2.6 0,0 0,0 -5.2H0M4,4.8a2.4,2.4 0,0 0,0 -4.8H0M16.8,0h-6v10h6M10.8,5h5M20.4,0h7M23.9,0v10M30.6,10L34.2,0L37.8,10M32,6.6h4.4" />
-    </group>
+    <!-- badge penuh, hurufnya bolong: ikon bertema cuma punya satu warna -->
+    <path android:fillColor="#000000" android:fillType="evenOdd" android:pathData="M55.5,67h19a6.5,6.5 0,0 1,0 13h-19a6.5,6.5 0,0 1,0 -13zM51.5,69.4L55.6,69.4L56.8,70.6L56.8,72.6L56.1,73.5L57.1,74.4L57.1,76.3L55.8,77.6L51.5,77.6zM53.1,71L55.3,71L55.3,72.7L53.1,72.7zM53.1,74.3L55.5,74.3L55.5,76L53.1,76zM58.3,69.4L63.9,69.4L63.9,71L59.9,71L59.9,72.7L63.3,72.7L63.3,74.3L59.9,74.3L59.9,76L63.9,76L63.9,77.6L58.3,77.6zM65.1,69.4L70.7,69.4L70.7,71L68.7,71L68.7,77.6L67.1,77.6L67.1,71L65.1,71zM74.15,69.4L76.25,69.4L78.5,77.6L76.8,77.6L76.35,75.9L74.05,75.9L73.6,77.6L71.9,77.6zM75.2,71.5L75.95,74.5L74.45,74.5z" />
 </vector>

@@ -23,12 +23,13 @@ jobs:
       - name: Start Android
         run: |
           sudo chmod 666 /dev/kvm
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"; mkdir -p "$ANDROID_AVD_HOME"
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
           I="system-images;android-${{ matrix.api }};google_apis;x86_64"
           yes | sdkmanager emulator platform-tools "$I" > /dev/null
           echo no | avdmanager create avd -n test -k "$I" -d pixel_5
           nohup emulator -avd test -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -gpu swiftshader_indirect -memory 4096 > emulator.txt 2>&1 &
-          timeout 300 adb wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done; sleep 15; input keyevent 82' || { tail -20 emulator.txt; exit 1; }
+          timeout 180 adb wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done; sleep 15; input keyevent 82' || { tail -20 emulator.txt; exit 1; }
       - run: node test/android.mjs
       - uses: actions/upload-artifact@v4
         if: always()

@@ -28,6 +28,7 @@ The interface is in Indonesian and English.
 - **Quick entry:** type `coffee 25000, parking 5000` and both are logged.
 - **Budgets:** monthly limits per category, a daily allowance, recurring bills, savings goals, cash on hand, and a comparison with the previous period.
 - **Backups:** to a file, to a passphrase-locked file, or automatically to a folder on your phone where the browser supports it.
+- **Excel export:** spending, savings, and receipt items as an `.xlsx` file you can open in Excel or upload to Google Drive.
 - **Google Sheets (optional):** send entries to a sheet in your own Google account.
 
 It is made for Indonesia: amounts are in rupiah, and screenshot reading is built around Indonesian bank apps, BCA first. Other layouts may work less well.

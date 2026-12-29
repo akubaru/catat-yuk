@@ -29,7 +29,7 @@
     kirim: 'M12 19V5M6 11l6-6 6 6', petir: 'M13 3L5 14h6l-1 7 8-11h-6z', rumah: 'M4 11l8-7 8 7v9H4zM10 20v-6h4v6', hati: 'M12 20C5 15 4 11.500 4 9a4 4 0 0 1 8-1.500A4 4 0 0 1 20 9c0 2.500-1 6-8 11z', orang: 'M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM3 20c0-4 2.500-6 6-6s6 2 6 6M16 4.500a3.500 3.500 0 0 1 0 6M18 14.500c2 .8 3 2.700 3 5.500', kartu: 'M3 6h18v12H3zM3 10h18M7 14.500h3',
     perisai: 'M12 3l8 3v6c0 4.500-3 7.500-8 9-5-1.500-8-4.500-8-9V6zM12 8.500v6M9 11.500h6', sinyal: 'M3 9.500a13 13 0 0 1 18 0M6.500 13a8 8 0 0 1 11 0M9.800 16.500a3.500 3.500 0 0 1 4.400 0M12 20h.01', putar: 'M3 6h18v12H3zM10 9.500v5l4.500-2.500z', makan: 'M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-2.500 1.500-3.500 4.500-3.500 10H17', botol: 'M8 10h8v9a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2zM9 10V7.500h6V10M11 7.500V4h2v3.500M8 15h3',
     mobil: 'M5 11l2-5h10l2 5M4 11h16v6H4zM7 17v2M17 17v2M7.500 14h.01M16.500 14h.01', keranjang: 'M3 10h18l-2 10H5zM8 10l3-6M16 10l-3-6', baju: 'M8 4L3 8l2.500 3L7 10v10h10V10l1.500 1L21 8l-5-4c-1 2-7 2-8 0z', kilap: 'M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z', senyum: 'M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17zM8.500 14.500c2 2.300 5 2.300 7 0M9 9.500h.01M15 9.500h.01', payung: 'M12 3v2M4 13a8 8 0 0 1 16 0zM12 13v5a2 2 0 0 0 4 0', koin: 'M5 7c0-1.700 3-3 7-3s7 1.300 7 3-3 3-7 3-7-1.300-7-3zM5 7v10c0 1.700 3 3 7 3s7-1.300 7-3V7M5 12c0 1.700 3 3 7 3s7-1.300 7-3', panduan: 'M9 9a3 3 0 1 1 4.500 2.600c-1 .6-1.500 1.200-1.500 2.400M12 18h.01', tanya: 'M9 9a3 3 0 1 1 4.500 2.600c-1 .6-1.500 1.200-1.500 2.400M12 18h.01',
-    sheet: 'M5 4h14v16H5zM5 9.500h14M5 14.500h14M10.500 9.500V20', salin: 'M9 8h11v12H9zM15 8V4H4v12h5', cadangan: 'M12 4v11M7.500 11l4.500 4.500 4.500-4.500M5 20h14', pos: 'M4 4h8l8 8-8 8-8-8zM8.500 8.500h.01', tema: 'M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z', rutin: 'M5 6h14v14H5zM5 11h14M9 3.500V7M15 3.500V7', bank: 'M4 9.500L12 4l8 5.500zM6 13v4M12 13v4M18 13v4M4 20h16', bahasa: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM4 12h16M12 4c-5 5-5 11 0 16M12 4c5 5 5 11 0 16', warna: 'M12 4c4 4.500 6 7 6 10a6 6 0 0 1-12 0c0-3 2-5.500 6-10z', getar: 'M8.500 4h7v16h-7zM5 9v6M19 9v6', versi: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 11.500V16M12 8.200h.01', hapus: 'M5 7h14M9.500 7V4h5v3M7 7l1 13h8l1-13'
+    sheet: 'M5 4h14v16H5zM5 9.500h14M5 14.500h14M10.500 9.500V20', excel: 'M4 5h16v14H4zM4 10h16M10 10v9M4 14.500h16', salin: 'M9 8h11v12H9zM15 8V4H4v12h5', cadangan: 'M12 4v11M7.500 11l4.500 4.500 4.500-4.500M5 20h14', pos: 'M4 4h8l8 8-8 8-8-8zM8.500 8.500h.01', tema: 'M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z', rutin: 'M5 6h14v14H5zM5 11h14M9 3.500V7M15 3.500V7', bank: 'M4 9.500L12 4l8 5.500zM6 13v4M12 13v4M18 13v4M4 20h16', bahasa: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM4 12h16M12 4c-5 5-5 11 0 16M12 4c5 5 5 11 0 16', warna: 'M12 4c4 4.500 6 7 6 10a6 6 0 0 1-12 0c0-3 2-5.500 6-10z', getar: 'M8.500 4h7v16h-7zM5 9v6M19 9v6', versi: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 11.500V16M12 8.200h.01', hapus: 'M5 7h14M9.500 7V4h5v3M7 7l1 13h8l1-13'
   };
   function ikon(n) { var N = 'http://www.w3.org/2000/svg', s = document.createElementNS(N, 'svg'), p = document.createElementNS(N, 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'ikon'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', IKON[n]); s.append(p); return s; }
   // Pegas ala Material 3 Expressive. Angkanya dihitung waktu halaman dibikin dan ditaruh di CSS.
@@ -937,6 +937,7 @@
   function ketSetel(k) {
     if (k === 'sheet') return !S.url ? tr('Belum nyambung') : skripLama() ? tr('Nyambung, skripnya versi lama') : S.otomatis ? tr('Nyambung, otomatis') : tr('Nyambung, kirim manual');
     if (k === 'salin') { var n = belanja(data.trx).filter(function (t) { return !t.salin; }).length; return n ? tr('{0} belum disalin', n) : tr('Udah disalin semua'); }
+    if (k === 'excel') return tr('Buat dibuka di Excel atau Google Sheets');
     if (k === 'cadangan' && folder.keadaan) return folder.keadaan === 'jalan' ? tr('Otomatis ke folder {0}', Folder.ada().h.name) : folder.keadaan === 'izin' ? tr('Nunggu diizinin buat folder {0}', Folder.ada().h.name) : tr('Folder cadangan perlu dicek');
     if (k === 'cadangan') return data.cadangan ? tr('Terakhir disimpan {0}.', tglPendek(new Date(data.cadangan))).replace(/\.$/, '') : tr('Belum pernah disimpan.').replace(/\.$/, '');
     if (k === 'pos') return tr('{0} pengeluaran, {1} tabungan', posBelanja().length, posTabungan().length);
@@ -964,6 +965,7 @@
     // Tiap baris nunjukin isinya sekarang, rinciannya baru kebuka kalau dipencet.
     var ISI = {
       sheet: blokSambungan,
+      excel: blokExcel,
       salin: function () { return [el('p', { kelas: 'kecil', teks: tr('Urutan kolomnya Keterangan, Tanggal, Pos, Jumlah, Catatan. Salin, terus tempel di sel Keterangan yang kosong. Tabungan gak ikut kesalin, ambilnya lewat pilihan sendiri.') }), pilih,
         el('div', { kelas: 'baris-tb' }, tb(tr('Salin baris'), 'utama', async function () {
           var a = ambil(); if (!a.length) return roti(tr('Gak ada catatan buat disalin.'));
@@ -1001,7 +1003,7 @@
       // Judulnya dua bahasa, biar tetep ketemu kalau bahasa yang kepasang gak dimengerti.
       bagian(tr('Tampilan'), [baris('bahasa', 'Bahasa / Language'), baris('tema', tr('Tema')), baris('warna', tr('Warna')),
         navigator.vibrate ? el('div', { id: 'getaran' }, el('label', { kelas: 'setel pilih' }, ikon('getar'), el('span', {}, el('b', { teks: tr('Getaran') }), el('i', { teks: tr('Waktu dipencet, disimpan, atau ada yang salah') })), el('input', { type: 'checkbox', checked: data.getar, on: { change: function () { data.getar = this.checked; simpan(); getar('jadi'); } } }))) : '']),
-      bagian(tr('Data dan aplikasi'), [baris('cadangan', tr('Cadangan')), NET ? '' : baris('salin', tr('Salin ke tabel')), baris('panduan', tr('Cara pakai'), bukaPanduan), baris('versi', tr('Versi {0}', VERSI.replace(/[A-Z][a-z]+/, function (b) { return tr(b); })), window.HP ? function () { HP.rilis(); } : /^https?:$/.test(location.protocol) ? cekVersi : function () {}), baris('hapus', tr('Hapus semua'))]),
+      bagian(tr('Data dan aplikasi'), [baris('cadangan', tr('Cadangan')), baris('excel', tr('Ekspor Excel')), NET ? '' : baris('salin', tr('Salin ke tabel')), baris('panduan', tr('Cara pakai'), bukaPanduan), baris('versi', tr('Versi {0}', VERSI.replace(/[A-Z][a-z]+/, function (b) { return tr(b); })), window.HP ? function () { HP.rilis(); } : /^https?:$/.test(location.protocol) ? cekVersi : function () {}), baris('hapus', tr('Hapus semua'))]),
       el('p', { kelas: 'kecil kosong', teks: !NET ? tr('Aplikasi ini gak punya izin internet, jadi gak bisa ngirim apa pun. Kalau kamu pencet Cari di Google atau Cek versi baru, yang kebuka browser HP-mu.') : tr('Halaman ini jalan tanpa internet. Screenshot dibaca di HP dan gak disimpan. Yang keluar cuma dua: nama toko kalau kamu pencet Cari di Google, dan baris pengeluaran ke sheet kamu sendiri kalau udah kamu sambungin.') + ' ' + tr('Kalau nyalin teksnya pakai Google Lens, gambarnya bisa kekirim ke Google.') })];
   }
   function gantiBahasa(b) { data.bahasa = b; simpan(); bahasai(); $('roti').hidden = true; gambar(); var t = document.querySelector('#bahasa [aria-checked=true]'); if (t) t.focus({ preventScroll: true }); }
@@ -1030,7 +1032,7 @@
     var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} a.remove(); return ok;
   }
   function unduh(nama, isi, jenis) {
-    if (window.HP) { var ok = HP.unduh(nama, isi, jenis); roti(ok ? tr('Udah disimpan di folder Download.') : tr('Gagal disimpan ke folder Download. Cek memorinya masih cukup.')); return ok; }
+    if (window.HP) { var ok = typeof isi === 'string' ? HP.unduh(nama, isi, jenis) : HP.unduhBiner(nama, Excel.b64(isi), jenis); roti(ok ? tr('Udah disimpan di folder Download.') : tr('Gagal disimpan ke folder Download. Cek memorinya masih cukup.')); return ok; }
     var u = URL.createObjectURL(new Blob([isi], { type: jenis })), a = el('a', { href: u, download: nama }); document.body.append(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000); return true;
   }
   // Kalau nyambung ke sheet, anggarannya ada di sana. Ditulis ke tempat anggaran biasa, jadi app yang gak nyambung dan versi lama juga ngerti.
@@ -1050,8 +1052,35 @@
   }
   function simpanCadangan() { if (!unduh('cadangan-pengeluaran-' + iso(new Date()) + '.json', isiCadangan(), 'application/json')) return; data.cadangan = Date.now(); simpan(); if (!Simpanan.cara) belumDisimpan = false; gambar(); roti(tr('Cadangan diunduh. Cek di folder Download.')); }
   // Cuma di APK: tempatnya dipilih lewat layar Android, termasuk Drive kalau aplikasinya ada di HP.
-  async function simpanKe(nama, isi) { try { await mintaHP('simpan', nama, isi); return true; } catch (e) { if (e.name !== 'AbortError') roti(tr('Gagal disimpan ke situ. Coba tempat lain.')); return false; } }
+  async function simpanKe(nama, isi) { try { await (typeof isi === 'string' ? mintaHP('simpan', nama, isi) : mintaHP('simpanExcel', nama, Excel.b64(isi))); return true; } catch (e) { if (e.name !== 'AbortError') roti(tr('Gagal disimpan ke situ. Coba tempat lain.')); return false; } }
   async function cadanganKe() { if (!await simpanKe('cadangan-pengeluaran-' + iso(new Date()) + '.json', isiCadangan())) return; data.cadangan = Date.now(); await simpan(); gambar(); roti(tr('Cadangannya udah disimpan.')); }
+  // ---------- Ekspor Excel ----------
+  // Tab pertama kolomnya sama kayak di sheet. Rincian barang di tab sendiri, jumlah Dibayar tiap catatan pas sama totalnya.
+  function isiExcel(a) {
+    var pos = function (p) { return Bahasa.kini === 'en' ? namaPos(p) : keSheet(p); }, J = [tr('Keterangan'), tr('Tanggal'), tr('Pos'), tr('Jumlah'), tr('Catatan')], L = [34, 14, 22, 16, 40], brg = [];
+    a = a.slice().sort(function (x, y) { return x.tgl < y.tgl ? -1 : x.tgl > y.tgl ? 1 : x.ubah - y.ubah; });
+    var baris = function (t) { return [t.nama, { tgl: t.tgl }, pos(t.pos), { rp: t.jml }, t.cat]; };
+    belanja(a).forEach(function (t) {
+      if (!t.brg || !t.brg.length) return;
+      var isi = function (n, q, s, h, d) { brg.push([n, { tgl: t.tgl }, t.nama, q, s, { rp: h }, d ? { rp: d } : '', { rp: h - d }]); };
+      t.brg.forEach(function (b) { isi(b.n, b.q, b.s, b.j + (b.d || 0), b.d || 0); });
+      if (t.pjk) isi(tr('Pajak & biaya'), '', '', t.pjk, 0); if (t.pot) isi(tr('Diskon struk'), '', '', 0, t.pot);
+    });
+    var sm = simpanan(a), tab = [{ nama: tr('Pengeluaran'), judul: J, lebar: L, baris: belanja(a).map(baris) }];
+    if (sm.length) tab.push({ nama: tr('Tabungan'), judul: J, lebar: L, baris: sm.map(baris) });
+    if (brg.length) tab.push({ nama: tr('Rincian barang'), judul: [tr('Barang'), tr('Tanggal'), tr('Dari catatan'), tr('Banyaknya'), tr('Satuan'), tr('Harga'), tr('Diskon'), tr('Dibayar')], lebar: [34, 14, 30, 12, 10, 16, 14, 16], baris: brg });
+    return Excel.buat(tab);
+  }
+  function blokExcel() {
+    var per = periode(0), ini = data.trx.filter(per.ada), pilih = el('select', { kelas: 'kotak', 'aria-label': tr('Catatan yang diambil') }, el('option', { value: 'semua', teks: tr('Semua catatan ({0})', data.trx.length) }), el('option', { value: 'ini', teks: tr('Periode ini ({0})', ini.length) }));
+    var jadi = async function (ke) {
+      var a = pilih.value === 'ini' ? ini : data.trx; if (!a.length) return roti(tr('Gak ada catatan buat diunduh.'));
+      var n = 'catat-yuk-' + iso(new Date()) + '.xlsx', isi = isiExcel(a);
+      if (ke) { if (await simpanKe(n, isi)) roti(tr('Excel-nya udah disimpan.')); } else if (unduh(n, isi, Excel.JENIS) && !window.HP) roti(tr('Excel-nya diunduh. Cek di folder Download.'));
+    };
+    return [el('p', { kelas: 'kecil', teks: tr('Isinya pengeluaran, tabungan, dan rincian barang, masing-masing di tab sendiri. Bisa diunggah ke Google Drive. Berkas ini gak bisa dibuka balik di aplikasi ini, jadi tetep simpan cadangan juga.') }), pilih,
+      el('div', { kelas: 'baris-tb' }, tb(tr('Unduh Excel'), 'utama', function () { jadi(false); }), window.HP ? tb(tr('Simpan ke…'), 'nada', function () { jadi(true); }) : '')];
+  }
   // ---------- Cadangan terkunci ----------
   function kolomSandi(label, baru) { var i = el('input', { type: 'password', autocomplete: baru ? 'new-password' : 'current-password', autocapitalize: 'none', spellcheck: 'false', maxLength: 200 }); i.addEventListener('input', function () { i.classList.remove('galat'); }); return { i: i, el: el('label', { kelas: 'penuh' }, label, i) }; }
   function lihatSandi(a) { return el('label', { kelas: 'pilih' }, el('input', { type: 'checkbox', on: { change: function () { var c = this.checked; a.forEach(function (k) { k.i.type = c ? 'text' : 'password'; }); } } }), el('span', { teks: tr('Lihat passphrase') })); }

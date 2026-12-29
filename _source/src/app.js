@@ -278,8 +278,14 @@
     var pindah = []; tiap(function (e, k, y) { var d = dulu[k] === undefined ? null : Math.round(dulu[k] - y); if (d !== 0) pindah.push([e, d]); });
     Promise.all(pindah.map(function (x) { return gerak(x[0], x[1] === null ? [{ opacity: 0 }, { opacity: 1 }] : [{ transform: 'translateY(' + x[1] + 'px)' }, { transform: 'none' }], x[1] === null ? 'efek' : 'biasa'); })).then(function () { if (kini === selipKe) p.classList.remove('selip'); });
   }
+  // Label kecil di atas, biar di screenshot ketauan ini web atau Beta. APK resmi sengaja polos.
+  function labeli() {
+    var beta = !!(window.HP && HP.beta && HP.beta()), e = $('asal'); if (window.HP && !beta) return;
+    e.textContent = (beta ? 'Beta ' : 'Web ') + VERSI.split(' ')[0]; e.classList.toggle('beta', beta); e.hidden = false; document.documentElement.classList.add('berlabel');
+  }
   // Bagian yang ditulis langsung di page.html. Sisanya ikut ganti waktu digambar ulang.
   function bahasai() {
+    labeli();
     Bahasa.kini = data.bahasa === 'en' ? 'en' : 'id'; Bahasa.sebut = function (p) { return punya(data.nama, p) ? data.nama[p] : ''; }; document.documentElement.lang = Bahasa.kini;
     var n = document.querySelector('nav'), t = { catat: 'Catat', ringkas: 'Ringkasan', data: 'Setelan' }; n.setAttribute('aria-label', tr('Menu utama')); $('atasan').replaceChildren(); isiDok();
     n.querySelectorAll('button').forEach(function (b) { b.querySelector('span').textContent = tr(t[b.dataset.tab]); });

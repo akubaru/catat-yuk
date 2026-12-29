@@ -315,6 +315,9 @@ public class Utama extends Activity {
         /** Warna utama dari wallpaper (Material You), atau kosong kalau HP-nya belum punya. */
         @JavascriptInterface public String aksen() { return Build.VERSION.SDK_INT < 31 ? "" : String.format("#%06x", getColor(android.R.color.system_accent1_500) & 0xffffff); }
 
+        /** Versi percobaan, dipasang barengan sama yang resmi. */
+        @JavascriptInterface public boolean beta() { return getPackageName().endsWith(".uji"); }
+
         @JavascriptInterface public void rilis() { runOnUiThread(() -> bukaLuar(Uri.parse("https://github.com/akubaru/catat-yuk/releases"))); }
 
         /** Berapa gambar yang dititipin, dan berapa yang dilewat karena kebanyakan. Gambarnya diambil lewat bagikan/0 dan seterusnya. */

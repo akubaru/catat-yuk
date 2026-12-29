@@ -1,5 +1,5 @@
 // Simpan halaman di HP biar kebuka tanpa internet. Berkas baru diambil cuma kalau versinya ganti.
-var VER = '9f3b6a5645ec', NAMA = 'catatan-' + VER, ISI = ['manifest.webmanifest', 'ikon-192.png', 'ikon-512.png', 'ikon-maskable.png'];
+var VER = '5356ca2a11ca', NAMA = 'catatan-' + VER, ISI = ['manifest.webmanifest', 'ikon-192.png', 'ikon-512.png', 'ikon-maskable.png'];
 self.addEventListener('install', function (e) {
   // Halaman yang diambil harus serilis sama berkas ini. Kalau hosting masih ngasih yang lama, batal dulu dan dicoba lagi nanti.
   e.waitUntil(fetch('./?v=' + VER, { cache: 'no-store' }).then(function (r) {

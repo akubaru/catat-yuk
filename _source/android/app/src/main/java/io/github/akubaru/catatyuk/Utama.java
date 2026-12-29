@@ -66,8 +66,7 @@ public class Utama extends Activity {
     private WebView web;
     private Folder folder;
     private ValueCallback<Uri[]> tungguBerkas;
-    private String tungguId;
-    private byte[] isiSimpan;
+    private String tungguId, isiSimpan;
     private int papan;
 
     @Override protected void onCreate(Bundle lama) {
@@ -246,16 +245,14 @@ public class Utama extends Activity {
             else if (a != null && kode == MOTRET) { synchronized (titipan) { titipan.clear(); titipan.add(a[0]); } web.evaluateJavascript("window.adaTitipan&&adaTitipan()", null); }
             return;
         }
-        String id = tungguId;
-        byte[] isi = isiSimpan;
-        tungguId = null;
-        isiSimpan = null;
+        String id = tungguId, isi = isiSimpan;
+        tungguId = isiSimpan = null;
         if (id == null) return;
         if (!jadi || d == null || d.getData() == null) { jawab(id, "batal", null); return; }
         Uri u = d.getData();
         kerjain(id, () -> {
             if (kode == PILIH_FOLDER) return folder.pilih(u);
-            try (OutputStream s = getContentResolver().openOutputStream(u, "wt")) { s.write(isi); }
+            try (OutputStream s = getContentResolver().openOutputStream(u, "wt")) { s.write(isi.getBytes(StandardCharsets.UTF_8)); }
             return "";
         });
     }
@@ -369,21 +366,17 @@ public class Utama extends Activity {
                 case "lepas": kerjain(id, () -> { folder.lepas(); return ""; }); break;
                 case "pilih": runOnUiThread(() -> layar(id, null, new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
                         .putExtra(DocumentsContract.EXTRA_INITIAL_URI, DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:Documents")), PILIH_FOLDER)); break;
-                case "simpan": simpanKe(id, a, b.getBytes(StandardCharsets.UTF_8), "application/json"); break;
-                case "simpanExcel": simpanKe(id, a, Base64.decode(b, Base64.DEFAULT), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"); break;
+                case "simpan": runOnUiThread(() -> layar(id, b, new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                        .setType("application/json").putExtra(Intent.EXTRA_TITLE, a), SIMPAN_KE)); break;
                 default: jawab(id, "gagal", "aksi");
             }
         }
     }
 
-    private void simpanKe(String id, String nama, byte[] isi, String jenis) {
-        runOnUiThread(() -> layar(id, isi, new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(jenis).putExtra(Intent.EXTRA_TITLE, nama), SIMPAN_KE));
-    }
-
-    private void layar(String id, byte[] isi, Intent i, int kode) {
+    private void layar(String id, String isi, Intent i, int kode) {
         if (tungguId != null) jawab(tungguId, "batal", null);
         tungguId = id;
         isiSimpan = isi;
-        try { startActivityForResult(i, kode); } catch (ActivityNotFoundException e) { tungguId = null; isiSimpan = null; jawab(id, "gagal", "layar"); }
+        try { startActivityForResult(i, kode); } catch (ActivityNotFoundException e) { tungguId = isiSimpan = null; jawab(id, "gagal", "layar"); }
     }
 }

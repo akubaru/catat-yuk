@@ -62,7 +62,29 @@ function cariKertas(px, w, h) {
     var H = petakKertas(px, v, w, h, batas * f, true); if (!H.length || H.some(function (k) { return k.pinggir > 0.3; })) return;
     if (!top1.length ? rapat(H) > 0.8 : jumlahin(H) > jumlahin(top1) && rapat(H) > rapat(top1) + 0.04) top1 = H;
   });
+  // Sisi kertas yang kena bayangan lampu jadi gelap kekuningan, dan suka dikira bukan kertas, padahal di situ kolom harganya. Jadi kertasnya
+  // dilebarin pelan-pelan selama terangnya berubah halus. Cuma dipakai kalau hasilnya nambah, tetep mirip segi empat, dan gak bocor ke pinggir foto.
+  if (top1.length) {
+    var L = petakKertas(px, lebarin(px, v, w, h, batas), w, h, 0);
+    if (L.length && L.length <= top1.length && jumlahin(L) > jumlahin(top1) * 1.15 && jumlahin(L) < jumlahin(top1) * 2.2 && L.every(function (k) { return k.pinggir < 0.42 && k.sisi; }) && rapat(L) > Math.max(0.82, rapat(top1) - 0.04)) top1 = L;
+  }
   return top1;
+}
+function lebarin(px, v, w, h, batas) {
+  var n = w * h, r = [0, 1, 2].map(function (c) { // tulisannya diilangin dulu: tiap titik ikut titik paling terang di sekitarnya
+    var a = new Uint8Array(n), b = new Uint8Array(n), i, x, y, d, z; for (i = 0; i < n; i++) a[i] = px[i * 4 + c];
+    for (y = 0; y < h; y++) for (x = 0; x < w; x++) { z = 0; for (d = -2; d < 3; d++) if (x + d >= 0 && x + d < w && a[y * w + x + d] > z) z = a[y * w + x + d]; b[y * w + x] = z; }
+    for (y = 0; y < h; y++) for (x = 0; x < w; x++) { z = 0; for (d = -2; d < 3; d++) if (y + d >= 0 && y + d < h && b[(y + d) * w + x] > z) z = b[(y + d) * w + x]; a[y * w + x] = z; } return a;
+  }), o = new Uint8Array(n), t = [], i, k = 0;
+  for (i = 0; i < n; i++) if (v[i] > batas) { o[i] = 1; t.push(i); }
+  var u = t.filter(function (q, j) { return j % 7 === 0; }).map(function (q) { return r[0][q] + r[1][q] + r[2][q]; }).sort(function (p, q) { return p - q; }), lantai = (u[u.length >> 1] || 0) * 0.5; // yang lebih gelap dari ini udah bukan kertas
+  while (k < t.length) {
+    i = t[k++]; var x = i % w; [x > 1 ? i - 1 : -1, x < w - 2 ? i + 1 : -1, i - w, i + w].forEach(function (j) {
+      if (j < 0 || j >= n || o[j]) return; var g = r[0][j] + r[1][j] + r[2][j]; if (g < lantai || r[2][j] < r[0][j] * 0.45) return;
+      for (var c = 0; c < 3; c++) if (Math.abs(r[c][j] - r[c][i]) > 3 + r[c][i] * 0.045) return; o[j] = 1; t.push(j);
+    });
+  }
+  return o;
 }
 function petakKertas(px, v, w, h, batas, cembung) {
   var n = w * h, i, x, y, m = new Uint8Array(n); for (i = 0; i < n; i++) m[i] = v[i] > batas ? 1 : 0;
@@ -94,7 +116,7 @@ function petakKertas(px, v, w, h, batas, cembung) {
     }
     // Garis pinggir kertasnya, biar yang di luar bisa ditutup sebelum dibaca.
     pas.garis = karet || tepi.filter(function (p, j) { return j % 2 === 0; }).concat(tepi.filter(function (p, j) { return j % 2; }).map(function (p) { return [p[0] + 1, p[1]]; }).reverse()); pas.warna = rgb.map(function (c) { return Math.round(c / luas); });
-    var sisi = karet ? null : empatSisi(tepi, pas); if (sisi) { pas.garis = sisi.garis; pas.sudut = sisi.sudut; pas.x = sisi.x; pas.y = sisi.y; pas.w = sisi.w; pas.h = sisi.h; }
+    var sisi = karet ? null : empatSisi(tepi, pas); if (sisi) { pas.sisi = true; pas.garis = sisi.garis; pas.sudut = sisi.sudut; pas.x = sisi.x; pas.y = sisi.y; pas.w = sisi.w; pas.h = sisi.h; }
     if (sisi || bidang / pas.L > 0.68) hasil.push(pas);
   }
   var besar = hasil.reduce(function (z, k) { return Math.max(z, k.luas); }, 0);
@@ -155,4 +177,51 @@ function mutuFoto(px, w, h, lebarAsli) {
   var tj = Math.min(ke(g, 0.985), ke(b, 0.985)) / tinta;
   if (terang < 62) m.push('gelap'); if (lebarAsli < 330) m.push('jauh'); if (tj < 0.42) m.push('buram'); if (putih > s.length * 0.03 && terang < 225) m.push('silau');
   return { m: m, terang: terang, tajam: tj, tinta: tinta };
+}
+
+// ---------- Kertas melengkung: baris tulisannya ikut melengkung, jadi label dan harganya geser sebaris ----------
+// Miringnya diukur per petak dari gambarnya langsung: digeser-geser sampai baris tulisannya paling tegas. Hasilnya miring di tiap titik,
+// m(u, v) dengan u dan v dari -0.5 sampai 0.5. null = kertasnya rata, atau ukurannya gak meyakinkan.
+var LENGKUNG_POLA = function (u, v) { return [1, v, v * v, v * v * v, u, u * v, u * v * v, u * u, u * u * v, u * u * u, u * u * u * v, u * u * v * v]; };
+function ukurLengkung(abu, w, h) {
+  var L = 2, N = 12, pw = Math.round(w / 3), ph = Math.round(w / 5), titik = [], A, B, i, j, g;
+  if (h < w * 0.8) return null;
+  // Yang dihitung cuma goresan setipis huruf. Blok gelap di pinggir kertas (jari, meja) dibuang.
+  var tinta = new Uint8Array(w * h), tebal = Math.round(w / 45); for (j = 0; j < h; j++) for (i = 0; i < w; i++) if (abu[j * w + i] < 190) { var z = i; while (z < w && abu[j * w + z] < 190) z++; if (z - i <= tebal) for (; i < z; i++) tinta[j * w + i] = 1; else i = z; }
+  for (var cy = ph / 2; cy < h - ph / 2 + 1; cy += ph / 2) for (var cx = pw / 2; cx < w - pw / 2 + 1; cx += pw / 2) {
+    var x0 = Math.round(cx - pw / 2), y0 = Math.round(cy - ph / 2), tx = [], ty = [];
+    for (j = y0; j < y0 + ph && j < h; j++) for (i = x0 + (j % L); i < x0 + pw && i < w; i += L) if (tinta[j * w + i]) { tx.push(i - cx); ty.push(j - y0); }
+    if (tx.length < pw * ph / L * 0.012 || tx.length > pw * ph / L * 0.4) continue;
+    var skor = [];
+    for (g = -20; g <= 20; g++) { var b = new Float32Array(ph + 90), n = 0; for (i = 0; i < tx.length; i++) b[(ty[i] - g * 0.01 * tx[i] + 45) | 0]++; for (i = 5; i < b.length; i++) { var bd = b[i] + b[i - 1] + b[i - 2] - b[i - 3] - b[i - 4] - b[i - 5]; n += bd * bd; } skor.push(n / tx.length); }
+    var top = 0; skor.forEach(function (s, q) { if (s > skor[top]) top = q; }); if (top < 1 || top > 39) continue;
+    var urut = skor.slice().sort(function (a, b) { return a - b; }), tegas = skor[top] / (urut[20] || 1) - 1; if (tegas < 0.2) continue;
+    var a1 = skor[top - 1], a2 = skor[top + 1], pas = (top - 20 + (a1 - a2) / (2 * (a1 + a2 - 2 * skor[top]) || 1)) * 0.01;
+    titik.push({ u: cx / w - 0.5, v: cy / h - 0.5, m: pas, b: Math.min(2, tegas), n: tx.length });
+  }
+  var isi = titik.map(function (p) { return p.n; }).sort(function (a, b) { return a - b; }), biasa = isi[Math.floor(isi.length * 0.6)] || 1; titik = titik.filter(function (p) { p.b *= Math.min(1, p.n / biasa); return p.n > biasa * 0.3; });
+  if (titik.length < 12) return null;
+  // Dicocokin ke permukaan yang mulus. Petak yang nyeleneh (coretan, cap, lipatan) makin lama makin gak dianggap.
+  var c = null, sisa = function (p) { return LENGKUNG_POLA(p.u, p.v).reduce(function (z, q, k) { return z + q * c[k]; }, 0) - p.m; };
+  for (var putar = 0; putar < 6; putar++) {
+    A = []; for (i = 0; i < N; i++) { A.push(new Array(N + 1).fill(0)); A[i][i] = i ? 0.03 : 0.001; }
+    titik.forEach(function (p) { var e = c ? sisa(p) / 0.03 : 0, bb = p.b / (1 + e * e), q = LENGKUNG_POLA(p.u, p.v); for (i = 0; i < N; i++) { for (j = 0; j < N; j++) A[i][j] += bb * q[i] * q[j]; A[i][N] += bb * q[i] * p.m; } });
+    for (i = 0; i < N; i++) for (j = 0; j < N; j++) if (j !== i) { var f = A[j][i] / A[i][i]; for (g = i; g < N + 1; g++) A[j][g] -= f * A[i][g]; }
+    c = A.map(function (r, k) { return r[N] / r[k]; });
+  }
+  var bt = 0, ikut = 0, rata = 0, geser = 0; titik.forEach(function (p) { bt += p.b; rata += p.b * p.m; if (Math.abs(sisa(p)) < 0.035) ikut += p.b; }); ikut /= bt; rata /= bt;
+  // Seberapa jauh harga di kanan geser dari labelnya, setelah miring rata-ratanya dibuang.
+  for (var v = -0.4; v < 0.41; v += 0.1) geser = Math.max(geser, Math.abs(turunLengkung(c, 0.35, v) - turunLengkung(c, -0.35, v) - rata * 0.7));
+  // Kertas kusut juga geser dikit di lipatannya, tapi petaknya gak sepakat. Itu dibiarin, soalnya dilurusin malah nambah buram.
+  return (ikut >= 0.65 && geser > 0.042) || (ikut > 0.92 && geser > 0.028) ? { c: c, geser: geser, ikut: ikut, n: titik.length } : null;
+}
+// Turunnya tulisan di titik itu dibanding tengah kertas, dalam satuan lebar gambar.
+function turunLengkung(c, u, v) { return (c[0] + c[1] * v + c[2] * v * v + c[3] * v * v * v) * u + (c[4] + c[5] * v + c[6] * v * v) * u * u / 2 + (c[7] + c[8] * v + c[11] * v * v) * u * u * u / 3 + (c[9] + c[10] * v) * u * u * u * u / 4; }
+function luruskanLengkung(px, w, h, c) {
+  var o = new Uint8ClampedArray(px.length);
+  for (var x = 0; x < w; x++) { var u = x / w - 0.5; for (var y = 0; y < h; y++) {
+    var ys = Math.max(0, Math.min(h - 1.001, y + turunLengkung(c, u, y / h - 0.5) * w)), a = ys | 0, f = ys - a, p = (a * w + x) * 4, q = p + w * 4, t = (y * w + x) * 4;
+    for (var k = 0; k < 3; k++) o[t + k] = px[p + k] * (1 - f) + px[q + k] * f; o[t + 3] = 255;
+  } }
+  return o;
 }

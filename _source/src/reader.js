@@ -142,8 +142,10 @@ var Pembaca = (function () {
     var potret = async function (k, lebar, psm) {
       var s = gelar(k, lebar, 6000), lw = kv.width, lh = kv.height, kx = k.x, ky = k.y, c = Math.cos(k.sudut), e = Math.sin(k.sudut);
       var px = cx.getImageData(0, 0, lw, lh).data; if (!k.mutu && k.warna !== '#888') { k.mutu = mutuFoto(px, lw, lh, k.w); if (window.UJI) UJI.push(k.mutu); }
+      if (k.warna !== '#888' && (!k.lk || k.lk.sudut !== k.sudut)) { var rt = k.lk && Math.abs(k.lk.sudut - k.sudut) < 0.4 && k.lk.h; k.lk = { sudut: k.sudut, h: k.lk && !rt && Math.abs(k.lk.sudut - k.sudut) < 0.4 ? null : ukurLengkung(ratakan(px, lw, lh, true), lw, lh) }; }
+      var lk = k.lk && k.lk.h; if (lk) px = luruskanLengkung(px, lw, lh, lk.c);
       var kata = await bagi({ apa: 'baca', abu: k.olah ? jernihkan(px, lw, lh, k.olah[0], k.olah[1]) : ratakan(px, lw, lh, true), w: lw, h: lh, psm: psm });
-      kata.forEach(function (q) { var a = (q.x0 + q.x1 - lw) / 2 / s, b = (q.y0 + q.y1 - lh) / 2 / s; q.asal = [kx + a * c - b * e, ky + a * e + b * c, (q.y1 - q.y0) / 2 / s]; });
+      kata.forEach(function (q) { var a = (q.x0 + q.x1 - lw) / 2 / s, b = (q.y0 + q.y1 - lh) / 2 / s; if (lk) b += turunLengkung(lk.c, a * s / lw, b * s / lh) * lw / s; q.asal = [kx + a * c - b * e, ky + a * e + b * c, (q.y1 - q.y0) / 2 / s]; });
       kata.ukuran = [lw, lh]; return kata;
     };
     var jelas = function (kata) { return kata.filter(function (q) { return q.c > 70 && /[A-Za-z]{3}|\d{3}/.test(q.t); }).length; };

@@ -332,6 +332,18 @@ body:has(.lembar:not([hidden])) .roti{bottom:calc(104px + env(safe-area-inset-bo
 @keyframes mundur{to{stroke-dashoffset:1}}
 .beda-k{padding:14px 16px;margin-bottom:4px}
 .beda-k .kecil{margin:2px 0 0}
+.beda-jml{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:14px}
+.beda-jml>div{background:var(--kertas);border-radius:var(--sudut-2);padding:12px 16px;color:var(--redup);font-size:var(--tulis-2)}
+.beda-jml>div:first-child{border-radius:var(--sudut-4) var(--sudut-2) var(--sudut-2) var(--sudut-4)}
+.beda-jml>div:last-child{border-radius:var(--sudut-2) var(--sudut-4) var(--sudut-4) var(--sudut-2)}
+.beda-jml b{display:block;font-size:var(--tulis-6);line-height:1.2;color:inherit}
+.beda-jml .ada-b{background:var(--awas-l);color:var(--awas)}
+.beda-ket{margin:-4px 8px 10px}
+.letak{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0 0;font-size:var(--tulis-2);font-weight:600}
+.letak>span{display:flex;align-items:center;gap:6px}
+.letak svg{width:18px;height:18px;flex:none}
+.letak .ada{color:var(--utama)}
+.letak .gak{color:var(--merah)}
 .yakin{margin:0 0 14px;padding-left:20px}
 .yakin li{margin:0 0 12px}
 .yakin p{margin:2px 0 0}

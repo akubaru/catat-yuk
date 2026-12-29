@@ -11,11 +11,38 @@ var Pembaca = (function () {
     if (!w) return p.apa === 'mulai' ? Mesin.mulai(p.wasm, p.bahasa) : Promise.resolve(Mesin.baca(p.abu, p.w, p.h, p.psm));
     return new Promise(function (ok, gagal) { p.id = ++no; tunggu[p.id] = { ok: ok, gagal: gagal }; w.postMessage(p, pindah || []); });
   }
-  function matikan() { if (!w) return; w.terminate(); w = null; siap = null; for (var k in tunggu) { tunggu[k].gagal(new Error('batal')); delete tunggu[k]; } }
+  // ---------- Pembantu: worker tambahan buat foto struk, biar bacaan yang gak saling nunggu jalan barengan ----------
+  // Cuma nambah kecepatan. Gagal nyala, kehabisan memori, atau HP-nya kecil: kerjaannya balik ke mesin utama, hasilnya sama aja.
+  var tim = [], kapok = false, bekalnya = null, antreUtama = 0;
+  function jatahTim() {
+    if (Pembaca.bantu !== null) return Pembaca.bantu; var inti = navigator.hardwareConcurrency || 1, memori = navigator.deviceMemory || 4;
+    return inti >= 4 && memori >= 4 ? 1 : 0;
+  }
+  function pecat(b) { var i = tim.indexOf(b); if (i >= 0) tim.splice(i, 1); b.w.terminate(); var t = b.tunggu; b.tunggu = {}; for (var k in t) t[k](null); }
+  async function rekrut() {
+    if (kapok || !w || tim.length >= jatahTim()) return; var ini = [];
+    try {
+      while (tim.length < jatahTim()) { var b = { w: new Worker(alamat()), tunggu: {}, n: 0, siap: false }; tim.push(b); ini.push(b); pasangTim(b); }
+      var isi = await (bekalnya || (bekalnya = bekal())); await Promise.all(ini.map(async function (b) { if (tim.indexOf(b) < 0) return; var h = await titip(b, isi); if (tim.indexOf(b) < 0) return; if (h) b.siap = true; else { kapok = true; pecat(b); } }));
+    } catch (e) { kapok = true; ini.forEach(pecat); }
+    bekalnya = null;
+  }
+  function pasangTim(b) {
+    b.w.onmessage = function (e) { var t = b.tunggu[e.data.id]; if (!t) return; delete b.tunggu[e.data.id]; t(e.data.galat ? null : { hasil: e.data.hasil }); };
+    b.w.onerror = function () { kapok = true; pecat(b); };
+  }
+  function titip(b, p) { return new Promise(function (ok) { var id = ++no; b.tunggu[id] = ok; b.n++; try { b.w.postMessage(Object.assign({}, p, { id: id })); } catch (e) { delete b.tunggu[id]; ok(null); } }).then(function (h) { b.n--; return h; }); }
+  // Dikasih ke yang antreannya paling pendek. Yang gagal di pembantu diulang di mesin utama.
+  async function bagi(p) {
+    var b = tim.filter(function (x) { return x.siap; }).sort(function (x, y) { return x.n - y.n; })[0], era = w;
+    if (b && b.n < antreUtama) { var h = await titip(b, p); if (h) return h.hasil; if (w !== era || !w) throw new Error('batal'); kapok = true; if (tim.indexOf(b) >= 0) pecat(b); }
+    antreUtama++; try { return await suruh(p); } finally { antreUtama--; }
+  }
+  function alamat() { return URL.createObjectURL(new Blob([document.getElementById('inti').textContent, '\n', document.getElementById('mesin').textContent], { type: 'text/javascript' })); }
+  function matikan() { tim.slice().forEach(pecat); if (!w) return; w.terminate(); w = null; siap = null; for (var k in tunggu) { tunggu[k].gagal(new Error('batal')); delete tunggu[k]; } }
   async function buka() {
     try {
-      var url = URL.createObjectURL(new Blob([document.getElementById('inti').textContent, '\n', document.getElementById('mesin').textContent], { type: 'text/javascript' }));
-      w = new Worker(url);
+      w = new Worker(alamat());
       w.onmessage = function (e) { var t = tunggu[e.data.id]; if (!t) return; delete tunggu[e.data.id]; e.data.galat ? t.gagal(new Error(e.data.galat)) : t.ok(e.data.hasil); };
       w.onerror = function () { for (var k in tunggu) { tunggu[k].gagal(new Error('worker')); delete tunggu[k]; } };
       await suruh(await bekal()); cara = 'worker';
@@ -106,28 +133,37 @@ var Pembaca = (function () {
     if (!kertas.length) kertas = [utuhnya({ sudut: 0 })];
     try {
     try { await siap; } catch (e) { throw e.message === 'batal' ? e : salah('mesin', e); }
+    rekrut();
     var gelar = function (k, lebar, tinggi, cerah) { // gambar satu kertas di kanvas: lurus, yang di luar kertas ditutup
       var s = Math.min(3, lebar / k.w, tinggi / k.h), lw = Math.round(k.w * s), lh = Math.round(k.h * s);
       kv.width = lw; kv.height = lh; cx = kv.getContext('2d', { willReadFrequently: true }); cx.filter = 'none'; cx.fillStyle = k.warna; cx.fillRect(0, 0, lw, lh); cx.imageSmoothingQuality = 'high';
       cx.translate(lw / 2, lh / 2); cx.rotate(-k.sudut); cx.scale(s, s); cx.translate(-k.x, -k.y); cx.beginPath(); k.garis.forEach(function (p) { cx.lineTo(p[0], p[1]); }); cx.clip(); if (cerah) cx.filter = 'brightness(' + cerah + ')'; cx.drawImage(sb, 0, 0); cx.filter = 'none'; return s;
     };
     var potret = async function (k, lebar, psm) {
-      var s = gelar(k, lebar, 6000), lw = kv.width, lh = kv.height, c = Math.cos(k.sudut), e = Math.sin(k.sudut);
+      var s = gelar(k, lebar, 6000), lw = kv.width, lh = kv.height, kx = k.x, ky = k.y, c = Math.cos(k.sudut), e = Math.sin(k.sudut);
       var px = cx.getImageData(0, 0, lw, lh).data; if (!k.mutu && k.warna !== '#888') { k.mutu = mutuFoto(px, lw, lh, k.w); if (window.UJI) UJI.push(k.mutu); }
-      var kata = await suruh({ apa: 'baca', abu: k.olah ? jernihkan(px, lw, lh, k.olah[0], k.olah[1]) : ratakan(px, lw, lh, true), w: lw, h: lh, psm: psm });
-      kata.forEach(function (q) { var a = (q.x0 + q.x1 - lw) / 2 / s, b = (q.y0 + q.y1 - lh) / 2 / s; q.asal = [k.x + a * c - b * e, k.y + a * e + b * c, (q.y1 - q.y0) / 2 / s]; });
-      return kata;
+      var kata = await bagi({ apa: 'baca', abu: k.olah ? jernihkan(px, lw, lh, k.olah[0], k.olah[1]) : ratakan(px, lw, lh, true), w: lw, h: lh, psm: psm });
+      kata.forEach(function (q) { var a = (q.x0 + q.x1 - lw) / 2 / s, b = (q.y0 + q.y1 - lh) / 2 / s; q.asal = [kx + a * c - b * e, ky + a * e + b * c, (q.y1 - q.y0) / 2 / s]; });
+      kata.ukuran = [lw, lh]; return kata;
     };
     var jelas = function (kata) { return kata.filter(function (q) { return q.c > 70 && /[A-Za-z]{3}|\d{3}/.test(q.t); }).length; };
     for (var i = 0; i < kertas.length; i++) {
       var k = kertas[i], baca = [], maju = function (n) { if (kabar) kabar((i + n / 3) / kertas.length); }; maju(0);
       var kt = await potret(k, 900, 6), mutu = k.mutu ? k.mutu.m : [];
-      // Hampir gak ada yang kebaca: gambarnya dijernihin dulu, dan cara yang paling manjur dipakai seterusnya.
-      if (jelas(kt) < 12) { lihat({ apa: 'jernih', mutu: mutu }); for (var o = 0; o < 2; o++) { var kj = Object.assign({}, k, { olah: [[1, 0], [1, 8]][o] }), kh = await potret(kj, 900, 6); if (jelas(kh) > jelas(kt) + 2) { kt = kh; k = kj; } } }
-      if (jelas(kt) < 6) { // fotonya rebah atau kebalik. Tulisan terbalik kadang tetep "kebaca", jadi semua arah dicoba terus dipilih yang paling jelas.
-        var asal = k; for (var p = 1; p < 4 && (p < 3 || jelas(kt) < 12); p++) {
-          var r = Object.assign({}, asal, p < 3 ? { w: asal.h, h: asal.w, sudut: asal.sudut + (p === 1 ? 1 : -1) * Math.PI / 2 } : { sudut: asal.sudut + Math.PI }, { olah: asal.olah || [1, 0] });
-          var kr = await potret(r, 900, 6); if (jelas(kr) >= 6 && jelas(kr) > jelas(kt)) { kt = kr; k = r; }
+      // Hampir gak ada yang kebaca: mungkin fotonya kebalik, rebah, atau gelap. Yang paling sering itu kebalik, jadi dicek duluan. Kalau
+      // terbaliknya kebaca jelas, sisanya gak perlu dicoba. Kalau nggak, gambarnya dijernihin, terus semua arah dicoba.
+      if (jelas(kt) < 12) {
+        lihat({ apa: 'jernih', mutu: mutu }); var asal = k, balik = null, putar = function (p) { return Object.assign({}, asal, p < 3 ? { w: asal.h, h: asal.w, sudut: asal.sudut + (p === 1 ? 1 : -1) * Math.PI / 2 } : { sudut: asal.sudut + Math.PI }, { olah: asal.olah || [1, 0] }); };
+        var jernih = function (o) { var kj = Object.assign({}, asal, { olah: [[1, 0], [1, 8]][o] }); return { k: kj, janji: potret(kj, 900, 6) }; }, aman = function (x) { x.janji.catch(function () {}); return x; }, coba = [];
+        if (jelas(kt) < 6) { var kb = putar(3); balik = aman({ k: kb, janji: potret(kb, 900, 6) }); balik.kata = await balik.janji; }
+        if (balik && jelas(balik.kata) >= 20) { kt = balik.kata; k = balik.k; }
+        else {
+          coba = [aman(jernih(0)), aman(jernih(1))];
+          for (var o = 0; o < 2; o++) { var cj = coba[o], kh = await cj.janji; if (jelas(kh) > jelas(kt) + 2) { kt = kh; k = cj.k; } }
+          if (jelas(kt) < 6) { // Tulisan terbalik kadang tetep "kebaca", jadi semua arah dicoba terus dipilih yang paling jelas.
+            var sama = JSON.stringify(k.olah || [1, 0]) === '[1,0]'; asal = k; var rebah = [1, 2].map(function (p) { var kr = putar(p); return aman({ k: kr, janji: potret(kr, 900, 6) }); });
+            for (var p = 1; p < 4 && (p < 3 || jelas(kt) < 12); p++) { var cr = p < 3 ? rebah[p - 1] : sama && balik ? balik : { k: putar(3) }, kr = cr.kata || await (cr.janji || potret(cr.k, 900, 6)); if (jelas(kr) >= 6 && jelas(kr) > jelas(kt)) { kt = kr; k = cr.k; } }
+          }
         }
       }
       if (jelas(kt) < 4) { sebab = sebab.concat(mutu); continue; }
@@ -138,12 +174,14 @@ var Pembaca = (function () {
       var pasang = function (kata) { kata.forEach(function (q) { var y = rapi.h / 2 + ((q.asal[1] - k.y) * Math.cos(k.sudut) - (q.asal[0] - k.x) * Math.sin(k.sudut)) * gs, t = q.asal[2] * gs; q.ya = y - t; q.yz = y + t; }); return kata; };
       pasang(kt); lihat({ apa: 'lurus', no: i, foto: rapi, kertas: k, w: W, h: H });
       var ulang = [1080, 740, 1240], u;
-      for (var n = 0; n < ulang.length; n++) { u = Urai.gabungKasir(baca); if (baca.length > 1 && u && u.mantap) break; kt = pasang(await potret(k.olah ? Object.assign({}, k, { olah: [[1, 8], [1, 0], [0, 0]][n] }) : k, ulang[n], n === 1 ? 11 : 6)); baca.push(kt); if (!n) lihat({ apa: 'kata', w: kv.width, h: kv.height, kata: kt.filter(function (q) { return q.c > 40 && /[A-Za-z0-9]{2}/.test(q.t); }) }); maju(Math.min(3, n + 2)); }
+      // Bacaan kedua dan ketiga jalan barengan, soalnya hampir selalu dua-duanya kepakai. Hasilnya tetep dipakai berurutan, jadi keputusannya sama.
+      var jalan = [], mulai = function (n) { if (n < ulang.length && !jalan[n]) { jalan[n] = potret(k.olah ? Object.assign({}, k, { olah: [[1, 8], [1, 0], [0, 0]][n] }) : k, ulang[n], n === 1 ? 11 : 6); jalan[n].catch(function () {}); } };
+      for (var n = 0; n < ulang.length; n++) { u = Urai.gabungKasir(baca); if (baca.length > 1 && u && u.mantap) break; mulai(n); if (!n && Pembaca.tim()) mulai(1); kt = pasang(await jalan[n]); baca.push(kt); if (!n) lihat({ apa: 'kata', w: kt.ukuran[0], h: kt.ukuran[1], kata: kt.filter(function (q) { return q.c > 40 && /[A-Za-z0-9]{2}/.test(q.t); }) }); maju(Math.min(3, n + 2)); }
       u = Urai.gabungKasir(baca);
       // Belum meyakinkan: mungkin kertasnya kepotong bayangan. Fotonya dibaca utuh juga, terus ikut diadu.
       if (kertas.length === 1 && (!u || !u.tanggal || u.yakin < 80)) {
         var utuh = utuhnya(k);
-        baca.push(pasang(await potret(utuh, Math.min(2200, 900 * utuh.w / k.w), 6)), pasang(await potret(utuh, Math.min(2200, 900 * utuh.w / k.w), 11))); u = Urai.gabungKasir(baca);
+        var du = [6, 11].map(function (m) { return potret(utuh, Math.min(2200, 900 * utuh.w / k.w), m); }); du[1].catch(function () {}); baca.push(pasang(await du[0]), pasang(await du[1])); u = Urai.gabungKasir(baca);
       }
       if (window.UJI) UJI.push(baca);
       if (!u) sebab = sebab.concat(mutu); if (u) { u.foto = rapi; if (!u.tanggal || u.yakin < 80) u.mutu = mutu; await lihat({ apa: 'hasil', item: u }); item.push(u); semua = semua.concat(baca[0]); }
@@ -206,5 +244,5 @@ var Pembaca = (function () {
     try { if (window.createImageBitmap) return await createImageBitmap(g.blob); } catch (e) {}
     try { var i = await ukur(g.url); return { width: i.naturalWidth, height: i.naturalHeight, sumber: i }; } catch (e) { throw salah('gambar', e); }
   }
-  return { muat: muat, baca: baca, struk: struk, batal: matikan, psm: 11, cara: function () { return cara; } };
+  return { muat: muat, baca: baca, struk: struk, batal: matikan, psm: 11, bantu: null, tim: function () { return tim.filter(function (b) { return b.siap; }).length; }, cara: function () { return cara; } };
 })();

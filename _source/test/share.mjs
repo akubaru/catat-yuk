@@ -24,9 +24,10 @@ ok(await p.evaluate(()=>JSON.parse(localStorage.getItem('catatan-pengeluaran-v1'
 // Situs lain juga bisa ngirim ke ./bagikan, jadi jumlah, ukuran, dan jenisnya dibatasi, dan gak pernah kesimpen sendiri.
 const isiC=()=>p.evaluate(()=>localStorage.getItem('catatan-pengeluaran-v1')),kabar=()=>p.locator('#roti').textContent(),png=fs.readFileSync('test/samples/06-qrisB.png'),lama=await isiC();
 await p.route('**/never',r=>r.abort());
-const terima=async()=>{await p.waitForSelector('.mulai');await p.waitForFunction(()=>caches.has('bagikan').then(x=>!x))};
+// Halaman lama ditandai dulu: yang ditunggu halaman barunya, yang udah selesai nerima dan ngebersihin titipan.
+const terima=async()=>{await p.waitForFunction(()=>!window.halamanLama&&!!document.querySelector('.mulai')&&!/bagikan=/.test(location.search)&&caches.has('bagikan').then(x=>!x))};
 await p.addInitScript(()=>{if(!window.Cache)return;const a=Cache.prototype.match;window.ambil=0;Cache.prototype.match=function(x){if(/bagikan\//.test(String(x.url||x)))window.ambil++;return a.apply(this,arguments)}});
-await bagi(Array.from({length:14},(_,i)=>({name:i+'.png',mimeType:'image/png',buffer:png})));await terima();ok(await p.evaluate(()=>window.ambil)===10,'14 gambar: yang diambil 10, kebaca '+await p.evaluate(()=>window.ambil));ok(/4 gambar dilewat/.test(await kabar()),'yang dilewat dikasih tau: '+await kabar());
+await p.evaluate(()=>{window.halamanLama=1});await bagi(Array.from({length:14},(_,i)=>({name:i+'.png',mimeType:'image/png',buffer:png})));await terima();ok(await p.evaluate(()=>window.ambil)===10,'14 gambar: yang diambil 10, kebaca '+await p.evaluate(()=>window.ambil));ok(/4 gambar dilewat/.test(await kabar()),'yang dilewat dikasih tau: '+await kabar());
 await p.goBack().catch(()=>{});await p.goto(HAL);await p.waitForSelector('.trx');
 await bagi([{name:'gede.png',mimeType:'image/png',buffer:Buffer.concat([png,Buffer.alloc(15*1048576+1)])}]);await terima();await p.waitForTimeout(500);ok(await p.locator('#lembar').isHidden()&&/dilewat/.test(await kabar()),'lebih dari 15 MB: ditolak');
 await bagi([{name:'a.html',mimeType:'text/html',buffer:Buffer.from('<b>x')},{name:'b.svg',mimeType:'image/svg+xml',buffer:Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>')}]);await terima();await p.waitForTimeout(500);ok(await p.locator('#lembar').isHidden()&&/2 gambar dilewat/.test(await kabar()),'bukan gambar: ditolak '+await kabar());

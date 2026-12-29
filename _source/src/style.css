@@ -15,7 +15,7 @@ main,.lembar-isi{max-width:600px;margin:0 auto;padding:16px}
 /* Label Web atau Beta di pinggir atas. APK resmi gak punya. */
 .asal{position:fixed;top:calc(2px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:20;pointer-events:none;padding:0 10px;border-radius:var(--sudut-2);background:var(--nada);color:var(--nada-t);font-size:var(--tulis-1);line-height:17px;font-weight:600;white-space:nowrap}
 .asal.beta{background:var(--utama);color:var(--utama-t)}
-.berlabel main,.berlabel .lembar-isi{padding-top:24px}
+.berlabel main,.berlabel .lembar-isi{padding-top:26px}
 .berlabel .atasan{padding-top:calc(18px + env(safe-area-inset-top));padding-bottom:4px}
 main{overflow-x:clip;display:grid}
 .tab{grid-area:1/1;min-width:0;height:0;overflow:hidden;content-visibility:hidden}

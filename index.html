@@ -3,13 +3,13 @@
 <html lang="id" translate="no">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5I4vAt2uNxbI3SS/Qc0pDU76loktaJzcQBPCVF1j9Gk=' 'sha256-GR6jQcE8Hc8/R9Sk6MVNq73F3wacWzU4dWfSl6GK59M=' 'sha256-BKGtbRrwB9CTj9RVDnvTT0NY5dmjWElw/INg0tuQ3yw=' 'sha256-SRhWV7sTQIwBBSusQ/1I5BUAliHhwZxDgZwxa+2JH8k=' 'wasm-unsafe-eval'; worker-src blob: 'self'; manifest-src 'self'; style-src 'sha256-4ZVS/VNS6meDXwvpo1udKr4lb6Smdpu0p0spm3NYjog='; img-src blob: data: 'self'; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5I4vAt2uNxbI3SS/Qc0pDU76loktaJzcQBPCVF1j9Gk=' 'sha256-GR6jQcE8Hc8/R9Sk6MVNq73F3wacWzU4dWfSl6GK59M=' 'sha256-R+PY+kEm6wpy58SEeeM53iVm/xoTTTX2p0a/ognd4eo=' 'sha256-SRhWV7sTQIwBBSusQ/1I5BUAliHhwZxDgZwxa+2JH8k=' 'wasm-unsafe-eval'; worker-src blob: 'self'; manifest-src 'self'; style-src 'sha256-ittdrCW9CHv3aSH+hf3hzOqDC98TdQOvEWIX945PzGw='; img-src blob: data: 'self'; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="google" content="notranslate">
 <meta name="theme-color" content="#eef3f1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<meta name="rilis" content="c34598d03ad7">
+<meta name="rilis" content="341a96bbf0c4">
 <title>Catat Yuk</title>
 <script>try{var t=localStorage.getItem('catat-tema');if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
 <style>:root{color-scheme:light dark;--h:165;--pegas-cepat:linear(0,0.038,0.133,0.262,0.405,0.549,0.682,0.799,0.895,0.971,1.026,1.063,1.085,1.094,1.094,1.087,1.076,1.063,1.049,1.036,1.024,1.014,1.006,1,0.995,0.993,0.991,0.991,0.991,0.992,0.993,0.995,1);--lama-cepat:330ms;--pegas-biasa:linear(0,0.025,0.087,0.173,0.27,0.37,0.469,0.56,0.644,0.718,0.781,0.835,0.879,0.915,0.944,0.966,0.983,0.995,1.004,1.009,1.013,1.015,1.015,1.015,1.014,1.013,1.011,1.01,1.008,1.007,1.005,1.004,1);--lama-biasa:390ms;--pegas-pelan:linear(0,0.023,0.082,0.165,0.261,0.364,0.466,0.564,0.655,0.735,0.806,0.866,0.915,0.955,0.986,1.009,1.025,1.036,1.043,1.046,1.046,1.044,1.04,1.036,1.032,1.027,1.022,1.018,1.014,1.011,1.008,1.005,1);--lama-pelan:510ms;--pegas-efek:linear(0,0.026,0.09,0.173,0.264,0.355,0.442,0.522,0.594,0.657,0.713,0.76,0.801,0.835,0.864,0.888,0.908,0.925,0.939,0.95,0.96,0.967,0.973,0.979,0.983,0.986,0.989,0.991,0.993,0.994,0.995,0.996,1);--lama-efek:200ms;
@@ -28,6 +28,11 @@
 html{-webkit-text-size-adjust:100%;background:var(--latar)}
 body{margin:0;background:var(--latar);color:var(--tinta);font:16px/1.45 system-ui,Roboto,sans-serif;padding-bottom:calc(172px + env(safe-area-inset-bottom))}
 main,.lembar-isi{max-width:600px;margin:0 auto;padding:16px}
+/* Label Web atau Beta di pinggir atas. APK resmi gak punya. */
+.asal{position:fixed;top:calc(2px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:20;pointer-events:none;padding:0 10px;border-radius:var(--sudut-2);background:var(--nada);color:var(--nada-t);font-size:var(--tulis-1);line-height:17px;font-weight:600;white-space:nowrap}
+.asal.beta{background:var(--utama);color:var(--utama-t)}
+.berlabel main,.berlabel .lembar-isi{padding-top:26px}
+.berlabel .atasan{padding-top:calc(18px + env(safe-area-inset-top));padding-bottom:4px}
 main{overflow-x:clip;display:grid}
 .tab{grid-area:1/1;min-width:0;height:0;overflow:hidden;content-visibility:hidden}
 .tab.aktif,.tab.ikut{height:auto;overflow:visible;content-visibility:visible;will-change:transform,opacity}
@@ -515,6 +520,7 @@ h2+.beda{border-top:0}
 <body>
 <main id="isi"></main>
 <div id="atasan" class="atasan" aria-hidden="true"></div>
+<div id="asal" class="asal" aria-hidden="true" hidden></div>
 <div id="dok">
 <div id="ketik" class="ketik" role="group"><div class="bisik"><p id="bisik" class="kecil"></p></div><button id="tambah" class="tb bulat nada tambah" type="button"></button><textarea id="cepat" rows="1" autocomplete="off" spellcheck="false" enterkeyhint="send" aria-describedby="bisik"></textarea><button id="kirim" class="tb bulat utama kirim" type="button"></button></div>
 <nav aria-label="Menu utama" data-di="0"><div class="badan"><i class="pil"></i><button data-tab="catat"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9.5 8h5M9.5 12h5"/></svg><span>Catat</span></button><button data-tab="ringkas"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-6M12 20V4M19 20v-9"/></svg><span>Ringkasan</span></button><button data-tab="data"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.500v5"/></svg><span>Setelan</span></button></div></nav>
@@ -2475,7 +2481,7 @@ var Panduan = (function () {
   var POS = ['Sewa', 'Uang istri', 'Orang tua', 'Cicilan utang', 'BPJS', 'Internet', 'Listrik', 'Air', 'YouTube Premium', 'Dapur & makan', 'Kebutuhan bayi', 'Transportasi', 'Kebutuhan rumah', 'Laundry', 'Jasa bersih-bersih', 'Hiburan & pribadi'];
   var TABUNGAN = ['Dana darurat', 'Tabungan anak', 'Dana tahunan'];
   var BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'], HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-  var VERSI = '1.49 (29 Des 2026)';
+  var VERSI = '1.50 (29 Des 2026)';
   var KUNCI = 'catatan-pengeluaran-v1', TANPA = 'Belum ada pos', WARNA = { Hijau: 165, Biru: 255, Ungu: 300, Merah: 20, Kuning: 85, Laut: 210 };
   var $ = function (id) { return document.getElementById(id); };
   var berkas = $('berkas'), berkas2 = $('berkas2'), kamera = $('kamera');
@@ -2750,8 +2756,14 @@ var Panduan = (function () {
     var pindah = []; tiap(function (e, k, y) { var d = dulu[k] === undefined ? null : Math.round(dulu[k] - y); if (d !== 0) pindah.push([e, d]); });
     Promise.all(pindah.map(function (x) { return gerak(x[0], x[1] === null ? [{ opacity: 0 }, { opacity: 1 }] : [{ transform: 'translateY(' + x[1] + 'px)' }, { transform: 'none' }], x[1] === null ? 'efek' : 'biasa'); })).then(function () { if (kini === selipKe) p.classList.remove('selip'); });
   }
+  // Label kecil di atas, biar di screenshot ketauan ini web atau Beta. APK resmi sengaja polos.
+  function labeli() {
+    var beta = !!(window.HP && HP.beta && HP.beta()), e = $('asal'); if (window.HP && !beta) return;
+    e.textContent = (beta ? 'Beta ' : 'Web ') + VERSI.split(' ')[0]; e.classList.toggle('beta', beta); e.hidden = false; document.documentElement.classList.add('berlabel');
+  }
   // Bagian yang ditulis langsung di page.html. Sisanya ikut ganti waktu digambar ulang.
   function bahasai() {
+    labeli();
     Bahasa.kini = data.bahasa === 'en' ? 'en' : 'id'; Bahasa.sebut = function (p) { return punya(data.nama, p) ? data.nama[p] : ''; }; document.documentElement.lang = Bahasa.kini;
     var n = document.querySelector('nav'), t = { catat: 'Catat', ringkas: 'Ringkasan', data: 'Setelan' }; n.setAttribute('aria-label', tr('Menu utama')); $('atasan').replaceChildren(); isiDok();
     n.querySelectorAll('button').forEach(function (b) { b.querySelector('span').textContent = tr(t[b.dataset.tab]); });

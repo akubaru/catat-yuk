@@ -16,7 +16,7 @@ var LINK_SHEET = [];
 // Isi sheet yang dibikin buatSheet: tanggal mulai periode, terus nama pos dan anggarannya. Diisi halaman waktu skripnya disalin.
 var CONTOH = { mulai: 1, pos: [['Sewa', 0], ['Keluarga', 0], ['Internet', 0], ['Listrik', 0], ['Air', 0], ['Langganan', 0], ['Dapur & makan', 0], ['Transportasi', 0], ['Kebutuhan rumah', 0], ['Laundry', 0], ['Hiburan & pribadi', 0]] };
 
-var VERSI = 4; // dibaca halaman, biar tau skripnya udah bisa ngerapiin baris atau belum
+var VERSI = 5; // dibaca halaman, biar tau skripnya udah bisa ngerapiin baris atau belum
 var KEPALA = ['Keterangan', 'Tanggal', 'Pos', 'Jumlah', 'Catatan'];
 var BULAN = { jan: 1, feb: 2, mar: 3, apr: 4, mei: 5, may: 5, jun: 6, jul: 7, agu: 8, agt: 8, ags: 8, aug: 8, sep: 9, okt: 10, oct: 10, nov: 11, des: 12, dec: 12 };
 
@@ -216,7 +216,9 @@ function lihat_(hari) {
   var pas = d.filter(function (p) { return p.a <= hari && hari <= p.z; });
   if (pas.length > 1) throw galat_('ganda', 'Ada ' + pas.length + ' file buat periode yang sama. Ganti nama atau hapus salinannya dulu.');
   var p = pas[0] || d[0], s = buka_(p);
-  return { versi: VERSI, nama: p.nama, tab: s.sh.getName(), a: p.a, z: p.z, lewat: !pas.length, link: s.ss.getUrl(), pos: s.pos, terakhir: s.baris.slice(-10).reverse() };
+  return { versi: VERSI, nama: p.nama, tab: s.sh.getName(), a: p.a, z: p.z, lewat: !pas.length, link: s.ss.getUrl(), pos: s.pos, terakhir: s.baris.slice(-10).reverse(),
+    // Semua baris periode ini, buat dicocokin sama catatan di HP. Cuma dibaca.
+    baris: s.baris.slice(0, 3000).map(function (x) { return { no: x.no, ket: x.ket.slice(0, 200), tgl: x.tgl, pos: x.pos, jumlah: x.jumlah, cat: x.cat.slice(0, 500) }; }) };
 }
 
 // ---------- Tambah baris ----------

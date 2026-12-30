@@ -19,7 +19,7 @@ jobs:
         with: { node-version: 22 }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
-      - run: npm ci && npm run build && cd android && ./gradlew --no-daemon -q assembleDebug lintRelease
+      - run: npm ci && npm run build && cd android && ./gradlew --no-daemon -q assembleDebug lintPolosRelease lintCloudRelease
       - name: Start Android
         run: |
           sudo chmod 666 /dev/kvm

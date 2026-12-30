@@ -17,30 +17,29 @@ var Excel = (function () {
     a.forEach(function (f) { tulis([[4, 0x02014b50], [2, 20]].concat(info(f), [[2, 0], [2, 0], [2, 0], [4, 0], [4, f.p]])); h.set(f.n, p); p += f.n.length; });
     tulis([[4, 0x06054b50], [2, 0], [2, 0], [2, a.length], [2, a.length], [4, daftar], [4, isi], [2, 0]]); return h;
   }
-  // Gaya sel: 1 judul, 2 tanggal, 3 rupiah. Sel rupiah boleh bawa rumus, biar ikut kehitung waktu diubah di Excel.
-  function sel(k, no, x, judul) {
-    var r = ' r="' + String.fromCharCode(65 + k) + no + '"';
+  // Gaya sel, format angkanya sama kayak yang dibikin buatSheet di Code.gs.
+  var GAYA = { kepala: 1, tgl: 2, rp: 3, judul: 4, tebal: 5, ang: 6, angTebal: 7 };
+  function sel(k, no, x) {
     if (x === '' || x === null || x === undefined) return '';
-    if (typeof x === 'number') return '<c' + r + '><v>' + x + '</v></c>';
-    if (x.rp !== undefined) return '<c' + r + ' s="3">' + (x.rumus ? '<f>' + teks(x.rumus) + '</f>' : '') + '<v>' + x.rp + '</v></c>';
-    if (x.tgl) { var t = x.tgl.split('-').map(Number); return '<c' + r + ' s="2"><v>' + (Date.UTC(t[0], t[1] - 1, t[2]) / 864e5 + 25569) + '</v></c>'; }
-    return '<c' + r + (judul ? ' s="1"' : '') + ' t="inlineStr"><is><t xml:space="preserve">' + teks(x) + '</t></is></c>';
+    if (typeof x !== 'object') x = { v: x };
+    var r = '<c r="' + String.fromCharCode(65 + k) + no + '"' + (x.g ? ' s="' + GAYA[x.g] + '"' : ''), v = x.v;
+    if (x.tgl) { var t = x.tgl.split('-').map(Number); v = Date.UTC(t[0], t[1] - 1, t[2]) / 864e5 + 25569; }
+    return typeof v === 'number' ? r + '>' + (x.rumus ? '<f>' + teks(x.rumus) + '</f>' : '') + '<v>' + v + '</v></c>' : r + ' t="inlineStr"><is><t xml:space="preserve">' + teks(v) + '</t></is></c>';
   }
   function lembaran(l) {
-    var semua = [l.judul].concat(l.baris), ujung = 'A1:' + String.fromCharCode(64 + l.judul.length) + semua.length;
-    return XML + '<worksheet xmlns="' + NS + 'spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>' +
-      l.lebar.map(function (w, i) { return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>'; }).join('') + '</cols><sheetData>' +
-      semua.map(function (b, i) { return '<row r="' + (i + 1) + '">' + b.map(function (x, k) { return sel(k, i + 1, x, !i); }).join('') + '</row>'; }).join('') + '</sheetData><autoFilter ref="' + ujung + '"/></worksheet>';
+    return XML + '<worksheet xmlns="' + NS + 'spreadsheetml/2006/main"><cols>' +
+      l.lebar.map(function (w, i) { return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '"' + (l.kolom && l.kolom[i] ? ' style="' + GAYA[l.kolom[i]] + '"' : '') + ' customWidth="1"/>'; }).join('') + '</cols><sheetData>' +
+      l.baris.map(function (b, i) { return b.length ? '<row r="' + (i + 1) + '">' + b.map(function (x, k) { return sel(k, i + 1, x); }).join('') + '</row>' : ''; }).join('') + '</sheetData></worksheet>';
   }
-  // tab: [{ nama, judul: [..], lebar: [..], baris: [[..]] }]. Isi sel: teks, angka, { rp: angka }, atau { tgl: '2027-01-31' }.
+  // tab: [{ nama, lebar: [..], kolom: [gaya bawaan], baris: [[..]], sembunyi }]. Isi sel: teks, angka, atau { v, g: gaya, rumus } dan { tgl, g }.
   function buat(tab) {
     var no = function (f) { return tab.map(function (t, i) { return f(i + 1, t); }).join(''); }, OD = NS + 'officeDocument/2006/relationships', CT = 'application/vnd.openxmlformats-officedocument.spreadsheetml.';
     return zip([
       ['[Content_Types].xml', XML + '<Types xmlns="' + NS + 'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="' + CT + 'sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="' + CT + 'styles+xml"/>' + no(function (i) { return '<Override PartName="/xl/worksheets/sheet' + i + '.xml" ContentType="' + CT + 'worksheet+xml"/>'; }) + '</Types>'],
       ['_rels/.rels', XML + '<Relationships xmlns="' + NS + 'package/2006/relationships"><Relationship Id="rId1" Type="' + OD + '/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
-      ['xl/workbook.xml', XML + '<workbook xmlns="' + NS + 'spreadsheetml/2006/main" xmlns:r="' + OD + '"><sheets>' + no(function (i, t) { return '<sheet name="' + teks(t.nama) + '" sheetId="' + i + '" r:id="rId' + i + '"/>'; }) + '</sheets></workbook>'],
+      ['xl/workbook.xml', XML + '<workbook xmlns="' + NS + 'spreadsheetml/2006/main" xmlns:r="' + OD + '"><sheets>' + no(function (i, t) { return '<sheet name="' + teks(t.nama) + '" sheetId="' + i + (t.sembunyi ? '" state="hidden' : '') + '" r:id="rId' + i + '"/>'; }) + '</sheets></workbook>'],
       ['xl/_rels/workbook.xml.rels', XML + '<Relationships xmlns="' + NS + 'package/2006/relationships">' + no(function (i) { return '<Relationship Id="rId' + i + '" Type="' + OD + '/worksheet" Target="worksheets/sheet' + i + '.xml"/>'; }) + '<Relationship Id="rId' + (tab.length + 1) + '" Type="' + OD + '/styles" Target="styles.xml"/></Relationships>'],
-      ['xl/styles.xml', XML + '<styleSheet xmlns="' + NS + 'spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="d\\ mmm\\ yyyy"/><numFmt numFmtId="165" formatCode="&quot;Rp&quot;#,##0;\\-&quot;Rp&quot;#,##0"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFCDE6DA"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>']
+      ['xl/styles.xml', XML + '<styleSheet xmlns="' + NS + 'spreadsheetml/2006/main"><numFmts count="3"><numFmt numFmtId="164" formatCode="d\\ mmm\\ yyyy"/><numFmt numFmtId="165" formatCode="&quot;Rp&quot;#,##0;\\-&quot;Rp&quot;#,##0;&quot;-&quot;"/><numFmt numFmtId="166" formatCode="&quot;Rp&quot;#,##0;[Red]\\-&quot;Rp&quot;#,##0;&quot;-&quot;"/></numFmts><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFCDE6DA"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="8"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="166" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="166" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>']
     ].concat(tab.map(function (t, i) { return ['xl/worksheets/sheet' + (i + 1) + '.xml', lembaran(t)]; })));
   }
   // ---------- Baca ----------
@@ -99,5 +98,5 @@ var Excel = (function () {
   // Jumlah: angka, atau teks kayak Rp70.500 dan 70,500.00. Yang gak kebaca balikannya NaN.
   function jumlah(x) { if (typeof x === 'number') return Math.round(x); x = String(x || '').trim(); if (!/^-?\s*(rp\.?)?\s*\d[\d.,]*$/i.test(x)) return NaN; return +x.replace(/[.,]\d\d?$/, '').replace(/\D/g, '') * (x[0] === '-' ? -1 : 1); }
   function b64(a) { var s = ''; for (var i = 0; i < a.length; i += 32768) s += String.fromCharCode.apply(null, a.subarray(i, i + 32768)); return btoa(s); }
-  return { buat: buat, baca: baca, tanggal: tanggal, jumlah: jumlah, bersih: bersih, b64: b64, JENIS: JENIS };
+  return { sidik: function (s) { return crc(new TextEncoder().encode(s)); }, buat: buat, baca: baca, tanggal: tanggal, jumlah: jumlah, bersih: bersih, b64: b64, JENIS: JENIS };
 })();

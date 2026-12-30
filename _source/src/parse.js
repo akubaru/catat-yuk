@@ -269,7 +269,7 @@ var Urai = (function () {
     return '';
   }
   // Barang yang dibeli: baris di tengah yang ada harganya. Namanya bisa sebaris sama harga, atau di baris atasnya ("18,400 X 1   18,400").
-  var B_STOP = /^\W*(grand\s*|sub\s*)?(?:[tjlo]{0,3}|la)tal\b|\b(total|tal|[il1]?)\s*ite[mnh]\b|\bsub\s*total\b|\bharga jual\b|\btagihan\b/i, B_BUKAN = /\b(total belanja|vou?cher|\w?is[ck]|dis[ck]\w*|diskon|potongan|hemat|npwp|telp?|sms|kasir|cashier|bon|store|rct|nota|order|meja|shift|harga|volume|pulau|operator|ppn|pb1|pajak|tax|service|tunai|cash|kembali\w*|paid|changes?|sold|charge|pembulatan|rounding|ongkir)\b/i;
+  var B_STOP = /^\W*(grand\s*|sub\s*)?(?:[tjlo]{0,3}|la)tal\b|\b(total|tal|[il1]?)\s*ite[mnh]\b|\bsub\s*total\b|\bharga jual\b|\btagihan\b|\bharus\s*di\s?bayar\b|^\W*sum\b/i, B_JUDUL = /\bsatuan\b|\bqty\b/i, B_BUKAN = /\b(total belanja|vou?cher|\w?is[ck]|dis[ck]\w*|diskon|potongan|hemat|npwp|telp?|sms|kasir|cashier|bon|store|rct|nota|order|meja|shift|harga|volume|pulau|operator|ppn|pb1|pajak|tax|service|tunai|cash|kembali\w*|paid|changes?|sold|charge|pembulatan|rounding|ongkir)\b/i;
   function bil(t) { t = t.replace(/^[^\d|lI]+|[^\d|lI]+$/g, ''); if (/^[|lI]$/.test(t)) return 1; if (/^0[.,]\d+$|^\d+[.,]\d{1,2}$/.test(t)) return parseFloat(t.replace(',', '.')); return +t.replace(/\D/g, '') || 0; }
   // Berapa banyak dan berapa harganya. a dan b: angka sebelum jumlah akhir, bisa banyaknya dulu atau harga satuannya dulu.
   function takaran(a, b, j, sebaris) {
@@ -282,11 +282,27 @@ var Urai = (function () {
     var n = [a, b].filter(function (v) { return v >= 1 && v <= 50 && v % 1 === 0 && j / v >= 100 && (j / v) % 1 === 0; })[0]; return { q: n || 1, s: '', j: j };
   }
   function barang(brs, kini) {
-    var h = [], atas = null, H = /(?<![\d.,])\d{1,3}(?:[.,]\s?\d{3})+\W*$/;
+    var h = [], atas = null, kode = null, H = /(?<![\d.,])\d{1,3}(?:[.,]\s?\d{3})+\W*$/;
     for (var i = 0; i < brs.length; i++) {
       var r = brs[i], s = r.asli || r.s, m, n = '', c = r, yk = 99, tk = null, ak = '', sisa = ''; // sisa: angka yang masih bagian nama, kayak "80 G" yang kebaca "80 6"
       if ((m = /nama produk\W+([A-Za-z].*)/i.exec(s))) { h.push({ n: m[1].trim(), c: 60, q: 1, s: '', j: 0 }); continue; }
-      if (B_STOP.test(s)) break;
+      if (B_STOP.test(s) && !(B_JUDUL.test(s) && !r.uang.length)) break; // "Harga satuan Qty Harga Jual" itu judul kolom
+      // Tiga baris per barang: namanya, terus kode dan harga satuan, terus banyaknya dan jumlahnya.
+      if (kode) {
+        var kd = kode, ang = s.replace(/([.,])\s+(?=\d{3})/g, '$1'), ek = /(?:^|[^\d.,])(\d{1,3}(?:[ .,]\d{3})+)\W*$/.exec(ang); kode = null;
+        if (ek && (bil(ek[1].replace(/\s/g, '')) === kd.b.h || !/[A-Za-z]{3}[^A-Za-z].*[A-Za-z]{3}/.test(ang)) && !cariTanggal(s, kini)) {
+          var jk = bil(ek[1].replace(/\s/g, '')), dp = /^\W*(\d{1,3})\W+$/.exec(ang.slice(0, ek.index + 1)), kali = kd.b.h ? jk / kd.b.h : 0;
+          if (kali >= 1 && kali <= 200 && kali % 1 === 0) kd.b.q = kali; else if (dp && +dp[1] && jk % +dp[1] === 0) kd.b.q = +dp[1];
+          kd.b.j = jk; delete kd.b.h; atas = null; continue;
+        }
+        delete kd.b.h;
+      }
+      if (atas && (m = /^\W*\d{6,14}\W+(\d[\d.,\s]*)\W*$/.exec(s))) {
+        var nk = (atas.asli || atas.s).replace(/^\W*[1lI|!]\s+(?=[A-Za-z])|^[^A-Za-z0-9]+|[^A-Za-z0-9)&]+$/g, ''), kk = (atas.k || []).filter(function (k) { return /[A-Za-z]{2}/.test(k.t); }), ck = atas.k && atas.k.length ? kk.length ? kk.reduce(function (z, k) { return z + k.c; }, 0) / kk.length : 0 : 99;
+        var hs = /^\d{1,3}(?:[.,]\s?\d{3})+\W*$/.test(m[1]) ? bil(m[1].replace(/\s/g, '')) : 0; atas = null;
+        if (ck >= 40 && (nk.match(/[A-Za-z]/g) || []).length > 2) { var bk = { n: nk, c: ck, q: 1, s: '', j: hs, k: 1, h: hs }; h.push(bk); kode = { b: bk }; }
+        continue;
+      }
       // Potongan harga nempel ke barang di atasnya.
       if (h.length && /\b(vou?cher|\w?is[ck]\w*|potongan)\b/i.test(s) && (m = /(\d{1,3}(?:[.,]\s?\d{3})+|\d{3,6})\D*$/.exec(s))) { var pt = bil(m[1].replace(/\s/g, '')); var ba = h[h.length - 1]; if (pt < ba.j) { ba.j -= pt; ba.d = (ba.d || 0) + pt; } continue; }
       if (B_BUKAN.test(s) || K_NON.test(s) || cariTanggal(s, kini) || /\d\.\d{3}\.\d{3}\.\d|\d-\d{3}\.\d{3}/.test(s)) { atas = null; continue; }
@@ -422,7 +438,7 @@ var Urai = (function () {
       if (K_KEMBALI.test(s)) { kembali = u; continue; }
       if (/\bsub\s*total\b|\bharga jual\b/i.test(s)) { dukung(u.n, 1, r, u.c, 'sub'); continue; }
       if (K_BUKAN.test(s)) { if (/\btotal\s*(item|qty|barang)\b/i.test(s)) dukung(u.n, 1, r, u.c, 'sub'); continue; }
-      if (/\btotal\b|\btagihan\b/i.test(s)) dukung(u.n, /grand|bayar|belanja|harga|tagihan/i.test(s) ? 5 : 4, r, u.c, 'total');
+      if (/\btotal\b|\btagihan\b|\bharus\s*di\s?bayar\b/i.test(s)) dukung(u.n, /grand|bayar|belanja|harga|tagihan/i.test(s) ? 5 : 4, r, u.c, 'total');
       else if (K_NON.test(s)) dukung(u.n, 3, r, u.c, 'non');
       else if (K_BAYAR.test(s)) { bayar = u; dukung(u.n, 1, r, u.c, 'bayar'); }
     }
@@ -439,10 +455,12 @@ var Urai = (function () {
     var RT = /(?<!\d)\d{1,2}\s?[\/\-.]\s?(\d{1,2}|[A-Za-z]{3,9})\s?[\/\-.]\s?(20)?\d\d(?!\d)|(?<!\d)20\d\d-\d\d-\d\d|(?<!\d)\d{1,2}\s+[A-Za-z]{3,9}\.?\s+(20)?\d\d(?!\d)/;
     for (i = 0; i < brs.length && !tgl; i++) { var m = RT.exec(brs[i].asli || brs[i].s); if (m) { tgl = cariTanggal(m[0].replace(/\s?([\/\-.])\s?/g, '$1'), kini); if (tgl > batas) tgl = ''; } }
     // Nama toko: tulisan pertama di atas yang bukan alamat, nomor, atau garis putus-putus yang kebaca jadi huruf.
-    var nama = '', cad = '';
+    var nama = '', cad = '', POS = /[A-Za-z]{4}.*[\s,]\d{5}\W*$/;
     for (i = 0; i < brs.length && i < 14 && !nama; i++) {
       r = brs[i]; if (r.uang.length && !/spbu/i.test(r.s)) continue;
       s = (r.k ? r.k.filter(function (k) { return k.c > 45; }).map(function (k) { return k.t; }).join(' ') : r.s).replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9.)]+$/g, '');
+      if (POS.test(s)) break; // alamat dan kode pos: nama tokonya ada di atasnya, mungkin kepotong
+      if (/[A-Za-z]{4}\W+(selatan|utara|barat|timur|pusat)\s*,/i.test(r.s) || (!i && /,/.test(r.s) && brs[1] && POS.test(brs[1].s))) break; // yang paling atas pun udah alamat
       if (!/[A-Za-z]{3}/.test(s) || /(.)\1{3}/i.test(s) || /[aeiou]{4}/i.test(s)) continue;
       if (/^(jl|jln|jalan|npwp|telp?|tlp|hp|wa|no|kota|kab|kec|kel|rt|ruko|blok|pasar|www|struk|receipt|nota|kasir|tanggal|tgl|waktu|jam|shift|meja|order|selamat|welcome|bukti|copy|total|item|qty)\b/i.test(s) || cariTanggal(s, kini)) { if (/^(total|item|qty|kasir)/i.test(s)) break; continue; }
       if (/^(pt|cv)\b/i.test(s)) { cad = cad || s; continue; }

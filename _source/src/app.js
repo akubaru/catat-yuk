@@ -3,7 +3,7 @@
   var POS = ['Sewa', 'Uang istri', 'Orang tua', 'Cicilan utang', 'BPJS', 'Internet', 'Listrik', 'Air', 'YouTube Premium', 'Dapur & makan', 'Kebutuhan bayi', 'Transportasi', 'Kebutuhan rumah', 'Laundry', 'Jasa bersih-bersih', 'Hiburan & pribadi'];
   var TABUNGAN = ['Dana darurat', 'Tabungan anak', 'Dana tahunan'];
   var BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'], HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-  var VERSI = '%VERSI%';
+  var VERSI = '%VERSI%', NOMOR = VERSI.replace(/ \(.*/, '');
   var KUNCI = 'catatan-pengeluaran-v1', TANPA = 'Belum ada pos', WARNA = { Hijau: 165, Biru: 255, Ungu: 300, Merah: 20, Kuning: 85, Laut: 210 };
   var $ = function (id) { return document.getElementById(id); };
   var berkas = $('berkas'), berkas2 = $('berkas2'), kamera = $('kamera');
@@ -292,7 +292,7 @@
   // Label kecil di atas, biar di screenshot ketauan ini web atau Beta. APK resmi sengaja polos.
   function labeli() {
     var beta = !!(window.HP && HP.beta && HP.beta()), e = $('asal'); if (window.HP && !beta) return;
-    e.textContent = (beta ? 'Beta ' : 'Web ') + VERSI.split(' ')[0]; e.classList.toggle('beta', beta); e.hidden = false; document.documentElement.classList.add('berlabel');
+    e.textContent = (!beta ? 'Web ' : /beta/.test(NOMOR) ? '' : 'Beta ') + NOMOR; e.classList.toggle('beta', beta); e.hidden = false; document.documentElement.classList.add('berlabel');
   }
   // Bagian yang ditulis langsung di page.html. Sisanya ikut ganti waktu digambar ulang.
   function bahasai() {
@@ -2213,7 +2213,7 @@
     roti(tr('Lagi ngecek versi baru.'));
     try { await r.update(); } catch (e) { return roti(tr('Gagal ngecek. Coba lagi sebentar.')); }
     var w = r.installing; if (w) { roti(tr('Ada versi baru, lagi diambil.')); w.addEventListener('statechange', function () { if (w.state === 'redundant' && !versiBaru) roti(tr('Versi baru belum selesai disebar hosting. Coba lagi beberapa menit.')); }); return; }
-    if (!r.waiting && !versiBaru) roti(tr('Belum ada yang lebih baru dari versi {0}.', VERSI.split(' ')[0])); else if (versiBaru) tawarin();
+    if (!r.waiting && !versiBaru) roti(tr('Belum ada yang lebih baru dari versi {0}.', NOMOR)); else if (versiBaru) tawarin();
   }
   var versiBaru = false, tawarin = function () { roti(tr('Versi baru udah siap.'), tr('Muat ulang'), function () { location.reload(); }); };
   function pasangAplikasi() {
@@ -2274,7 +2274,7 @@
     try { var q = JSON.parse(await Simpanan.ambil(SIMPAN_S) || 'null'); if (q && Sheet.ALAMAT.test(q.url) && /^[0-9a-f]{64}$/.test(q.kunci)) S = { url: q.url, kunci: q.kunci, otomatis: !!q.otomatis, pesan: '', skrip: +q.skrip || 0, pasti: q.pasti === true }; } catch (e) {}
     try { A = saringA(JSON.parse(await Simpanan.ambil(SIMPAN_A) || 'null')); } catch (e) {}
     bahasai(); warnai(); gambar(); kirimOtomatis(); ambilAnggaran();
-    try { var v = await Simpanan.ambil(KUNCI + '-versi'), n = VERSI.split(' ')[0]; if (v && v !== n) roti(tr('Udah update ke versi {0}.', n)); if (v !== n) await Simpanan.taruh(n, KUNCI + '-versi'); } catch (e) {}
+    try { var v = await Simpanan.ambil(KUNCI + '-versi'), n = NOMOR; if (v && v !== n) roti(tr('Udah update ke versi {0}.', n)); if (v !== n) await Simpanan.taruh(n, KUNCI + '-versi'); } catch (e) {}
     if (window.HP) { window.adaTitipan = ambilTitipan; await ambilTitipan(); if (!lapis.length && !rusak && !data.trx.length && !await Simpanan.ambil(KUNCI + '-tempat')) pilihTempat(); } else ambilBagikan();
     Folder.muat().then(function (r) { if (r) keFolder(); }, function () {});
     document.addEventListener('visibilitychange', function () { if (!document.hidden) { if (data.ikutHP) warnai(); ambilAnggaran(); } else jadwalFolder(true); });

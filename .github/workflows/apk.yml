@@ -14,13 +14,16 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - name: Build the page and check it is the released one
         run: |
-          V=$(cut -d' ' -f1 version.txt); echo "V=$V" >> "$GITHUB_ENV"
+          V=$(sed 's/ (.*//' version.txt); echo "V=$V" >> "$GITHUB_ENV"
+          # Betas are only for the web and the test build. Releases are 2.0, 2.1 or 2.0.1.
+          [[ "$V" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]] || { echo "$V is not a release version"; exit 1; }
           if gh release view "v$V" >/dev/null 2>&1; then echo "v$V is already released"; exit 1; fi
           npm ci && npm run build
           cmp dist/pwa/index.html ../index.html
@@ -43,5 +46,15 @@ jobs:
           grep -q "certificate SHA-256 digest: 36f9f1d485a31c5cbbc9417782e222af299c2e2e49605dfdc0a7fb827db3616f" cert.txt || { echo "Signed with the wrong key"; exit 1; }
           "$T/aapt2" dump badging "$RUNNER_TEMP/catat-yuk-$V.apk" | tee badging.txt | grep uses-permission
           grep -q "android.permission.INTERNET" badging.txt && exit 1 || true
-      - name: Publish
-        run: gh release create "v$V" "$RUNNER_TEMP/catat-yuk-$V.apk" --target "$GITHUB_SHA" --title "Catat Yuk $V" --notes "Android app, no internet permission. Needs Android 10 or newer. SHA-256 $(sha256sum "$RUNNER_TEMP/catat-yuk-$V.apk" | cut -d' ' -f1)"
+      - name: Publish, with everything that changed since the last release
+        run: |
+          OLD=$(gh release view --json tagName --jq .tagName)
+          {
+            echo "## What's new"
+            git log --reverse --format=%s "$OLD..HEAD" | sed -nE 's/^v[0-9.]+( beta [0-9]+)?: /- /p' | grep -vx -- '- Release' || true
+            echo
+            echo "Android app, no internet permission. Needs Android 10 or newer."
+            echo "SHA-256 $(sha256sum "$RUNNER_TEMP/catat-yuk-$V.apk" | cut -d' ' -f1)"
+          } > "$RUNNER_TEMP/notes.md"
+          cat "$RUNNER_TEMP/notes.md"
+          gh release create "v$V" "$RUNNER_TEMP/catat-yuk-$V.apk" --target "$GITHUB_SHA" --title "Catat Yuk $V" --notes-file "$RUNNER_TEMP/notes.md"

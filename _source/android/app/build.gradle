@@ -1,8 +1,11 @@
 plugins { id 'com.android.application' }
 
-// Nomor versinya ikut ../version.txt, jadi web dan APK selalu sama.
-def versi = file('../../version.txt').text.trim().split(' ')[0]
-def (a, b) = versi.tokenize('.')*.toInteger()
+// Nomor versinya ikut ../version.txt: "2.0 beta 1", "2.0", atau "2.0.1".
+// versionCode harus naik terus: 2.0 beta 1 = 2000001, 2.0 = 2000099, 2.0.1 = 2000199, 2.1 beta 1 = 2010001. Yang lama paling tinggi 1058.
+def versi = file('../../version.txt').text.replaceAll(/(?s) \(.*/, '').trim()
+def m = versi =~ /^(\d+)\.(\d{1,2})(?:\.(\d{1,2}))?(?: beta (\d{1,2}))?$/
+if (!m.matches() || m.group(4) == '99') throw new GradleException("version.txt gak kebaca: " + versi)
+def kode = m.group(1).toInteger() * 1000000 + m.group(2).toInteger() * 10000 + (m.group(3) ?: '0').toInteger() * 100 + (m.group(4) ?: '99').toInteger()
 
 android {
     namespace 'io.github.akubaru.catatyuk'
@@ -12,7 +15,7 @@ android {
         applicationId 'io.github.akubaru.catatyuk'
         minSdk 29
         targetSdk 36
-        versionCode a * 1000 + b
+        versionCode kode
         versionName versi
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }

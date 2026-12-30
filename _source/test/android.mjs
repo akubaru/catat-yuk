@@ -28,7 +28,7 @@ try{
   await js("document.querySelector('.trx').click()");await sampai("!document.querySelector('#lembar').hidden",'ubah catatan kebuka');await jeda(700);sh('input keyevent BACK');await sampai("document.querySelector('#lembar').hidden",'tombol kembali nutup lembar');ok(new RegExp(PKT.replaceAll('.','\\.')).test(sh('dumpsys window | grep mCurrentFocus')),'tombol kembali: lembarnya ketutup, app tetep kebuka');
   // keyboard
   const t0=await js('innerHeight');await pencet('#cepat');await jeda(2500);const t1=await js('innerHeight'),pp=await js("parseFloat(document.documentElement.style.getPropertyValue('--papan'))"),bw=await js("document.querySelector('#ketik').getBoundingClientRect().bottom");foto('3-keyboard');ok(t1===t0&&pp>200&&Math.abs(t0-pp-10-bw)<2,`keyboard: halamannya tetep, kolomnya pas di atasnya (${t0}, keyboard ${pp}, bawah kolom ${Math.round(bw)})`);sh('input keyevent BACK');await jeda(1500);ok(await js("!document.documentElement.classList.contains('ngetik')&&document.activeElement.id!=='cepat'"),'keyboard ditutup: balik biasa');
-  ok(/^Beta 1\.\d+$/.test(await js("document.querySelector('#asal').textContent")),'label Beta kelihatan');
+  ok(/^(Beta \d+(\.\d+)+|\d+(\.\d+)+ beta \d+)$/.test(await js("document.querySelector('#asal').textContent")),'label Beta kelihatan');
   const ak=await js('HP.aksen()');ok(/^#[0-9a-f]{6}$/.test(ak)&&await js("getComputedStyle(document.documentElement).getPropertyValue('--h')*1!==165"),'warnanya ikut wallpaper: '+ak);
   // gelap terang
   await js('window.tanda=1');sh('cmd uimode night yes');await jeda(2500);ok(await js("matchMedia('(prefers-color-scheme: dark)').matches")&&await js('window.tanda')===1,'mode gelap ikut HP tanpa muat ulang');foto('4-gelap');sh('cmd uimode night no');await jeda(1500);

@@ -12,7 +12,7 @@ await new Promise(ok => server.listen(0, '127.0.0.1', ok)); server.unref(); // u
 export const HAL = `http://127.0.0.1:${server.address().port}/`;
 export const S = AKAR + 'tmp/tangkap/'; fs.mkdirSync(S, { recursive: true });
 export const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'catat-')) + '/';
-export const VERSI = fs.readFileSync(AKAR + 'version.txt', 'utf8').trim().split(' ')[0];
+export const VERSI = fs.readFileSync(AKAR + 'version.txt', 'utf8').replace(/ \(.*/s, '').trim();
 // Urutannya: CHROMIUM=/alamat/chrome kalau diisi, lalu Chromium dari paket npm (gak perlu unduhan Playwright).
 export const CHROME = process.env.CHROMIUM || await (await import('@sparticuz/chromium')).default.executablePath();
 // Buka satu baris di Setelan kalau belum kebuka.

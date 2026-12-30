@@ -3,13 +3,13 @@
 <html lang="id" translate="no">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5I4vAt2uNxbI3SS/Qc0pDU76loktaJzcQBPCVF1j9Gk=' 'sha256-GR6jQcE8Hc8/R9Sk6MVNq73F3wacWzU4dWfSl6GK59M=' 'sha256-W6Ew/5HVRGO6u7fohHZweC37qw8O1SG9sG1kZk5/mJE=' 'sha256-SRhWV7sTQIwBBSusQ/1I5BUAliHhwZxDgZwxa+2JH8k=' 'wasm-unsafe-eval'; worker-src blob: 'self'; manifest-src 'self'; style-src 'sha256-TN0SN1f6MdCysO8Ap6LpCaRpa2a9vSZZtY5mY61ZosU='; img-src blob: data: 'self'; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5I4vAt2uNxbI3SS/Qc0pDU76loktaJzcQBPCVF1j9Gk=' 'sha256-GR6jQcE8Hc8/R9Sk6MVNq73F3wacWzU4dWfSl6GK59M=' 'sha256-A1NFHhvGpWrxu5+fAKH+AQHMXmtPSvmJCus48E1l2v0=' 'sha256-SRhWV7sTQIwBBSusQ/1I5BUAliHhwZxDgZwxa+2JH8k=' 'wasm-unsafe-eval'; worker-src blob: 'self'; manifest-src 'self'; style-src 'sha256-TN0SN1f6MdCysO8Ap6LpCaRpa2a9vSZZtY5mY61ZosU='; img-src blob: data: 'self'; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="google" content="notranslate">
 <meta name="theme-color" content="#eef3f1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<meta name="rilis" content="4cb7bf720851">
+<meta name="rilis" content="7a2f5458f87a">
 <title>Catat Yuk</title>
 <script>try{var t=localStorage.getItem('catat-tema');if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
 <style>:root{color-scheme:light dark;--h:165;--pegas-cepat:linear(0,0.038,0.133,0.262,0.405,0.549,0.682,0.799,0.895,0.971,1.026,1.063,1.085,1.094,1.094,1.087,1.076,1.063,1.049,1.036,1.024,1.014,1.006,1,0.995,0.993,0.991,0.991,0.991,0.992,0.993,0.995,1);--lama-cepat:330ms;--pegas-biasa:linear(0,0.025,0.087,0.173,0.27,0.37,0.469,0.56,0.644,0.718,0.781,0.835,0.879,0.915,0.944,0.966,0.983,0.995,1.004,1.009,1.013,1.015,1.015,1.015,1.014,1.013,1.011,1.01,1.008,1.007,1.005,1.004,1);--lama-biasa:390ms;--pegas-pelan:linear(0,0.023,0.082,0.165,0.261,0.364,0.466,0.564,0.655,0.735,0.806,0.866,0.915,0.955,0.986,1.009,1.025,1.036,1.043,1.046,1.046,1.044,1.04,1.036,1.032,1.027,1.022,1.018,1.014,1.011,1.008,1.005,1);--lama-pelan:510ms;--pegas-efek:linear(0,0.026,0.09,0.173,0.264,0.355,0.442,0.522,0.594,0.657,0.713,0.76,0.801,0.835,0.864,0.888,0.908,0.925,0.939,0.95,0.96,0.967,0.973,0.979,0.983,0.986,0.989,0.991,0.993,0.994,0.995,0.996,1);--lama-efek:200ms;
@@ -2872,7 +2872,7 @@ var Panduan = (function () {
   var POS = ['Sewa', 'Uang istri', 'Orang tua', 'Cicilan utang', 'BPJS', 'Internet', 'Listrik', 'Air', 'YouTube Premium', 'Dapur & makan', 'Kebutuhan bayi', 'Transportasi', 'Kebutuhan rumah', 'Laundry', 'Jasa bersih-bersih', 'Hiburan & pribadi'];
   var TABUNGAN = ['Dana darurat', 'Tabungan anak', 'Dana tahunan'];
   var BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'], HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-  var VERSI = '1.58 (30 Des 2026)';
+  var VERSI = '2.0 beta 1 (30 Des 2026)', NOMOR = VERSI.replace(/ \(.*/, '');
   var KUNCI = 'catatan-pengeluaran-v1', TANPA = 'Belum ada pos', WARNA = { Hijau: 165, Biru: 255, Ungu: 300, Merah: 20, Kuning: 85, Laut: 210 };
   var $ = function (id) { return document.getElementById(id); };
   var berkas = $('berkas'), berkas2 = $('berkas2'), kamera = $('kamera');
@@ -3161,7 +3161,7 @@ var Panduan = (function () {
   // Label kecil di atas, biar di screenshot ketauan ini web atau Beta. APK resmi sengaja polos.
   function labeli() {
     var beta = !!(window.HP && HP.beta && HP.beta()), e = $('asal'); if (window.HP && !beta) return;
-    e.textContent = (beta ? 'Beta ' : 'Web ') + VERSI.split(' ')[0]; e.classList.toggle('beta', beta); e.hidden = false; document.documentElement.classList.add('berlabel');
+    e.textContent = (!beta ? 'Web ' : /beta/.test(NOMOR) ? '' : 'Beta ') + NOMOR; e.classList.toggle('beta', beta); e.hidden = false; document.documentElement.classList.add('berlabel');
   }
   // Bagian yang ditulis langsung di page.html. Sisanya ikut ganti waktu digambar ulang.
   function bahasai() {
@@ -5082,7 +5082,7 @@ var Panduan = (function () {
     roti(tr('Lagi ngecek versi baru.'));
     try { await r.update(); } catch (e) { return roti(tr('Gagal ngecek. Coba lagi sebentar.')); }
     var w = r.installing; if (w) { roti(tr('Ada versi baru, lagi diambil.')); w.addEventListener('statechange', function () { if (w.state === 'redundant' && !versiBaru) roti(tr('Versi baru belum selesai disebar hosting. Coba lagi beberapa menit.')); }); return; }
-    if (!r.waiting && !versiBaru) roti(tr('Belum ada yang lebih baru dari versi {0}.', VERSI.split(' ')[0])); else if (versiBaru) tawarin();
+    if (!r.waiting && !versiBaru) roti(tr('Belum ada yang lebih baru dari versi {0}.', NOMOR)); else if (versiBaru) tawarin();
   }
   var versiBaru = false, tawarin = function () { roti(tr('Versi baru udah siap.'), tr('Muat ulang'), function () { location.reload(); }); };
   function pasangAplikasi() {
@@ -5143,7 +5143,7 @@ var Panduan = (function () {
     try { var q = JSON.parse(await Simpanan.ambil(SIMPAN_S) || 'null'); if (q && Sheet.ALAMAT.test(q.url) && /^[0-9a-f]{64}$/.test(q.kunci)) S = { url: q.url, kunci: q.kunci, otomatis: !!q.otomatis, pesan: '', skrip: +q.skrip || 0, pasti: q.pasti === true }; } catch (e) {}
     try { A = saringA(JSON.parse(await Simpanan.ambil(SIMPAN_A) || 'null')); } catch (e) {}
     bahasai(); warnai(); gambar(); kirimOtomatis(); ambilAnggaran();
-    try { var v = await Simpanan.ambil(KUNCI + '-versi'), n = VERSI.split(' ')[0]; if (v && v !== n) roti(tr('Udah update ke versi {0}.', n)); if (v !== n) await Simpanan.taruh(n, KUNCI + '-versi'); } catch (e) {}
+    try { var v = await Simpanan.ambil(KUNCI + '-versi'), n = NOMOR; if (v && v !== n) roti(tr('Udah update ke versi {0}.', n)); if (v !== n) await Simpanan.taruh(n, KUNCI + '-versi'); } catch (e) {}
     if (window.HP) { window.adaTitipan = ambilTitipan; await ambilTitipan(); if (!lapis.length && !rusak && !data.trx.length && !await Simpanan.ambil(KUNCI + '-tempat')) pilihTempat(); } else ambilBagikan();
     Folder.muat().then(function (r) { if (r) keFolder(); }, function () {});
     document.addEventListener('visibilitychange', function () { if (!document.hidden) { if (data.ikutHP) warnai(); ambilAnggaran(); } else jadwalFolder(true); });

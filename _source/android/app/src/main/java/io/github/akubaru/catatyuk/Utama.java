@@ -1,5 +1,6 @@
 package io.github.akubaru.catatyuk;
 
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
@@ -10,6 +11,8 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.Insets;
+import android.net.ConnectivityManager;
+import android.net.Network;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -52,6 +55,7 @@ import java.util.concurrent.Executors;
 
 /**
  * Pembungkus halaman catat-yuk. Halamannya diambil dari dalam APK, bukan dari internet, dan semua alamat lain ditolak.
+ * Pengecualiannya cuma di APK Cloud: skrip Google Sheets punya pengguna sendiri.
  * Bagian yang gak bisa dikerjain halaman (nyimpen berkas, folder, kamera, terima gambar) lewat jembatan HP di bawah.
  */
 public class Utama extends Activity {
@@ -68,6 +72,7 @@ public class Utama extends Activity {
     private ValueCallback<Uri[]> tungguBerkas;
     private String tungguId, isiSimpan;
     private int papan;
+    private ConnectivityManager.NetworkCallback jaringan;
 
     @Override protected void onCreate(Bundle lama) {
         super.onCreate(lama);
@@ -106,8 +111,25 @@ public class Utama extends Activity {
         web.setWebChromeClient(new Jendela());
         WebView.setWebContentsDebuggingEnabled((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0);
         if (lama == null) terima(getIntent());
+        pantauJaringan();
         web.loadUrl(RUMAH);
         cekWebView();
+    }
+
+    private boolean punyaInternet() { return checkSelfPermission(android.Manifest.permission.INTERNET) == PackageManager.PERMISSION_GRANTED; }
+
+    // Halaman dikasih tau waktu internet putus dan balik lagi, jadi yang belum kekirim bisa nyusul sendiri.
+    @SuppressLint("MissingPermission")
+    private void pantauJaringan() {
+        if (!punyaInternet()) return;
+        ConnectivityManager m = getSystemService(ConnectivityManager.class);
+        web.setNetworkAvailable(m.getActiveNetwork() != null);
+        jaringan = new ConnectivityManager.NetworkCallback() {
+            private void kabari(boolean ada) { runOnUiThread(() -> { if (!isDestroyed()) web.setNetworkAvailable(ada); }); }
+            @Override public void onAvailable(Network n) { kabari(true); }
+            @Override public void onLost(Network n) { kabari(false); }
+        };
+        m.registerDefaultNetworkCallback(jaringan);
     }
 
     // Tampilan dan pembaca gambarnya butuh mesin yang lumayan baru. Yang lama tetep dicoba, tapi dikasih tau.
@@ -133,6 +155,7 @@ public class Utama extends Activity {
     @Override protected void onDestroy() {
         if (isFinishing()) Foto.berkas(this).delete();
         antre.shutdown();
+        if (jaringan != null) getSystemService(ConnectivityManager.class).unregisterNetworkCallback(jaringan);
         alas.removeView(web);
         web.destroy();
         super.onDestroy();
@@ -174,7 +197,9 @@ public class Utama extends Activity {
         @Override public WebResourceResponse shouldInterceptRequest(WebView w, WebResourceRequest r) {
             Uri u = r.getUrl();
             if ("blob".equals(u.getScheme()) || "data".equals(u.getScheme())) return null;
-            String jalan = u.getPath();
+            String jalan = u.getPath(), tuan = u.getHost();
+            // Balikan null artinya diterusin ke internet.
+            if (punyaInternet() && "https".equals(u.getScheme()) && ("script.google.com".equals(tuan) || "script.googleusercontent.com".equals(tuan))) return null;
             if (TUAN.equals(u.getHost()) && "https".equals(u.getScheme()) && jalan != null) try {
                 if (jalan.equals("/")) return new WebResourceResponse("text/html", "utf-8", getAssets().open("index.html"));
                 if (jalan.matches("/bagikan/\\d")) {
@@ -298,7 +323,7 @@ public class Utama extends Activity {
 
         @JavascriptInterface public synchronized void buang(String k) { berkas(k).delete(); }
 
-        @JavascriptInterface public boolean internet() { return checkSelfPermission(android.Manifest.permission.INTERNET) == PackageManager.PERMISSION_GRANTED; }
+        @JavascriptInterface public boolean internet() { return punyaInternet(); }
 
         @JavascriptInterface public void warna(String w, boolean gelap) {
             int c;

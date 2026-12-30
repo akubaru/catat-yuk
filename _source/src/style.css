@@ -65,6 +65,7 @@ button{cursor:pointer;touch-action:manipulation}
 .sambung .tb:last-child{border-top-right-radius:var(--sudut-5);border-bottom-right-radius:var(--sudut-5)}
 .baris-tb{display:flex;gap:8px;margin-top:12px}
 .baris-tb>*{flex:1;padding-inline:12px}
+.bungkus{flex-wrap:wrap}.bungkus>*{flex-basis:40%}
 .info{border-radius:var(--sudut-3);background:var(--awas-l);color:var(--awas);padding:14px 18px;font-size:var(--tulis-2);margin:0 0 14px}
 .petunjuk{margin:10px 0}
 .info .tb.teks{color:inherit;text-decoration:underline}

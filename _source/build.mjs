@@ -18,6 +18,8 @@ const h=r('src/page.html').replace(/%([A-Z]+)%/g,(m,k)=>k in isi?isi[k]:m);fs.mk
 
 // Versi APK: halaman yang sama, tapi gak boleh nyambung ke mana-mana. 'self' itu isi APK-nya sendiri.
 fs.mkdirSync('dist/apk',{recursive:true});fs.writeFileSync('dist/apk/index.html',h.replace(csp,csp.replace(/connect-src [^;]*/,"connect-src 'self'")));
+// Versi APK Cloud: isi APK-nya sendiri, ditambah skrip di Google kayak di web. Selain itu tetep ditolak.
+fs.mkdirSync('dist/cloud',{recursive:true});fs.writeFileSync('dist/cloud/index.html',h.replace(csp,csp.replace(/connect-src /,"connect-src 'self' ")));
 // Versi PWA: halaman yang sama plus sw.js. Manifest dan ikonnya diambil dari akar repo.
 fs.mkdirSync('dist/pwa',{recursive:true});fs.writeFileSync('dist/pwa/index.html',h);
 fs.writeFileSync('dist/pwa/sw.js',r('pwa/sw.js').replace('%VER%',ver));

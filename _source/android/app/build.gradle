@@ -19,7 +19,10 @@ android {
         versionName versi
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
-    sourceSets { main { assets.srcDirs = ['../../dist/apk'] } }
+    // Dua APK dari kode yang sama, nama paketnya juga sama jadi bisa saling timpa. Izin internet cuma ada di src/cloud.
+    flavorDimensions 'jalur'
+    productFlavors { polos { dimension 'jalur' }; cloud { dimension 'jalur' } }
+    sourceSets { polos { assets.srcDirs = ['../../dist/apk'] }; cloud { assets.srcDirs = ['../../dist/cloud'] } }
     // Kunci tanda tangan cuma ada di komputer pemiliknya, dibaca dari variabel lingkungan.
     signingConfigs {
         rilis {

@@ -61,7 +61,7 @@ npm run build
 npm test
 ```
 
-The Android app in `_source/android` wraps the same page and has no internet permission. After `npm run build`, run `./gradlew assembleDebug` there; it needs JDK 21 and the Android SDK.
+The Android app in `_source/android` wraps the same page and has no internet permission. After `npm run build`, run `./gradlew assembleDebug` there; it needs JDK 21 and the Android SDK. That builds two variants: `polos` is the released app, and `cloud` (still in testing) adds internet access for Google Sheets only.
 
 `index.html` and `sw.js` in the root are build output, the source is in `_source/`. Names and comments inside the code are in Indonesian.
 

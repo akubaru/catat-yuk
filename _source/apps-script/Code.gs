@@ -1,7 +1,8 @@
 /**
  * Penghubung catatan pengeluaran ke Google Sheets.
  * Tugasnya nambah baris di "Catatan transaksi", baca ringkasan sheet, dan ngerapiin baris kirimannya sendiri
- * waktu catatannya dihapus atau diubah di HP.
+ * waktu catatannya dihapus atau diubah di HP. Kalau kamu minta dari HP, bisa juga bikin file buat periode yang
+ * belum ada, dan ganti angka di kolom Anggaran.
  * Baris yang kamu ketik sendiri gak pernah disentuh. Baris kiriman juga dibiarin kalau isinya udah kamu ubah di
  * sheet, ada kembarannya, atau ada isi lain di baris yang sama.
  *
@@ -16,7 +17,7 @@ var LINK_SHEET = [];
 // Isi sheet yang dibikin buatSheet: tanggal mulai periode, terus nama pos dan anggarannya. Diisi halaman waktu skripnya disalin.
 var CONTOH = { mulai: 1, pos: [['Sewa', 0], ['Keluarga', 0], ['Internet', 0], ['Listrik', 0], ['Air', 0], ['Langganan', 0], ['Dapur & makan', 0], ['Transportasi', 0], ['Kebutuhan rumah', 0], ['Laundry', 0], ['Hiburan & pribadi', 0]] };
 
-var VERSI = 5; // dibaca halaman, biar tau skripnya udah bisa ngerapiin baris atau belum
+var VERSI = 6; // dibaca halaman, biar tau skripnya udah bisa apa aja
 var KEPALA = ['Keterangan', 'Tanggal', 'Pos', 'Jumlah', 'Catatan'];
 var BULAN = { jan: 1, feb: 2, mar: 3, apr: 4, mei: 5, may: 5, jun: 6, jul: 7, agu: 8, agt: 8, ags: 8, aug: 8, sep: 9, okt: 10, oct: 10, nov: 11, des: 12, dec: 12 };
 
@@ -80,10 +81,18 @@ function buatSheet() {
   if (tabrak) { Logger.log('Gak jadi dibikin, tanggalnya udah masuk di file ini: ' + tabrak.nama); return; }
   var pos = CONTOH.pos;
   if (d.length) try { var l = buka_(d[0]).pos.map(function (x) { return [x.pos, x.anggaran]; }); if (l.length) pos = l; } catch (g) {}
-  var ss = SpreadsheetApp.create(p.nama); ss.setSpreadsheetLocale('id_ID'); ss.setSpreadsheetTimeZone(zona);
-  isiContoh_(ss.getSheets()[0], p, pos);
+  var ss = tulisPeriode_(p, pos);
   Logger.log('Jadi: ' + p.nama + '\n' + ss.getUrl() + (LINK_SHEET.length ? '\nTambahin alamat itu ke LINK_SHEET di atas.' : ''));
 }
+// Namanya baru dipasang kalau isinya udah lengkap, jadi yang gagal di tengah gak pernah dikira file periode.
+function tulisPeriode_(p, pos) {
+  var P = PropertiesService.getScriptProperties(), zona = Session.getScriptTimeZone(), ss = SpreadsheetApp.create('Belum jadi, hapus aja: ' + p.nama);
+  ss.setSpreadsheetLocale('id_ID'); ss.setSpreadsheetTimeZone(zona); isiContoh_(ss.getSheets()[0], p, pos); ss.rename(p.nama);
+  P.setProperty('bikinan', JSON.stringify(bikinan_(P).concat([{ id: ss.getId(), nama: p.nama, waktu: Date.now() }]).slice(-60)));
+  return ss;
+}
+// File yang dibikin skrip ini. Pencarian Drive kadang telat beberapa menit, jadi yang baru dibikin diinget sendiri biar gak dibikin dua kali.
+function bikinan_(P) { return JSON.parse(P.getProperty('bikinan') || '[]'); }
 function periodeBaru_(hari, mulai) {
   var N = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'], t = hari.split('-').map(Number);
   var m = Math.min(28, Math.max(1, Math.round(+mulai) || 1)), b = t[1] - 1 - (t[2] < m ? 1 : 0), a = new Date(Date.UTC(t[0], b, m)), z = new Date(Date.UTC(t[0], b + 1, m - 1));
@@ -139,9 +148,11 @@ function layani_(d) {
   try {
     // Dicek sekali lagi, siapa tau kuncinya diputus atau diganti waktu kiriman ini masih ngantre.
     if (!cocok_(P, d.kunci)) { if (d.aksi !== 'pasang') throw galat_('kunci', 'Sambungannya udah gak berlaku. Sambungin ulang pakai kode sambung.'); sambung_(P, d.kunci, d.kode); }
-    if (d.aksi === 'pasang' || d.aksi === 'lihat') return lihat_(String(d.hari || ''));
-    if (d.aksi === 'cek') return proses_(d.baris, false);
-    if (d.aksi === 'kirim') return proses_(d.baris, true);
+    if (d.aksi === 'pasang' || d.aksi === 'lihat') return lihat_(String(d.hari || ''), d);
+    if (d.aksi === 'cek') return proses_(d.baris, false, d.mulai);
+    if (d.aksi === 'kirim') return proses_(d.baris, true, d.mulai);
+    if (d.aksi === 'bikin') return bikin_(d);
+    if (d.aksi === 'anggaran') return anggaran_(d);
     if (d.aksi === 'hapus') return rapikan_(d.baris, true);
     if (d.aksi === 'ubah') return rapikan_(d.baris, false);
     throw galat_('aksi', 'Permintaannya gak dikenal.');
@@ -171,6 +182,11 @@ function daftarPeriode_() {
       t = r.nextPageToken;
     } while (t);
   }
+  bikinan_(PropertiesService.getScriptProperties()).forEach(function (f) {
+    if (ada[f.id]) return;
+    if (LINK_SHEET.length) { try { masuk(f.id, SpreadsheetApp.openById(f.id).getName()); } catch (g) {} } // udah dihapus
+    else if (Date.now() - f.waktu < 10 * 60000) masuk(f.id, f.nama);
+  });
   return isi.sort(function (x, y) { return x.a < y.a ? 1 : -1; });
 }
 
@@ -196,10 +212,11 @@ function buka_(p) {
     o.lain = s.v[i].some(function (x, k) { return (k < s.kol || k >= s.kol + 5) && x !== ''; });
   }
   // Tabel Pos, Anggaran, Terpakai, Sisa.
-  s.pos = [];
+  s.pos = []; s.tabel = null;
   for (var y = 0; y < s.kepala && !s.pos.length; y++) for (var x = 0; x + 4 <= s.v[y].length; x++) {
     if (['Pos', 'Anggaran', 'Terpakai', 'Sisa'].every(function (k, n) { return String(s.v[y][x + n]).trim() === k; })) {
       for (var r = y + 1; r < s.kepala && String(s.v[r][x]).trim() && !/^total$/i.test(String(s.v[r][x]).trim()); r++) s.pos.push({ pos: String(s.v[r][x]).trim(), anggaran: +s.v[r][x + 1] || 0, terpakai: +s.v[r][x + 2] || 0, sisa: +s.v[r][x + 3] || 0 });
+      s.tabel = { baris: y + 2, kol: x + 1 };
       break;
     }
   }
@@ -210,15 +227,54 @@ function isiBaris_(b, zona) {
   return { ket: String(b[0]), tgl: b[1] instanceof Date ? Utilities.formatDate(b[1], zona, 'yyyy-MM-dd') : String(b[1]), pos: String(b[2]).trim(), jumlah: +b[3] || 0, cat: String(b[4]) };
 }
 
-function lihat_(hari) {
+function lihat_(hari, minta) {
   var d = daftarPeriode_();
+  if (!d.length && minta.bikin) return { versi: VERSI, nama: '', lewat: true, pos: [], terakhir: [], baris: [], usul: usul_(d, hari, minta.mulai) };
   if (!d.length) throw galat_('kosong', 'Belum ada file yang namanya kayak "Keuangan Januari 2027 (25 Des - 24 Jan)".');
   var pas = d.filter(function (p) { return p.a <= hari && hari <= p.z; });
   if (pas.length > 1) throw galat_('ganda', 'Ada ' + pas.length + ' file buat periode yang sama. Ganti nama atau hapus salinannya dulu.');
   var p = pas[0] || d[0], s = buka_(p);
-  return { versi: VERSI, nama: p.nama, tab: s.sh.getName(), a: p.a, z: p.z, lewat: !pas.length, link: s.ss.getUrl(), pos: s.pos, terakhir: s.baris.slice(-10).reverse(),
+  return { versi: VERSI, nama: p.nama, tab: s.sh.getName(), a: p.a, z: p.z, lewat: !pas.length, usul: pas.length ? null : usul_(d, hari, minta.mulai), link: s.ss.getUrl(), pos: s.pos, terakhir: s.baris.slice(-10).reverse(),
     // Semua baris periode ini, buat dicocokin sama catatan di HP. Cuma dibaca.
     baris: s.baris.slice(0, 3000).map(function (x) { return { no: x.no, ket: x.ket.slice(0, 200), tgl: x.tgl, pos: x.pos, jumlah: x.jumlah, cat: x.cat.slice(0, 500) }; }) };
+}
+
+// ---------- Bikin file periode dan ganti anggaran, cuma kalau diminta dari HP ----------
+// Tanggal mulainya ikut file yang paling baru, biar periodenya nyambung. Kosong kalau tanggalnya nabrak file lain.
+function usul_(d, hari, mulai) {
+  if (!/^\d{4}-\d\d-\d\d$/.test(hari)) return null;
+  var p = periodeBaru_(hari, d.length ? +d[0].a.slice(8) : mulai);
+  return d.some(function (x) { return x.a <= p.z && p.a <= x.z; }) ? null : { nama: p.nama, a: p.a, z: p.z };
+}
+function pos_(a) {
+  var ada = {}, isi = [];
+  (Array.isArray(a) ? a : []).slice(0, 100).forEach(function (x) {
+    if (!Array.isArray(x)) return; var n = bersih_(x[0], 60); if (!n || /^total$/i.test(n) || ada['_' + n]) return;
+    ada['_' + n] = 1; isi.push([n, Math.min(1e12, Math.max(0, Math.round(+x[1]) || 0))]);
+  });
+  return isi;
+}
+function bikin_(m) {
+  var hari = String(m.hari || ''), d = daftarPeriode_(), kini = Date.now(), t = Date.parse(hari + 'T00:00:00Z'), pos = pos_(m.pos);
+  if (!/^\d{4}-\d\d-\d\d$/.test(hari) || !(t < kini + 864e5) || t < kini - 5 * 366 * 864e5) throw galat_('salah', 'Tanggalnya gak wajar, jadi filenya gak dibikin.');
+  if (!pos.length) throw galat_('salah', 'Daftar posnya kosong, jadi filenya gak dibikin.');
+  var ada = d.filter(function (x) { return x.a <= hari && hari <= x.z; })[0]; if (ada) return { versi: VERSI, nama: ada.nama, a: ada.a, z: ada.z, baru: false };
+  var u = usul_(d, hari, m.mulai); if (!u) throw galat_('tabrak', 'Tanggalnya nabrak file lain, jadi filenya gak dibikin. Bikin sendiri di sheet.');
+  tulisPeriode_(periodeBaru_(hari, +u.a.slice(8)), pos);
+  return { versi: VERSI, nama: u.nama, a: u.a, z: u.z, baru: true };
+}
+function anggaran_(m) {
+  var hari = String(m.hari || ''), pas = daftarPeriode_().filter(function (x) { return x.a <= hari && hari <= x.z; });
+  if (pas.length !== 1) throw galat_(pas.length ? 'ganda' : 'kosong', 'File buat tanggal itu gak ketemu, atau ada dua.');
+  var s = buka_(pas[0]), hasil = pos_(m.pos).map(function (x) {
+    var i = s.pos.map(function (p) { return p.pos; }).indexOf(x[0]); if (i < 0) return { pos: x[0], status: 'pos_asing' };
+    var no = s.tabel.baris + i, r = s.sh.getRange(no, s.tabel.kol + 1);
+    // Dibaca sekali lagi tepat sebelum diganti. Angka yang datang dari rumus punyamu gak ditimpa.
+    if (String(s.sh.getRange(no, s.tabel.kol).getValues()[0][0]).trim() !== x[0]) return { pos: x[0], status: 'beda' };
+    if (r.getFormula()) return { pos: x[0], status: 'rumus' };
+    r.setValue(x[1]); return { pos: x[0], status: 'diubah' };
+  });
+  SpreadsheetApp.flush(); return { versi: VERSI, hasil: hasil };
 }
 
 // ---------- Tambah baris ----------
@@ -242,7 +298,7 @@ function bereskan_(P, id, s) {
   P.deleteProperty('jeda:' + id);
 }
 
-function proses_(masuk, tulis) {
+function proses_(masuk, tulis, mulai) {
   if (!Array.isArray(masuk) || !masuk.length || masuk.length > 100) throw galat_('isi', 'Jumlah barisnya gak wajar.');
   var P = PropertiesService.getScriptProperties(), daftar = daftarPeriode_(), file = {}, hasil = [], lihatId = {};
   masuk.forEach(function (b) {
@@ -252,7 +308,7 @@ function proses_(masuk, tulis) {
     if (!/^[a-z0-9]{6,40}$/i.test(id) || lihatId[id] || !t || !(n > 0) || n > 1e11 || Math.round(n) !== n) { r.status = 'salah'; return; }
     lihatId[id] = 1;
     var p = daftar.filter(function (x) { return x.a <= b.tgl && b.tgl <= x.z; });
-    if (p.length !== 1) { r.status = p.length ? 'ganda' : 'tanpa_sheet'; return; }
+    if (p.length !== 1) { r.status = p.length ? 'ganda' : 'tanpa_sheet'; if (!p.length) r.usul = usul_(daftar, b.tgl, mulai); return; }
     p = p[0]; r.file = p.id;
     var f = file[p.id] || (file[p.id] = { p: p, antre: [], s: buka_(p) });
     if (!f.kirim) { bereskan_(P, p.id, f.s); f.kirim = terkirim_(P, p.id); }

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Sengaja gak minta izin internet. Yang diminta cuma getar. -->
+<!-- Sengaja gak minta izin internet. Yang diminta cuma getar. Izin internet cuma ada di src/cloud. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.VIBRATE" />
     <queries>

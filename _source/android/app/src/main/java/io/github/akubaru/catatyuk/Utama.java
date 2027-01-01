@@ -36,6 +36,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.ByteArrayInputStream;
@@ -61,7 +62,8 @@ import java.util.concurrent.Executors;
 public class Utama extends Activity {
     // Alamat ini punya Google khusus buat isi aplikasi, jadi gak pernah jadi situs beneran.
     private static final String TUAN = "appassets.androidplatform.net", RUMAH = "https://" + TUAN + "/";
-    private static final int PILIH_BERKAS = 1, MOTRET = 2, PILIH_FOLDER = 3, SIMPAN_KE = 4;
+    private static final int PILIH_BERKAS = 1, MOTRET = 2, PILIH_FOLDER = 3, SIMPAN_KE = 4, SIMPAN_EXCEL = 5, SIMPAN_BANYAK = 6;
+    private static final String EXCEL = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
     private static final int GAMBAR_MAKS = 10, UKURAN_MAKS = 15 << 20;
 
     private final ExecutorService antre = Executors.newSingleThreadExecutor();
@@ -277,7 +279,8 @@ public class Utama extends Activity {
         Uri u = d.getData();
         kerjain(id, () -> {
             if (kode == PILIH_FOLDER) return folder.pilih(u);
-            try (OutputStream s = getContentResolver().openOutputStream(u, "wt")) { s.write(isi.getBytes(StandardCharsets.UTF_8)); }
+            if (kode == SIMPAN_BANYAK) { Folder.taruhSemua(getContentResolver(), u, new JSONArray(isi), EXCEL); return ""; }
+            try (OutputStream s = getContentResolver().openOutputStream(u, "wt")) { s.write(kode == SIMPAN_EXCEL ? Base64.decode(isi, Base64.DEFAULT) : isi.getBytes(StandardCharsets.UTF_8)); }
             return "";
         });
     }
@@ -360,9 +363,6 @@ public class Utama extends Activity {
         /** Ke folder Download, tanpa nanya. */
         @JavascriptInterface public boolean unduh(String nama, String isi, String jenis) { return keDownload(nama, isi.getBytes(StandardCharsets.UTF_8), jenis); }
 
-        /** Sama, tapi isinya bukan teks (Excel), jadi lewatnya base64. */
-        @JavascriptInterface public boolean unduhBiner(String nama, String isi, String jenis) { return keDownload(nama, Base64.decode(isi, Base64.DEFAULT), jenis); }
-
         private boolean keDownload(String nama, byte[] isi, String jenis) {
             ContentValues v = new ContentValues();
             v.put(MediaStore.Downloads.DISPLAY_NAME, nama);
@@ -393,6 +393,11 @@ public class Utama extends Activity {
                         .putExtra(DocumentsContract.EXTRA_INITIAL_URI, DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:Documents")), PILIH_FOLDER)); break;
                 case "simpan": runOnUiThread(() -> layar(id, b, new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
                         .setType("application/json").putExtra(Intent.EXTRA_TITLE, a), SIMPAN_KE)); break;
+                // Excel: tempatnya dipilih sendiri, dan yang ditawarin cuma yang ada di HP. Lebih dari satu berkas: pilih foldernya sekali.
+                case "simpanExcel": runOnUiThread(() -> layar(id, b, new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                        .setType(EXCEL).putExtra(Intent.EXTRA_TITLE, a).putExtra(Intent.EXTRA_LOCAL_ONLY, true), SIMPAN_EXCEL)); break;
+                case "simpanBanyak": runOnUiThread(() -> layar(id, a, new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).putExtra(Intent.EXTRA_LOCAL_ONLY, true)
+                        .putExtra(DocumentsContract.EXTRA_INITIAL_URI, DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:Documents")), SIMPAN_BANYAK)); break;
                 default: jawab(id, "gagal", "aksi");
             }
         }

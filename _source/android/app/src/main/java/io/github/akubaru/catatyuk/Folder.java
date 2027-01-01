@@ -9,6 +9,11 @@ import android.database.Cursor;
 import android.net.Uri;
 import android.provider.DocumentsContract;
 import android.provider.DocumentsContract.Document;
+import android.util.Base64;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -73,6 +78,17 @@ class Folder {
             while (c.moveToNext()) if (nama.equals(c.getString(1))) return DocumentsContract.buildDocumentUriUsingTree(p, c.getString(0));
         } catch (RuntimeException e) { throw new IOException(e); }
         return null;
+    }
+
+    /** Beberapa berkas ke folder yang dipilih sekali ini aja, izinnya gak disimpan. Yang namanya udah ada gak ditimpa, Android yang nambahin nomor. */
+    static void taruhSemua(ContentResolver isi, Uri p, JSONArray berkas, String jenis) throws IOException, JSONException {
+        Uri d = DocumentsContract.buildDocumentUriUsingTree(p, DocumentsContract.getTreeDocumentId(p));
+        for (int i = 0; i < berkas.length(); i++) {
+            JSONObject b = berkas.getJSONObject(i);
+            Uri u = DocumentsContract.createDocument(isi, d, jenis, b.getString("nama"));
+            if (u == null) throw new IOException("bikin");
+            try (OutputStream s = isi.openOutputStream(u, "wt")) { s.write(Base64.decode(b.getString("isi"), Base64.DEFAULT)); }
+        }
     }
 
     private static void cek(String nama) throws IOException {

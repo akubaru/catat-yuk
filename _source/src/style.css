@@ -365,6 +365,10 @@ body:has(.lembar:not([hidden])) .roti{bottom:calc(104px + env(safe-area-inset-bo
 .mulai .tb:first-child{border-radius:var(--sudut-5) var(--sudut-2) var(--sudut-2) var(--sudut-5)}
 .mulai .tb:last-child{border-radius:var(--sudut-2) var(--sudut-5) var(--sudut-5) var(--sudut-2)}
 /* Panduan */
+.selesai{background:var(--kertas);border-radius:var(--sudut-4);padding:16px;margin-top:14px;position:relative}
+.selesai h2{font-size:var(--tulis-4);margin:0 52px 2px 0}
+.selesai p{margin:0 52px 0 0}
+.selesai>.bulat{position:absolute;right:10px;top:10px}
 .kenalan{background:var(--kertas);border-radius:var(--sudut-5);padding:12px;margin-top:14px;text-align:center}
 .kenalan h2,.panduan h2{font-size:var(--tulis-5);margin:16px 8px 6px}
 .kenalan h2{margin-top:12px}

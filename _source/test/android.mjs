@@ -2,7 +2,7 @@
 // Pakai: node test/android.mjs  sesudah gradle assembleDebug. Semua datanya karangan.
 import { execFileSync } from 'child_process';import fs from 'fs';import { fileURLToPath } from 'url';
 process.chdir(fileURLToPath(new URL('../', import.meta.url)));fs.mkdirSync('tmp/android',{recursive:true});
-const ADB=process.env.ANDROID_HOME?process.env.ANDROID_HOME+'/platform-tools/adb':'adb',PKT='io.github.akubaru.catatyuk.uji',K='catatan-pengeluaran-v1',U='/sdcard/Documents/catat-yuk-cadangan.json';
+const ADB=process.env.ANDROID_HOME?process.env.ANDROID_HOME+'/platform-tools/adb':'adb',PKT='io.github.akubaru.catatyuk.uji',K='catatan-pengeluaran-v1',U='/sdcard/Documents/catat-yuk-cadangan-beta.json';
 let g=0;const ok=(c,m)=>{if(!c)g++;console.log((c?'ok   ':'GAGAL ')+m)},adb=(...a)=>execFileSync(ADB,a,{encoding:'utf8',maxBuffer:1e8}),sh=s=>{try{return adb('shell',s).trim()}catch(e){return (e.stdout||'').trim()}},jeda=n=>new Promise(o=>setTimeout(o,n)),foto=n=>fs.writeFileSync(`tmp/android/${n}.png`,execFileSync(ADB,['exec-out','screencap','-p'],{maxBuffer:1e8}));
 let w,no=0,tunggu={},galat=[];
 async function sambung(){

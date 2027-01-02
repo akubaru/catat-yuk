@@ -6,6 +6,8 @@ function mintaHP(aksi, a, b) { return new Promise(function (ok, no) { var id = S
 function jawabHP(id, galat, isi) { var t = tungguHP[id]; if (!t) return; delete tungguHP[id]; if (!galat) return t[0](isi); var e = new Error(isi || galat); e.name = galat === 'batal' ? 'AbortError' : 'HPError'; t[1](e); }
 var Folder = (function () {
   var NAMA = 'catat-yuk-cadangan.json', SEBELUM = 'catat-yuk-cadangan-sebelumnya.json', DB = 'catatan-pengeluaran-v1-folder', r = null;
+  // Beta punya berkas sendiri, jadi catatan percobaan gak kecampur walau foldernya sama kayak aplikasi resmi.
+  if (window.HP && HP.beta()) { NAMA = 'catat-yuk-cadangan-beta.json'; SEBELUM = 'catat-yuk-cadangan-beta-sebelumnya.json'; }
   function bisa() { try { return 'showDirectoryPicker' in window && !!window.indexedDB && !!(window.crypto && crypto.subtle); } catch (e) { return false; } }
   function simpanan(cara, kerja) {
     return new Promise(function (ok, no) {

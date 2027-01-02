@@ -331,6 +331,13 @@ body:has(.lembar:not([hidden])) .roti{bottom:calc(104px + env(safe-area-inset-bo
 .mundur circle:last-child{stroke-dasharray:1}
 @media (prefers-reduced-motion:no-preference){.mundur circle:last-child{animation:mundur 8s linear forwards}}
 @keyframes mundur{to{stroke-dashoffset:1}}
+.gabung .pilih{gap:14px;font-weight:400;margin:0 0 4px;padding:12px 16px;border-radius:var(--sudut-2)}
+.gabung .pilih:first-child{border-top-left-radius:var(--sudut-4);border-top-right-radius:var(--sudut-4)}
+.gabung .pilih:last-child{border-bottom-left-radius:var(--sudut-4);border-bottom-right-radius:var(--sudut-4)}
+.gabung b{display:block;font-weight:600}
+.gabung i{display:block;font-style:normal;font-size:var(--tulis-2);color:var(--redup)}
+.gabung+.tb{width:100%;margin-top:4px}
+#gabung-sisa{margin:0 8px 8px}
 .beda-k{padding:14px 16px;margin-bottom:4px}
 .beda-k .kecil{margin:2px 0 0}
 .beda-jml{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:14px}
